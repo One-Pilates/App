@@ -76,7 +76,7 @@ export default function GerenciamentoSecretaria() {
 
       setSecretarias(lista);
     } catch (error) {
-      console.error("Erro ao buscar secretarias:", error);
+      console.warn("Aviso ao buscar secretarias:", error);
 
       notify.error("Não foi possível carregar as secretárias.");
     } finally {
@@ -136,7 +136,7 @@ export default function GerenciamentoSecretaria() {
 
               notify.success("Secretária deletada com sucesso.");
             } catch (error) {
-              console.error("Erro ao deletar secretaria:", error);
+              console.warn("Aviso ao deletar secretaria:", error);
 
               notify.error("Não foi possível deletar a secretária.");
             }
@@ -173,7 +173,7 @@ export default function GerenciamentoSecretaria() {
               `Secretária ${novoStatus ? "ativada" : "desativada"} com sucesso.`,
             );
           } catch (error) {
-            console.error("Erro ao alterar status:", error);
+            console.warn("Aviso ao alterar status:", error);
 
             notify.error("Não foi possível alterar o status da secretária.");
           }
@@ -247,7 +247,7 @@ export default function GerenciamentoSecretaria() {
         </View>
 
         <View style={styles.contactRow}>
-          <Feather name="phone" size={14} color="#f77433" />
+          <Feather name="phone" size={14} color={colors.textMuted} />
 
           <Text style={styles.contactText}>
             {formatarTelefone(item.telefone) || "Sem telefone"}
@@ -255,7 +255,7 @@ export default function GerenciamentoSecretaria() {
         </View>
 
         <View style={styles.contactRow}>
-          <Feather name="mail" size={14} color="#2563eb" />
+          <Feather name="mail" size={14} color={colors.textMuted} />
 
           <Text style={styles.contactText} numberOfLines={1}>
             {item.email}
@@ -343,7 +343,15 @@ export default function GerenciamentoSecretaria() {
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
-            <Text style={styles.empty}>Nenhuma secretária encontrada.</Text>
+            <View style={styles.emptyContainer}>
+              <View style={styles.emptyIconCircle}>
+                <Feather name="users" size={28} color={colors.primary} />
+              </View>
+              <Text style={styles.emptyTitle}>Nenhuma secretária encontrada</Text>
+              <Text style={styles.emptySubtitle}>
+                Tente buscar por outro nome ou cadastre uma nova secretária.
+              </Text>
+            </View>
           }
         />
       )}
@@ -403,13 +411,34 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
 
     searchInput: { flex: 1, marginLeft: 10, fontSize: 15, color: colors.inputText },
 
-    listContent: { padding: 20 },
+    listContent: { padding: 16, paddingBottom: 32 },
 
-    empty: {
+    emptyContainer: {
+      alignItems: "center",
+      justifyContent: "center",
+      paddingVertical: 48,
+      paddingHorizontal: 24,
+    },
+    emptyIconCircle: {
+      width: 56,
+      height: 56,
+      borderRadius: 28,
+      backgroundColor: colors.primaryLight,
+      justifyContent: "center",
+      alignItems: "center",
+      marginBottom: 14,
+    },
+    emptyTitle: {
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.text,
+      marginBottom: 6,
+    },
+    emptySubtitle: {
+      fontSize: 13,
+      color: colors.textSecondary,
       textAlign: "center",
-      color: colors.textMuted,
-      fontWeight: "500",
-      marginTop: 40,
+      lineHeight: 18,
     },
 
     card: {

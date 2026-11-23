@@ -45,6 +45,12 @@ export function useAgenda({
     travado ? String(professorFixo) : (professorInicial ?? "0"),
   );
 
+  useEffect(() => {
+    if (professorFixo !== undefined) {
+      setIdProfessor(String(professorFixo));
+    }
+  }, [professorFixo]);
+
   const [agendamentos, setAgendamentos] = useState<Agendamento[]>([]);
 
   const [ausencias, setAusencias] = useState<Ausencia[]>([]);
@@ -70,12 +76,17 @@ export function useAgenda({
       setProfessores(
         extrairLista<ProfessorResumo>(respProfs.data, "professores"),
       );
-    } catch (error) {
-      console.error("Erro ao carregar filtros:", error);
+    } catch (error: any) {
+      console.warn("Falha ao carregar filtros da agenda:", error?.message || error);
     }
   }, [travado]);
 
   const carregar = useCallback(async () => {
+    if (travado && (!professorFixo || idProfessor === "undefined")) {
+      setLoading(false);
+      return;
+    }
+
     const todasSalas = !idSala;
 
     const todosProfessores = !idProfessor || idProfessor === "0";
@@ -112,18 +123,22 @@ export function useAgenda({
       } else {
         setAusencias([]);
       }
-    } catch (error) {
-      console.error("Erro ao buscar agendamentos:", error);
+    } catch (error: any) {
+      console.warn(
+        "Falha ao buscar agendamentos:",
+        error?.response?.status || error?.code || error?.message,
+      );
 
-      setErro("Não foi possível carregar a agenda.");
-
-      setAgendamentos([]);
-
-      setAusencias([]);
+      setAgendamentos((atual) => {
+        if (atual.length === 0) {
+          setErro("Não foi possível carregar a agenda. Verifique sua conexão e tente novamente.");
+        }
+        return atual;
+      });
     } finally {
       setLoading(false);
     }
-  }, [idSala, idProfessor]);
+  }, [idSala, idProfessor, travado, professorFixo]);
 
   useEffect(() => {
     carregarFiltros();

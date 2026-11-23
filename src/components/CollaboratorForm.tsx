@@ -232,7 +232,7 @@ export default function CollaboratorForm({
       .then((res) => setEspecialidades(res.data || []))
 
       .catch((err) => {
-        console.error("Erro ao buscar especialidades:", err);
+        console.warn("Aviso ao buscar especialidades:", err);
 
         notify.error("Não foi possível carregar as especialidades.");
       });
@@ -354,7 +354,7 @@ export default function CollaboratorForm({
         notify.warning("CEP não encontrado. Verifique o CEP digitado.");
       }
     } catch (err) {
-      console.error("Erro ao buscar CEP:", err);
+      console.warn("Aviso ao buscar CEP:", err);
 
       notify.error("Não foi possível consultar o CEP. Tente novamente.");
     }
@@ -560,7 +560,7 @@ export default function CollaboratorForm({
         try {
           await uploadFoto(response.data.id);
         } catch (fotoError) {
-          console.error("Erro ao enviar foto (não crítico):", fotoError);
+          console.warn("Aviso ao enviar foto (não crítico):", fotoError);
           fotoFalhou = true;
         }
       }
@@ -577,7 +577,7 @@ export default function CollaboratorForm({
         [{ text: "OK, entendi!", onPress: () => router.back() }],
       );
     } catch (error: any) {
-      console.error("Erro no cadastro:", error);
+      console.warn("Aviso no cadastro:", error);
 
       const status = error.response?.status;
 
@@ -1449,8 +1449,10 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
     linhaInfo: {
       flexDirection: "row",
       justifyContent: "space-between",
-      paddingVertical: 8,
+      paddingVertical: 9,
       gap: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.borderSubtle,
     },
     linhaLabel: { fontSize: 13, color: colors.textMuted, fontWeight: "500" },
     linhaValor: {

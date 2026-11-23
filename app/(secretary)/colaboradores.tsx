@@ -77,10 +77,7 @@ export default function Colaboradores() {
         >
           <View style={styles.cardTopRow}>
             <View style={styles.iconWrap}>
-              <Feather name={card.icon} size={24} color={colors.primary} />
-            </View>
-            <View style={styles.arrowCircle}>
-              <Feather name="chevron-right" size={18} color={colors.textMuted} />
+              <Feather name={card.icon} size={22} color={colors.primary} />
             </View>
           </View>
 

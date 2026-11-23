@@ -213,7 +213,7 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
         setPacotesOriginais(lista);
       })
       .catch((err) => {
-        console.error("Erro ao carregar o pacote de aulas:", err);
+        console.warn("Aviso ao carregar o pacote de aulas:", err);
         notify.warning("Não foi possível carregar o pacote de aulas.");
       });
   }, [alunoId]);
@@ -240,7 +240,7 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
       );
       return true;
     } catch (err) {
-      console.error("Erro ao salvar o pacote de aulas:", err);
+      console.warn("Aviso ao salvar o pacote de aulas:", err);
       return false;
     }
   }
@@ -297,7 +297,7 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
       })
 
       .catch((err) => {
-        console.error("Erro ao carregar aluno para edição:", err);
+        console.warn("Aviso ao carregar aluno para edição:", err);
 
         notify.error("Não foi possível carregar os dados do aluno.");
 
@@ -421,7 +421,7 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
         notify.warning("CEP não encontrado. Verifique o CEP digitado.");
       }
     } catch (err) {
-      console.error("Erro ao buscar CEP:", err);
+      console.warn("Aviso ao buscar CEP:", err);
 
       notify.error("Erro ao buscar CEP. Tente novamente.");
     }
@@ -609,7 +609,7 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
         );
       }
     } catch (error: any) {
-      console.error("Erro ao salvar aluno:", error);
+      console.warn("Aviso ao salvar aluno:", error);
 
       const dados = error?.response?.data;
       const msgServidor =
@@ -1439,8 +1439,10 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
     linhaInfo: {
       flexDirection: "row",
       justifyContent: "space-between",
-      paddingVertical: 8,
+      paddingVertical: 9,
       gap: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.borderSubtle,
     },
     linhaLabel: { fontSize: 13, color: colors.textMuted, fontWeight: "500" },
     linhaValor: {

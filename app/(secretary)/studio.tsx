@@ -115,7 +115,7 @@ export default function StudioScreen() {
 
     } catch (error) { 
 
-      console.error('Erro ao buscar dados do studio:', error); 
+      console.warn('Aviso ao buscar dados do studio:', error); 
 
       notify.error('Ocorreu um erro ao carregar os dados.'); 
 
@@ -205,7 +205,7 @@ export default function StudioScreen() {
 
     } catch (error) { 
 
-      console.error('Erro ao salvar especialidade:', error); 
+      console.warn('Aviso ao salvar especialidade:', error); 
 
       notify.error('Ocorreu um erro ao salvar a especialidade.'); 
 
@@ -243,7 +243,7 @@ export default function StudioScreen() {
 
           } catch (error) { 
 
-            console.error('Erro ao deletar especialidade:', error); 
+            console.warn('Aviso ao deletar especialidade:', error); 
 
             notify.error('Ocorreu um erro ao deletar a especialidade.'); 
 
@@ -401,7 +401,7 @@ export default function StudioScreen() {
 
     } catch (error) { 
 
-      console.error('Erro ao salvar sala:', error); 
+      console.warn('Aviso ao salvar sala:', error); 
 
       notify.error('Ocorreu um erro ao salvar a sala.'); 
 
@@ -439,7 +439,7 @@ export default function StudioScreen() {
 
           } catch (error) { 
 
-            console.error('Erro ao deletar sala:', error); 
+            console.warn('Aviso ao deletar sala:', error); 
 
             notify.error('Ocorreu um erro ao deletar a sala.'); 
 
@@ -540,13 +540,13 @@ export default function StudioScreen() {
 
                       <TouchableOpacity style={styles.actionBtn} onPress={() => openEditEsp(esp)}> 
 
-                        <Feather name="edit-2" size={18} color="#2563eb" /> 
+                        <Feather name="edit-2" size={17} color={colors.textSecondary} /> 
 
                       </TouchableOpacity> 
 
                       <TouchableOpacity style={styles.actionBtn} onPress={() => deleteEsp(esp)}> 
 
-                        <Feather name="trash-2" size={18} color="#e11d48" /> 
+                        <Feather name="trash-2" size={17} color={colors.danger} /> 
 
                       </TouchableOpacity> 
 
@@ -578,13 +578,13 @@ export default function StudioScreen() {
 
                     <TouchableOpacity style={styles.actionBtn} onPress={() => openEditSala(sala)}> 
 
-                      <Feather name="edit-2" size={18} color="#2563eb" /> 
+                      <Feather name="edit-2" size={17} color={colors.textSecondary} /> 
 
                     </TouchableOpacity> 
 
                     <TouchableOpacity style={styles.actionBtn} onPress={() => deleteSala(sala)}> 
 
-                      <Feather name="trash-2" size={18} color="#e11d48" /> 
+                      <Feather name="trash-2" size={17} color={colors.danger} /> 
 
                     </TouchableOpacity> 
 
@@ -596,17 +596,17 @@ export default function StudioScreen() {
 
                 <View style={styles.salaMeta}> 
 
-                  <View style={[styles.metaBadge, styles.metaBlue]}> 
-
-                    <Text style={styles.metaBlueText}>{sala.quantidadeMaximaAlunos} alunos</Text> 
+                  <View style={styles.metaBadge}> 
+                    <Feather name="users" size={13} color={colors.primary} />
+                    <Text style={styles.metaBadgeText}>{sala.quantidadeMaximaAlunos} alunos</Text> 
 
                   </View> 
 
-                  <View style={[styles.metaBadge, styles.metaViolet]}> 
+                  <View style={styles.metaBadge}> 
+                    <Feather name="heart" size={13} color={colors.textSecondary} />
+                    <Text style={styles.metaBadgeText}> 
 
-                    <Text style={styles.metaVioletText}> 
-
-                      {sala.quantidadeEquipamentosPCD} PCD 
+                      {sala.quantidadeEquipamentosPCD} equip. PCD 
 
                     </Text> 
 
@@ -960,7 +960,7 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
     tabsRow: {
       flexDirection: 'row',
       gap: 8,
-      paddingHorizontal: 20,
+      paddingHorizontal: 16,
       marginBottom: 8,
     },
 
@@ -979,7 +979,7 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
 
     tabTextActive: { color: '#fff' },
 
-    content: { padding: 20, paddingBottom: 60 },
+    content: { padding: 16, paddingBottom: 60 },
 
     sectionHeader: {
       flexDirection: 'row',
@@ -1062,21 +1062,19 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
 
     salaMeta: { flexDirection: 'row', gap: 10, marginBottom: 14 },
 
-    metaBadge: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, borderWidth: 1 },
-
-    metaBlue: {
-      backgroundColor: isDark ? 'rgba(59, 130, 246, 0.15)' : '#eff6ff',
-      borderColor: isDark ? 'rgba(59, 130, 246, 0.3)' : '#dbeafe',
+    metaBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      paddingHorizontal: 11,
+      paddingVertical: 6,
+      borderRadius: 10,
+      borderWidth: 1,
+      backgroundColor: colors.surfaceSubtle,
+      borderColor: colors.borderSubtle,
     },
 
-    metaBlueText: { color: isDark ? '#60a5fa' : '#1d4ed8', fontWeight: 'bold', fontSize: 13 },
-
-    metaViolet: {
-      backgroundColor: isDark ? 'rgba(139, 92, 246, 0.15)' : '#f5f3ff',
-      borderColor: isDark ? 'rgba(139, 92, 246, 0.3)' : '#ede9fe',
-    },
-
-    metaVioletText: { color: isDark ? '#a78bfa' : '#6d28d9', fontWeight: 'bold', fontSize: 13 },
+    metaBadgeText: { color: colors.text, fontWeight: '600', fontSize: 12.5 },
 
     salaEspLabel: {
       fontSize: 12,

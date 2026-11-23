@@ -101,7 +101,7 @@ export default function GerenciamentoProfessor() {
 
         setHasMore((data.totalPaginas || 1) > pageToLoad);
       } catch (error) {
-        console.error("Erro ao buscar professores:", error);
+        console.warn("Aviso ao buscar professores:", error);
 
         notify.error("Não foi possível carregar os professores.");
       } finally {
@@ -173,7 +173,7 @@ export default function GerenciamentoProfessor() {
 
               notify.success("Professor deletado com sucesso.");
             } catch (error) {
-              console.error("Erro ao deletar professor:", error);
+              console.warn("Aviso ao deletar professor:", error);
 
               notify.error("Não foi possível deletar o professor.");
             }
@@ -210,7 +210,7 @@ export default function GerenciamentoProfessor() {
               `Professor ${novoStatus ? "ativado" : "desativado"} com sucesso.`,
             );
           } catch (error) {
-            console.error("Erro ao alterar status:", error);
+            console.warn("Aviso ao alterar status:", error);
 
             notify.error("Não foi possível alterar o status do professor.");
           }
@@ -286,7 +286,7 @@ export default function GerenciamentoProfessor() {
         </View>
 
         <View style={styles.contactRow}>
-          <Feather name="phone" size={14} color="#f77433" />
+          <Feather name="phone" size={14} color={colors.textMuted} />
 
           <Text style={styles.contactText}>
             {formatarTelefone(item.telefone) || "Sem telefone"}
@@ -294,7 +294,7 @@ export default function GerenciamentoProfessor() {
         </View>
 
         <View style={styles.contactRow}>
-          <Feather name="mail" size={14} color="#2563eb" />
+          <Feather name="mail" size={14} color={colors.textMuted} />
 
           <Text style={styles.contactText} numberOfLines={1}>
             {item.email}
@@ -323,9 +323,14 @@ export default function GerenciamentoProfessor() {
         <View style={styles.footerRow}>
           <TouchableOpacity
             style={styles.agendaBtn}
-            onPress={() => router.push("/(secretary)/agenda")}
+            onPress={() =>
+              router.push({
+                pathname: "/(secretary)/agenda",
+                params: { idProfessor: String(item.id) },
+              })
+            }
           >
-            <Feather name="calendar" size={16} color="#fff" />
+            <Feather name="calendar" size={15} color="#fff" />
 
             <Text style={styles.agendaBtnText}>Ver agenda</Text>
           </TouchableOpacity>
@@ -414,7 +419,15 @@ export default function GerenciamentoProfessor() {
           onEndReached={loadMore}
           onEndReachedThreshold={0.4}
           ListEmptyComponent={
-            <Text style={styles.empty}>Nenhum professor encontrado.</Text>
+            <View style={styles.emptyContainer}>
+              <View style={styles.emptyIconCircle}>
+                <Feather name="users" size={28} color={colors.primary} />
+              </View>
+              <Text style={styles.emptyTitle}>Nenhum professor encontrado</Text>
+              <Text style={styles.emptySubtitle}>
+                Tente buscar por outro nome ou cadastre um novo instrutor.
+              </Text>
+            </View>
           }
           ListFooterComponent={
             loadingMore ? (
@@ -482,13 +495,34 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
 
     searchInput: { flex: 1, marginLeft: 10, fontSize: 15, color: colors.inputText },
 
-    listContent: { padding: 20 },
+    listContent: { padding: 16, paddingBottom: 32 },
 
-    empty: {
+    emptyContainer: {
+      alignItems: "center",
+      justifyContent: "center",
+      paddingVertical: 48,
+      paddingHorizontal: 24,
+    },
+    emptyIconCircle: {
+      width: 56,
+      height: 56,
+      borderRadius: 28,
+      backgroundColor: colors.primaryLight,
+      justifyContent: "center",
+      alignItems: "center",
+      marginBottom: 14,
+    },
+    emptyTitle: {
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.text,
+      marginBottom: 6,
+    },
+    emptySubtitle: {
+      fontSize: 13,
+      color: colors.textSecondary,
       textAlign: "center",
-      color: colors.textMuted,
-      fontWeight: "500",
-      marginTop: 40,
+      lineHeight: 18,
     },
 
     card: {

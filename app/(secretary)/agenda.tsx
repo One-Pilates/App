@@ -620,8 +620,8 @@ const getStyles = (colors: ThemeColors) =>
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-      paddingHorizontal: 20,
-      paddingTop: 18,
+      paddingHorizontal: 16,
+      paddingTop: 16,
       paddingBottom: 10,
     },
 
@@ -644,7 +644,7 @@ const getStyles = (colors: ThemeColors) =>
 
     listaContagem: { fontSize: 12.5, color: colors.textMuted, fontWeight: "600" },
 
-    listContent: { paddingHorizontal: 20, paddingBottom: 150 },
+    listContent: { paddingHorizontal: 16, paddingBottom: 150 },
 
     center: {
       alignItems: "center",

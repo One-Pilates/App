@@ -44,10 +44,12 @@ export default function EsqueciSenha() {
         params: { email: emailTrimmed },
       });
     } catch (error: any) {
-      console.error("Erro ao enviar código:", error);
+      const backendMsg =
+        error?.response?.data?.erro || error?.response?.data?.message;
+      console.warn("Erro ao enviar código:", backendMsg || error?.message);
       Alert.alert(
         "Erro",
-        error?.response?.data?.message ||
+        backendMsg ||
           "Não foi possível enviar o código. Verifique se o e-mail está correto e tente novamente."
       );
     } finally {

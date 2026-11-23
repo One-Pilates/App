@@ -111,7 +111,7 @@ export default function AlunosScreen() {
           data.totalRegistros ?? (data.alunos ? data.alunos.length : 0),
         );
       } catch (error) {
-        console.error("Erro ao buscar alunos:", error);
+        console.warn("Aviso ao buscar alunos:", error);
 
         Alert.alert("Erro", "Não foi possível carregar os alunos.");
       } finally {
@@ -187,7 +187,7 @@ export default function AlunosScreen() {
 
               await fetchAlunos(nextPage, nameFilter, statusFilter);
             } catch (error) {
-              console.error("Erro ao deletar aluno:", error);
+              console.warn("Aviso ao deletar aluno:", error);
 
               Alert.alert("Erro", "Não foi possível excluir o aluno.");
             }
@@ -266,14 +266,14 @@ export default function AlunosScreen() {
                 })
               }
             >
-              <Feather name="edit-2" size={16} color="#2563eb" />
+              <Feather name="edit-2" size={16} color={colors.textSecondary} />
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.actionBtn}
               onPress={() => excluirAluno(item)}
             >
-              <Feather name="trash-2" size={16} color="#e11d48" />
+              <Feather name="trash-2" size={16} color={colors.danger} />
             </TouchableOpacity>
           </View>
         </View>

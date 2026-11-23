@@ -91,11 +91,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function login(email: string, senha: string, remember: boolean = false): Promise<LoginResult> {
-    setLoading(true);
-
     try {
-      console.log("Iniciando login:", { email });
-      const response = await api.post("/auth/login", { email, senha });
+      const normalizedEmail = email.trim();
+      const response = await api.post("/auth/login", { email: normalizedEmail, senha });
       const data = response.data;
 
       const tokenCandidate =
@@ -113,15 +111,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         : tokenRaw;
 
       if (!token) {
-        console.error("Token não encontrado na resposta do login:", data);
+        console.warn("Token não encontrado na resposta do login:", data);
 
         return {
           success: false,
           message: "Token não encontrado na resposta do login.",
         };
       }
-      const userData: User = data?.funcionario;
-      
+
+      const rawUser = data?.funcionario;
+      if (!rawUser) {
+        return {
+          success: false,
+          message: "Dados do usuário não encontrados na resposta do login.",
+        };
+      }
+
+      const userData: User = {
+        ...rawUser,
+        role: rawUser.role || data?.role || "",
+      };
+
       // Salva ou atualiza a preferência de manter a sessão conectada
       await AsyncStorage.setItem(STORAGE_KEY_REMEMBER_SESSION, remember ? "true" : "false");
       await AsyncStorage.setItem("token", JSON.stringify(token));
@@ -131,17 +141,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       return { success: true, primeiroAcesso: !!userData.primeiroAcesso };
     } catch (error: any) {
-      console.error("Erro no login:", error);
+      const status = error?.response?.status;
+      const responseData = error?.response?.data;
+      const codigoErro = responseData?.codigoErro;
+      const backendMessage =
+        typeof responseData === "string"
+          ? responseData
+          : responseData?.erro || responseData?.message;
 
-      console.log("STATUS:", error.response?.status);
+      console.warn("Falha no login:", {
+        status,
+        codigoErro,
+        erro: backendMessage || error?.message,
+      });
 
-      console.log("DATA:", error.response?.data);
+      let userMessage = "E-mail ou senha incorretos. Verifique suas credenciais.";
 
-      console.log("HEADERS:", error.response?.headers);
+      if (!error?.response) {
+        userMessage =
+          "Não foi possível conectar ao servidor. Verifique sua conexão ou se o backend está ativo.";
+      } else if (codigoErro === "CREDENCIAIS_INVALIDAS") {
+        userMessage = "E-mail ou senha incorretos. Verifique suas credenciais.";
+      } else if (codigoErro === "ENTIDADE_NAO_ENCONTRADA") {
+        userMessage = "Usuário não encontrado. Verifique o e-mail informado.";
+      } else if (codigoErro === "PERFIL_INATIVO") {
+        userMessage =
+          backendMessage ||
+          "Perfil inativo. Contate o administrador do sistema para reativação.";
+      } else if (backendMessage) {
+        userMessage = backendMessage;
+      }
 
-      return { success: false, message: "Erro ao fazer login." };
-    } finally {
-      setLoading(false);
+      return { success: false, message: userMessage };
     }
   }
 

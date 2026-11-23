@@ -137,7 +137,7 @@ export default function AulaForm({
         );
       })
       .catch((error) => {
-        console.error("Erro ao carregar dados:", error);
+        console.warn("Aviso ao carregar dados:", error);
         notify.error("Não foi possível carregar os dados. Tente novamente.");
       });
   }, []);
@@ -155,7 +155,7 @@ export default function AulaForm({
       .get(`api/especialidades/salas/${especialidadeId}`)
       .then((res) => setSalas(extrairLista<Sala>(res.data, "salas")))
       .catch((err) => {
-        console.error("Erro ao carregar salas:", err);
+        console.warn("Aviso ao carregar salas:", err);
         setSalas([]);
       });
   }, [especialidadeId]);
@@ -174,7 +174,7 @@ export default function AulaForm({
         setProfessores(extrairLista<ProfessorResumo>(res.data, "professores")),
       )
       .catch((err) => {
-        console.error("Erro ao carregar professores:", err);
+        console.warn("Aviso ao carregar professores:", err);
         setProfessores([]);
       });
   }, [salaId, especialidadeId]);
@@ -300,7 +300,7 @@ export default function AulaForm({
         return;
       }
 
-      console.error("Erro ao criar aula:", resposta);
+      console.warn("Aviso ao criar aula:", resposta);
       notify.error(
         (typeof resposta === "string"
           ? resposta

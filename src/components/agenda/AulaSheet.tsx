@@ -112,7 +112,7 @@ export default function AulaSheet({
       });
       notify.success("Observação salva!");
     } catch (error) {
-      console.error("Erro ao salvar observação:", error);
+      console.warn("Aviso ao salvar observação:", error);
       notify.error("Erro ao salvar observação.");
     } finally {
       setSalvandoObs(null);
@@ -135,7 +135,7 @@ export default function AulaSheet({
               onFechar();
               onAlterado();
             } catch (error) {
-              console.error("Erro ao deletar aula:", error);
+              console.warn("Aviso ao deletar aula:", error);
               notify.error("Não foi possível deletar a aula. Tente novamente.");
             }
           },

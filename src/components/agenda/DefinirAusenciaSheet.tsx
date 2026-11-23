@@ -175,7 +175,7 @@ export default function DefinirAusenciaSheet({
               onFechar();
               onCriada(professorId);
             } catch (error: any) {
-              console.error("Erro ao salvar ausência:", error?.response?.data);
+              console.warn("Aviso ao salvar ausência:", error?.response?.data);
               const data = error?.response?.data;
               notify.error(
                 (typeof data === "string"
@@ -190,7 +190,7 @@ export default function DefinirAusenciaSheet({
         },
       ]);
     } catch (error) {
-      console.error("Erro ao definir ausência:", error);
+      console.warn("Aviso ao definir ausência:", error);
       notify.error("Erro ao salvar ausência. Tente novamente.");
       setSalvando(false);
     }

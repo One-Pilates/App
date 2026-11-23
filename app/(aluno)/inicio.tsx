@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useRouter, type RelativePathString } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -45,14 +45,18 @@ export default function StudentHomeScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { paddingTop: insets.top + 18 }]}>
-        <Text style={styles.marca}>onepilates</Text>
+      <View style={[styles.header, { paddingTop: insets.top > 0 ? insets.top + 8 : 16 }]}>
+        <Image
+          source={require("../../assets/logoBranca.png")}
+          style={styles.brandLogo}
+          resizeMode="contain"
+        />
         <TouchableOpacity
           onPress={() => router.push("/(aluno)/notificacoes" as RelativePathString)}
           accessibilityLabel="Abrir notificações"
           hitSlop={10}
         >
-          <Feather name="bell" size={21} color="#fff" />
+          <Feather name="bell" size={20} color="#fff" />
           {naoLidas > 0 ? <View style={styles.pontoNotificacao} /> : null}
         </TouchableOpacity>
       </View>
@@ -198,13 +202,13 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
     container: { flex: 1, backgroundColor: colors.background },
     header: {
       paddingHorizontal: 18,
-      paddingBottom: 17,
+      paddingBottom: 14,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       backgroundColor: colors.topBarHeader,
     },
-    marca: { color: "#fff", fontSize: 16, fontWeight: "500" },
+    brandLogo: { width: 124, height: 30 },
     pontoNotificacao: {
       position: "absolute",
       top: -2,

@@ -133,7 +133,7 @@ export default function AulaEditSheet({
         setTodosAlunos(extrairLista<AlunoAgendamento>(alunoRes.data, "alunos"));
       })
       .catch((err) => {
-        console.error("Erro ao carregar dados da edição:", err);
+        console.warn("Aviso ao carregar dados da edição:", err);
         notify.error(
           "Erro ao carregar dados. Algumas opções podem estar indisponíveis.",
         );
@@ -165,7 +165,7 @@ export default function AulaEditSheet({
       notify.success("Aula atualizada com sucesso!");
       onSalvo();
     } catch (error: any) {
-      console.error("Erro ao salvar aula:", error?.response?.data);
+      console.warn("Aviso ao salvar aula:", error?.response?.data);
       const data = error?.response?.data;
       notify.error(
         (typeof data === "string" ? data : data?.message || data?.erro) ||

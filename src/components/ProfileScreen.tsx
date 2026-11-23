@@ -214,7 +214,7 @@ export default function ProfileScreen() {
           setOriginalSpecialties(ids);
         }
       } catch (err) {
-        console.error("Erro ao carregar especialidades:", err);
+        console.warn("Aviso ao carregar especialidades:", err);
       }
     }
 
@@ -357,7 +357,7 @@ export default function ProfileScreen() {
 
       notify.success("Endereço preenchido automaticamente!");
     } catch (error) {
-      console.error("Erro ao buscar CEP:", error);
+      console.warn("Aviso ao buscar CEP:", error);
 
       notify.error("Erro ao buscar informações do CEP.");
     }
@@ -444,7 +444,7 @@ export default function ProfileScreen() {
 
           imageName = nomeArquivo;
         } catch (err) {
-          console.error("Erro ao fazer upload da foto:", err);
+          console.warn("Aviso ao fazer upload da foto:", err);
 
           fotoFalhou = true;
         }
@@ -552,7 +552,7 @@ export default function ProfileScreen() {
         );
       }
     } catch (error) {
-      console.error("Erro ao atualizar dados:", error);
+      console.warn("Aviso ao atualizar dados:", error);
 
       notify.error("Erro ao atualizar perfil. Por favor, tente novamente.");
     } finally {
@@ -780,15 +780,8 @@ export default function ProfileScreen() {
           <Text style={styles.label}>Rua</Text>
 
           <View style={styles.inputContainer}>
-            <Feather
-              name="map-pin"
-              size={18}
-              color="#94a3b8"
-              style={styles.inputIcon}
-            />
-
             <TextInput
-              style={styles.input}
+              style={[styles.input, styles.inputNoIcon]}
               value={userData.endereco.rua}
               onChangeText={(v) =>
                 setUserData((p) => ({
@@ -797,64 +790,52 @@ export default function ProfileScreen() {
                 }))
               }
               placeholder="Digite o nome da rua"
-              placeholderTextColor="#94a3b8"
+              placeholderTextColor={colors.inputPlaceholder}
             />
           </View>
         </View>
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Número</Text>
+        <View style={styles.rowGroup}>
+          <View style={[styles.inputGroup, styles.flex1]}>
+            <Text style={styles.label}>Número</Text>
 
-          <View style={styles.inputContainer}>
-            <Feather
-              name="map-pin"
-              size={18}
-              color="#94a3b8"
-              style={styles.inputIcon}
-            />
-
-            <TextInput
-              style={styles.input}
-              value={
-                userData.endereco.numero === "0"
-                  ? "S/N"
-                  : userData.endereco.numero
-              }
-              onChangeText={(v) =>
-                setUserData((p) => ({
-                  ...p,
-                  endereco: { ...p.endereco, numero: v },
-                }))
-              }
-              placeholder="Número da residência"
-              placeholderTextColor="#94a3b8"
-            />
+            <View style={styles.inputContainer}>
+              <TextInput
+                style={[styles.input, styles.inputNoIcon]}
+                value={
+                  userData.endereco.numero === "0"
+                    ? "S/N"
+                    : userData.endereco.numero
+                }
+                onChangeText={(v) =>
+                  setUserData((p) => ({
+                    ...p,
+                    endereco: { ...p.endereco, numero: v },
+                  }))
+                }
+                placeholder="Nº"
+                placeholderTextColor={colors.inputPlaceholder}
+              />
+            </View>
           </View>
-        </View>
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Bairro</Text>
+          <View style={[styles.inputGroup, styles.flex2]}>
+            <Text style={styles.label}>Bairro</Text>
 
-          <View style={styles.inputContainer}>
-            <Feather
-              name="map-pin"
-              size={18}
-              color="#94a3b8"
-              style={styles.inputIcon}
-            />
-
-            <TextInput
-              style={styles.input}
-              value={userData.endereco.bairro}
-              onChangeText={(v) =>
-                setUserData((p) => ({
-                  ...p,
-                  endereco: { ...p.endereco, bairro: v },
-                }))
-              }
-              placeholder="Digite o nome do bairro"
-              placeholderTextColor="#94a3b8"
-            />
+            <View style={styles.inputContainer}>
+              <TextInput
+                style={[styles.input, styles.inputNoIcon]}
+                value={userData.endereco.bairro}
+                onChangeText={(v) =>
+                  setUserData((p) => ({
+                    ...p,
+                    endereco: { ...p.endereco, bairro: v },
+                  }))
+                }
+                placeholder="Nome do bairro"
+                placeholderTextColor={colors.inputPlaceholder}
+              />
+            </View>
           </View>
         </View>
 
@@ -862,15 +843,8 @@ export default function ProfileScreen() {
           <Text style={styles.label}>Cidade</Text>
 
           <View style={styles.inputContainer}>
-            <Feather
-              name="map-pin"
-              size={18}
-              color="#94a3b8"
-              style={styles.inputIcon}
-            />
-
             <TextInput
-              style={styles.input}
+              style={[styles.input, styles.inputNoIcon]}
               value={userData.endereco.cidade}
               onChangeText={(v) =>
                 setUserData((p) => ({
@@ -879,7 +853,7 @@ export default function ProfileScreen() {
                 }))
               }
               placeholder="Digite o nome da cidade"
-              placeholderTextColor="#94a3b8"
+              placeholderTextColor={colors.inputPlaceholder}
             />
           </View>
         </View>
@@ -889,15 +863,8 @@ export default function ProfileScreen() {
             <Text style={styles.label}>Estado</Text>
 
             <View style={styles.inputContainer}>
-              <Feather
-                name="map-pin"
-                size={18}
-                color="#94a3b8"
-                style={styles.inputIcon}
-              />
-
               <TextInput
-                style={styles.input}
+                style={[styles.input, styles.inputNoIcon]}
                 value={userData.endereco.estado}
                 onChangeText={(v) =>
                   setUserData((p) => ({
@@ -906,7 +873,7 @@ export default function ProfileScreen() {
                   }))
                 }
                 placeholder="Estado"
-                placeholderTextColor="#94a3b8"
+                placeholderTextColor={colors.inputPlaceholder}
               />
             </View>
           </View>
@@ -1103,26 +1070,26 @@ const getStyles = (colors: ThemeColors) =>
     avatarContainer: { position: "relative", marginRight: 16 },
 
     avatar: {
-      width: 80,
-      height: 80,
-      borderRadius: 40,
+      width: 72,
+      height: 72,
+      borderRadius: 36,
       backgroundColor: colors.isDark ? "#222228" : "#fff3eb",
       justifyContent: "center",
       alignItems: "center",
-      borderWidth: 3,
+      borderWidth: 1.5,
       borderColor: colors.primary,
     },
 
     avatarImage: {
-      width: 80,
-      height: 80,
-      borderRadius: 40,
-      borderWidth: 3,
+      width: 72,
+      height: 72,
+      borderRadius: 36,
+      borderWidth: 1.5,
       borderColor: colors.primary,
       backgroundColor: colors.isDark ? "#222228" : "#fff3eb",
     },
 
-    avatarText: { fontSize: 32, fontWeight: "bold", color: colors.primary },
+    avatarText: { fontSize: 28, fontWeight: "bold", color: colors.primary },
 
     cameraButton: {
       position: "absolute",

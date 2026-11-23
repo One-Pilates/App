@@ -27,6 +27,12 @@ export interface ThemeColors {
   danger: string;
   dangerBg: string;
   dangerBorder: string;
+  warning: string;
+  warningBg: string;
+  warningBorder: string;
+  success: string;
+  successBg: string;
+  successBorder: string;
 }
 
 const lightColors: ThemeColors = {
@@ -53,6 +59,12 @@ const lightColors: ThemeColors = {
   danger: '#ef4444',
   dangerBg: '#fef2f2',
   dangerBorder: '#fecaca',
+  warning: '#d97706',
+  warningBg: '#fffbeb',
+  warningBorder: '#fde68a',
+  success: '#16a34a',
+  successBg: '#ecfdf5',
+  successBorder: '#d1fae5',
 };
 
 const darkColors: ThemeColors = {
@@ -79,6 +91,12 @@ const darkColors: ThemeColors = {
   danger: '#f87171',
   dangerBg: 'rgba(239, 68, 68, 0.15)',
   dangerBorder: 'rgba(239, 68, 68, 0.3)',
+  warning: '#fbbf24',
+  warningBg: 'rgba(245, 158, 11, 0.14)',
+  warningBorder: 'rgba(245, 158, 11, 0.3)',
+  success: '#4ade80',
+  successBg: 'rgba(34, 197, 94, 0.14)',
+  successBorder: 'rgba(34, 197, 94, 0.3)',
 };
 
 interface ThemeContextData {

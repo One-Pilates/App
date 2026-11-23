@@ -120,24 +120,140 @@ function decodificarEntidades(texto: string): string {
     .replace(/&#39;/gi, "'");
 }
 
+/** Remove tags HTML preservando os espaços internos (ex.: "<strong>Sala:</strong> 3" -> "Sala: 3"). */
 function limparTagsInline(html: string): string {
   return decodificarEntidades(
     html
       .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<\/?(?:strong|b|em|i|span|p)[^>]*>/gi, "")
       .replace(/<[^>]+>/g, "")
       .replace(/\*{2,3}/g, "")
-  ).trim();
+  );
+}
+
+/** Texto sem tags, com espaços colapsados e sem sobras nas pontas. */
+function textoPlano(html: string): string {
+  return limparTagsInline(html)
+    .replace(/[ \t]+/g, " ")
+    .replace(/ *\n */g, "\n")
+    .trim();
+}
+
+/** Evita quebra de linha no meio de datas ISO (ex.: 2026-11-10) e normaliza nomes em CAIXA ALTA excessiva. */
+const SIGLAS_PRESERVADAS = new Set([
+  "ID",
+  "RPG",
+  "PCD",
+  "CPF",
+  "CEP",
+  "UF",
+  "RG",
+  "IA",
+  "SP",
+  "RJ",
+  "MG",
+  "RS",
+  "PR",
+  "SC",
+  "BA",
+  "PE",
+  "CE",
+  "DF",
+  "GO",
+  "ES",
+  "AM",
+  "PA",
+  "MA",
+  "MT",
+  "MS",
+  "PB",
+  "RN",
+  "AL",
+  "PI",
+  "SE",
+  "RO",
+  "TO",
+  "AC",
+  "AP",
+  "RR",
+]);
+
+const PREPOSICOES_MINUSCULAS = new Set(["de", "da", "do", "das", "dos", "e"]);
+
+function suavizarCaixaAlta(texto: string): string {
+  // Converte sequências de 2+ palavras em CAIXA ALTA (ex.: "GUILHERME QUEIROZ DE LIMA") para Title Case
+  return texto.replace(
+    /\b([A-ZÀ-Ý]{2,}(?:\s+[A-ZÀ-Ý]{1,}){1,})\b/g,
+    (trecho) => {
+      const palavras = trecho.split(/\s+/);
+      if (palavras.every((p) => SIGLAS_PRESERVADAS.has(p))) return trecho;
+      return palavras
+        .map((palavra, idx) => {
+          if (SIGLAS_PRESERVADAS.has(palavra)) return palavra;
+          const lower = palavra.toLowerCase();
+          if (idx > 0 && PREPOSICOES_MINUSCULAS.has(lower)) return lower;
+          return lower.charAt(0).toUpperCase() + lower.slice(1);
+        })
+        .join(" ");
+    }
+  );
+}
+
+function protegerDatasContraQuebra(texto: string): string {
+  return suavizarCaixaAlta(
+    texto.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, "$3/$2/$1")
+  );
+}
+
+/** Converte tabelas Markdown (| a | b |) em <table>, caso o modelo ignore a instrução de HTML. */
+function converterTabelasMarkdown(texto: string): string {
+  const linhas = texto.split("\n");
+  const saida: string[] = [];
+  const ehLinhaTabela = (l: string) => /^\s*\|.*\|\s*$/.test(l);
+  const ehSeparador = (l: string) =>
+    /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l);
+  const celulas = (l: string) =>
+    l
+      .trim()
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split("|")
+      .map((c) => c.trim());
+
+  let i = 0;
+  while (i < linhas.length) {
+    if (
+      ehLinhaTabela(linhas[i]) &&
+      i + 1 < linhas.length &&
+      ehSeparador(linhas[i + 1])
+    ) {
+      const cabecalho = celulas(linhas[i]);
+      const corpo: string[][] = [];
+      i += 2;
+      while (i < linhas.length && ehLinhaTabela(linhas[i])) {
+        corpo.push(celulas(linhas[i]));
+        i++;
+      }
+      const th = cabecalho.map((c) => `<th>${c}</th>`).join("");
+      const trs = corpo
+        .map((l) => `<tr>${l.map((c) => `<td>${c}</td>`).join("")}</tr>`)
+        .join("");
+      saida.push(`<table><tr>${th}</tr>${trs}</table>`);
+      continue;
+    }
+    saida.push(linhas[i]);
+    i++;
+  }
+  return saida.join("\n");
 }
 
 /**
  * Normaliza marcações Markdown (***negrito itálico***, **negrito**, *itálico*,
- * títulos ### e listas - / 1.) para tags HTML suportadas pelo renderizador nativo.
+ * títulos ###, tabelas | e listas - / 1.) para tags HTML suportadas pelo renderizador nativo.
  */
 function normalizarMarkdownParaHtml(textoBruto: string): string {
   if (!textoBruto) return "";
 
-  let texto = textoBruto.replace(/\r\n/g, "\n");
+  let texto = converterTabelasMarkdown(textoBruto.replace(/\r\n/g, "\n"));
 
   // Converte títulos Markdown (ex: ### Resumo do estúdio) em <h3>
   texto = texto.replace(/^\s*#{1,6}\s+(.+)$/gm, "<h3>$1</h3>");
@@ -210,10 +326,15 @@ function TextoFormatadoInline({
   boldStyle?: any;
   italicStyle?: any;
 }) {
-  const comMarkdown = normalizarMarkdownParaHtml(html);
-  const normalizado = decodificarEntidades(
-    comMarkdown.replace(/<br\s*\/?>/gi, "\n")
+  const normalizado = suavizarCaixaAlta(
+    decodificarEntidades(
+      normalizarMarkdownParaHtml(html).replace(/<br\s*\/?>/gi, "\n")
+    )
+      .replace(/[ \t]+/g, " ")
+      .replace(/ *\n */g, "\n")
+      .trim()
   );
+
   const partes = normalizado.split(
     /(<(?:strong|b)>\s*<(?:em|i)>[\s\S]*?<\/(?:em|i)>\s*<\/(?:strong|b)>|<(?:strong|b|em|i)>[\s\S]*?<\/(?:strong|b|em|i)>)/gi
   );
@@ -255,6 +376,219 @@ function TextoFormatadoInline({
   );
 }
 
+type ParRotulo = { rotulo: string; valor: string };
+
+const REGEX_LINHA_ROTULO =
+  /^<(strong|b)>\s*([^<]{1,42}?)\s*(:?)\s*<\/\1>\s*(:?)\s*([\s\S]+)$/i;
+
+/**
+ * Detecta parágrafos no formato "<strong>Rótulo:</strong> valor" (uma ou mais linhas).
+ * Retorna null se qualquer linha fugir do padrão, para não reinterpretar texto corrido.
+ */
+function extrairParesRotulo(html: string): ParRotulo[] | null {
+  const linhas = html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  if (linhas.length === 0) return null;
+
+  const pares: ParRotulo[] = [];
+  for (const linha of linhas) {
+    const m = linha.match(REGEX_LINHA_ROTULO);
+    if (!m || (!m[3] && !m[4]) || !textoPlano(m[5])) return null;
+    pares.push({
+      rotulo: textoPlano(m[2]).replace(/:$/, "").trim(),
+      valor: m[5].trim(),
+    });
+  }
+  return pares;
+}
+
+const LARGURA_MIN_COLUNA = 52;
+const LARGURA_MAX_COLUNA = 210;
+
+/** Estima a largura ideal de uma coluna a partir do cabeçalho e das células. */
+function estimarLarguraColuna(cabecalho: string, valores: string[]): number {
+  const tituloLimpo = cabecalho.trim().toLowerCase();
+  const amostras = [cabecalho, ...valores].filter(Boolean);
+
+  // Coluna de ID curta e compacta
+  if (
+    (tituloLimpo === "id" || tituloLimpo === "#" || tituloLimpo === "cód") &&
+    valores.every((v) => v.length <= 5)
+  ) {
+    return 52;
+  }
+
+  // Coluna de Data / Horário: garante espaço para a data inteira na mesma linha
+  const temDataIso = valores.some((v) => /\d{4}[-/\u2011]\d{2}[-/\u2011]\d{2}/.test(v));
+  if (temDataIso || /data|hor[aá]rio/.test(tituloLimpo)) {
+    const temDataEHora = valores.some(
+      (v) => /\d{4}[-/\u2011]\d{2}[-/\u2011]\d{2}\s+\d{2}:\d{2}/.test(v)
+    );
+    return temDataEHora ? 132 : 108;
+  }
+
+  let maior = 0;
+  for (const texto of amostras) {
+    const palavras = texto.split(/\s+/).filter(Boolean);
+    const maiorPalavra = palavras.length > 0 ? Math.max(...palavras.map((p) => p.length)) : 0;
+    const alvo = Math.max(maiorPalavra, Math.min(texto.length, 22));
+    const caixaAlta = /[A-ZÀ-Ý]/.test(texto) && texto === texto.toUpperCase();
+    maior = Math.max(maior, alvo * (caixaAlta ? 8.2 : 7.2));
+  }
+
+  return Math.min(LARGURA_MAX_COLUNA, Math.max(LARGURA_MIN_COLUNA, Math.round(maior + 24)));
+}
+
+function TabelaIA({
+  html,
+  styles,
+}: {
+  html: string;
+  styles: ReturnType<typeof getStyles>;
+}) {
+  const [larguraVisivel, setLarguraVisivel] = useState(0);
+  const [larguraConteudo, setLarguraConteudo] = useState(0);
+
+  const { cabecalho, corpo, colunas } = useMemo(() => {
+    const linhas = Array.from(html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi))
+      .map((m) =>
+        Array.from(m[1].matchAll(/<(th|td)[^>]*>([\s\S]*?)<\/\1>/gi)).map((c) => ({
+          ehCabecalho: c[1].toLowerCase() === "th",
+          texto: protegerDatasContraQuebra(textoPlano(c[2])),
+        }))
+      )
+      .filter((l) => l.length > 0);
+
+    const temCabecalho = linhas.length > 0 && linhas[0].some((c) => c.ehCabecalho);
+    const cab = temCabecalho ? linhas[0].map((c) => c.texto) : null;
+    const linhasCorpo = (temCabecalho ? linhas.slice(1) : linhas).map((l) =>
+      l.map((c) => c.texto)
+    );
+    const total = Math.max(cab?.length ?? 0, ...linhasCorpo.map((l) => l.length), 0);
+
+    const cols = Array.from({ length: total }, (_, i) => {
+      const tituloCol = cab?.[i] ?? "";
+      const valores = linhasCorpo.map((l) => l[i] ?? "").filter(Boolean);
+      const ehColunaId =
+        /^(id|#)$/i.test(tituloCol.trim()) ||
+        (i === 0 && valores.length > 0 && valores.every((v) => /^\d{1,5}$/.test(v)));
+      const numerica =
+        !ehColunaId &&
+        valores.length > 0 &&
+        valores.every((v) => /^[-+]?(R\$\s?)?\d[\d.,]*\s?%?$/.test(v));
+      return {
+        largura: estimarLarguraColuna(tituloCol, valores),
+        numerica,
+        ehColunaId,
+      };
+    });
+
+    return { cabecalho: cab, corpo: linhasCorpo, colunas: cols };
+  }, [html]);
+
+  if (colunas.length === 0) return null;
+
+  const transborda = larguraVisivel > 0 && larguraConteudo > larguraVisivel + 2;
+
+  const estiloColuna = (c: number) => ({
+    width: colunas[c].largura,
+    flexGrow: 1,
+    flexShrink: 0,
+  });
+
+  return (
+    <View style={styles.tabelaWrap}>
+      <ScrollView
+        horizontal
+        nestedScrollEnabled
+        showsHorizontalScrollIndicator={transborda}
+        onLayout={(e) => setLarguraVisivel(e.nativeEvent.layout.width)}
+        onContentSizeChange={(w) => setLarguraConteudo(w)}
+        contentContainerStyle={styles.tabelaScrollConteudo}
+      >
+        <View style={styles.tabelaCorpo}>
+          {cabecalho && (
+            <View style={[styles.tabelaLinha, styles.tabelaLinhaCabecalho]}>
+              {colunas.map((col, c) => (
+                <View
+                  key={c}
+                  style={[
+                    styles.tabelaCelulaBox,
+                    estiloColuna(c),
+                    col.numerica && styles.tabelaCelulaBoxDireita,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.tabelaCelulaCabecalhoTexto,
+                      col.numerica && styles.tabelaTextoDireita,
+                    ]}
+                    accessibilityRole="header"
+                  >
+                    {cabecalho[c] ?? ""}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          )}
+
+          {corpo.map((linha, r) => (
+            <View
+              key={r}
+              style={[
+                styles.tabelaLinha,
+                r % 2 === 1 && styles.tabelaLinhaAlternada,
+                r === corpo.length - 1 && styles.tabelaLinhaFinal,
+              ]}
+            >
+              {colunas.map((col, c) => (
+                <View
+                  key={c}
+                  style={[
+                    styles.tabelaCelulaBox,
+                    estiloColuna(c),
+                    col.numerica && styles.tabelaCelulaBoxDireita,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.tabelaCelulaTexto,
+                      col.ehColunaId && styles.tabelaCelulaIdTexto,
+                      col.numerica && styles.tabelaTextoDireita,
+                    ]}
+                  >
+                    {linha[c] || "—"}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+
+      {transborda && (
+        <View style={styles.tabelaDicaRow}>
+          <Feather name="move" size={11} color={styles.tabelaDica.color} />
+          <Text style={styles.tabelaDica}>
+            Deslize para o lado para ver todas as colunas
+          </Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
+type BlocoConteudo = {
+  tipo: string;
+  conteudo: string;
+  pares?: ParRotulo[];
+  agrupavel?: boolean;
+};
+
 /**
  * Converte a resposta da IA (texto puro, Markdown ou HTML estruturado do AgentService)
  * em blocos nativos do React Native.
@@ -271,7 +605,7 @@ function ConteudoMensagemIA({
   if (erro) {
     return (
       <Text style={[styles.msgIaTexto, styles.msgErroTexto]}>
-        {limparTagsInline(texto)}
+        {textoPlano(texto)}
       </Text>
     );
   }
@@ -282,32 +616,60 @@ function ConteudoMensagemIA({
   if (!temHtml) {
     return (
       <Text style={styles.msgIaTexto}>
-        {decodificarEntidades(textoNormalizado)}
+        {decodificarEntidades(textoNormalizado).trim()}
       </Text>
     );
   }
 
-  const blocosRegex =
-    /<(h3|h4|p|ul|ol|table)[^>]*>([\s\S]*?)<\/\1>/gi;
-  const blocos: { tipo: string; conteudo: string }[] = [];
+  const blocosRegex = /<(h3|h4|p|ul|ol|table)[^>]*>([\s\S]*?)<\/\1>/gi;
+  const brutos: BlocoConteudo[] = [];
   let ultimoIndice = 0;
   let match: RegExpExecArray | null;
 
   while ((match = blocosRegex.exec(textoNormalizado)) !== null) {
     if (match.index > ultimoIndice) {
       const solto = textoNormalizado.slice(ultimoIndice, match.index).trim();
-      if (solto) {
-        blocos.push({ tipo: "p", conteudo: solto });
-      }
+      if (solto) brutos.push({ tipo: "p", conteudo: solto });
     }
-    blocos.push({ tipo: match[1].toLowerCase(), conteudo: match[2] });
+    brutos.push({ tipo: match[1].toLowerCase(), conteudo: match[2] });
     ultimoIndice = blocosRegex.lastIndex;
   }
 
   if (ultimoIndice < textoNormalizado.length) {
     const restante = textoNormalizado.slice(ultimoIndice).trim();
-    if (restante) {
-      blocos.push({ tipo: "p", conteudo: restante });
+    if (restante) brutos.push({ tipo: "p", conteudo: restante });
+  }
+
+  // Agrupa parágrafos "Rótulo: valor" consecutivos em blocos de definição.
+  // Se um rótulo se repetir (ex.: vários registros começando com "ID"), inicia um novo bloco.
+  const blocos: BlocoConteudo[] = [];
+  for (const bloco of brutos) {
+    const pares = bloco.tipo === "p" ? extrairParesRotulo(bloco.conteudo) : null;
+    if (!pares) {
+      blocos.push(bloco);
+      continue;
+    }
+    const anterior = blocos[blocos.length - 1];
+    const chaveRepetida =
+      anterior?.tipo === "pares" &&
+      anterior.pares?.some(
+        (p) => p.rotulo.toLowerCase() === pares[0].rotulo.toLowerCase()
+      );
+
+    if (
+      pares.length === 1 &&
+      anterior?.tipo === "pares" &&
+      anterior.agrupavel &&
+      !chaveRepetida
+    ) {
+      anterior.pares!.push(...pares);
+    } else {
+      blocos.push({
+        tipo: "pares",
+        conteudo: "",
+        pares: [...pares],
+        agrupavel: pares.length === 1,
+      });
     }
   }
 
@@ -330,10 +692,33 @@ function ConteudoMensagemIA({
             <TextoFormatadoInline
               key={idx}
               html={bloco.conteudo}
-              style={styles.htmlHeading}
+              style={[styles.htmlHeading, idx > 0 && styles.htmlHeadingEspacado]}
               boldStyle={styles.htmlHeading}
               italicStyle={styles.msgIaItalic}
             />
+          );
+        }
+
+        if (bloco.tipo === "pares") {
+          return (
+            <View key={idx} style={styles.paresLista}>
+              {bloco.pares!.map((par, i) => (
+                <View
+                  key={i}
+                  style={[styles.parLinha, i > 0 && styles.parLinhaDivisor]}
+                >
+                  <Text style={styles.parRotulo}>{par.rotulo}</Text>
+                  <View style={styles.flex1}>
+                    <TextoFormatadoInline
+                      html={par.valor}
+                      style={styles.parValor}
+                      boldStyle={styles.msgIaBold}
+                      italicStyle={styles.msgIaItalic}
+                    />
+                  </View>
+                </View>
+              ))}
+            </View>
           );
         }
 
@@ -346,7 +731,12 @@ function ConteudoMensagemIA({
             <View key={idx} style={styles.htmlList}>
               {itens.map((item, i) => (
                 <View key={i} style={styles.htmlListItem}>
-                  <Text style={styles.htmlListBullet}>
+                  <Text
+                    style={[
+                      styles.htmlListBullet,
+                      bloco.tipo === "ol" && styles.htmlListBulletOrdered,
+                    ]}
+                  >
                     {bloco.tipo === "ol" ? `${i + 1}.` : "•"}
                   </Text>
                   <View style={styles.flex1}>
@@ -364,44 +754,7 @@ function ConteudoMensagemIA({
         }
 
         if (bloco.tipo === "table") {
-          const linhas = Array.from(
-            bloco.conteudo.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)
-          ).map((m) => m[1]);
-
-          return (
-            <View key={idx} style={styles.htmlTable}>
-              {linhas.map((linhaHtml, rIdx) => {
-                const celulas = Array.from(
-                  linhaHtml.matchAll(/<(th|td)[^>]*>([\s\S]*?)<\/\1>/gi)
-                );
-                const ehHeader = celulas.some(
-                  (c) => c[1].toLowerCase() === "th"
-                );
-                return (
-                  <View
-                    key={rIdx}
-                    style={[
-                      styles.htmlTableRow,
-                      ehHeader && styles.htmlTableHeaderRow,
-                      rIdx === linhas.length - 1 && { borderBottomWidth: 0 },
-                    ]}
-                  >
-                    {celulas.map((cel, cIdx) => (
-                      <Text
-                        key={cIdx}
-                        style={[
-                          styles.htmlTableCell,
-                          ehHeader && styles.htmlTableHeaderCell,
-                        ]}
-                      >
-                        {limparTagsInline(cel[2])}
-                      </Text>
-                    ))}
-                  </View>
-                );
-              })}
-            </View>
-          );
+          return <TabelaIA key={idx} html={bloco.conteudo} styles={styles} />;
         }
 
         const limpo = bloco.conteudo.trim();
@@ -474,7 +827,7 @@ function ListaPassosView({
                 falhou && { color: colors.danger },
               ]}
             >
-              {limparTagsInline(p.texto)}
+              {textoPlano(p.texto)}
               {aoVivo && emAndamento ? <TempoDoPasso styles={styles} /> : null}
             </Text>
           </View>
@@ -532,6 +885,8 @@ export default function AssistenteIASheet({
   const [abaInferior, setAbaInferior] = useState<"chat" | "sugestoes">("chat");
 
   const [texto, setTexto] = useState("");
+  const [alturaInput, setAlturaInput] = useState(38);
+  const [inputFocado, setInputFocado] = useState(false);
   const [carregando, setCarregando] = useState(false);
   const [transcrevendoAudio, setTranscrevendoAudio] = useState(false);
   const [passosAtuais, setPassosAtuais] = useState<PassoIA[]>([]);
@@ -795,6 +1150,7 @@ export default function AssistenteIASheet({
 
     if (!mensagemCustom) {
       setTexto("");
+      setAlturaInput(38);
     }
     setAbaInferior("chat");
 
@@ -1143,7 +1499,7 @@ export default function AssistenteIASheet({
           barStyle={isDark ? "light-content" : "dark-content"}
         />
 
-        {/* Glow Laranja Atmosférico na parte inferior (inspirado no Gemini, na paleta OnePilates) */}
+        {/* Glow Laranja Atmosférico na parte inferior (identidade visual OneIA) */}
         <LinearGradient
           colors={
             isDark
@@ -1169,7 +1525,7 @@ export default function AssistenteIASheet({
           style={styles.flex1}
           behavior={Platform.OS === "ios" ? "padding" : "height"}
         >
-          {/* Top Bar estilo Gemini */}
+          {/* Top Bar OneIA */}
           <View style={styles.topBar}>
             <View style={styles.topBarLeft}>
               <TouchableOpacity
@@ -1397,7 +1753,7 @@ export default function AssistenteIASheet({
             </ScrollView>
           )}
 
-          {/* Seletor estilo Gemini ("Chat" | "Tarefas") + Cápsula Flutuante de Input */}
+          {/* Seletor ("Chat" | "Tarefas") + Cápsula Flutuante de Input Alinhada e Centralizada */}
           <View style={styles.bottomArea}>
             {telaInicialVazia && (
               <View style={styles.modeSwitchRow}>
@@ -1449,6 +1805,7 @@ export default function AssistenteIASheet({
                   style={styles.btnCancelarGravacao}
                   onPress={cancelarGravacao}
                   activeOpacity={0.8}
+                  accessibilityLabel="Cancelar gravação"
                 >
                   <Feather name="trash-2" size={18} color={colors.danger} />
                 </TouchableOpacity>
@@ -1470,7 +1827,12 @@ export default function AssistenteIASheet({
                 </TouchableOpacity>
               </View>
             ) : (
-              <View style={styles.geminiInputCapsule}>
+              <View
+                style={[
+                  styles.geminiInputCapsule,
+                  inputFocado && styles.geminiInputCapsuleFocused,
+                ]}
+              >
                 <TouchableOpacity
                   style={styles.capsuleLeftBtn}
                   onPress={() => {
@@ -1498,12 +1860,31 @@ export default function AssistenteIASheet({
                 </TouchableOpacity>
 
                 <TextInput
-                  style={styles.capsuleInput}
+                  {...(Platform.OS === "web" ? ({ rows: 1 } as any) : {})}
+                  style={[
+                    styles.capsuleInput,
+                    texto.includes("\n") || texto.length > 38
+                      ? { height: Math.min(104, Math.max(40, alturaInput)) }
+                      : null,
+                    Platform.OS === "web"
+                      ? ({ outlineStyle: "none" } as any)
+                      : null,
+                  ]}
                   value={texto}
-                  onChangeText={setTexto}
+                  onChangeText={(novoTexto) => {
+                    setTexto(novoTexto);
+                    if (!novoTexto) setAlturaInput(40);
+                  }}
+                  onContentSizeChange={(e) => {
+                    const h = e.nativeEvent.contentSize.height;
+                    if (h > 0) setAlturaInput(h);
+                  }}
+                  onFocus={() => setInputFocado(true)}
+                  onBlur={() => setInputFocado(false)}
                   placeholder="Peça para a OneIA..."
                   placeholderTextColor={colors.inputPlaceholder}
                   multiline
+                  numberOfLines={1}
                   maxLength={1500}
                   editable={!carregando}
                 />
@@ -1692,6 +2073,9 @@ const getStyles = (
     },
 
     topBar: {
+      width: "100%",
+      maxWidth: 720,
+      alignSelf: "center",
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
@@ -1758,8 +2142,8 @@ const getStyles = (
       height: 38,
       borderRadius: 19,
       borderWidth: 1,
-      borderStyle: "dashed",
-      borderColor: isDark ? "rgba(255,255,255,0.28)" : "rgba(15,23,42,0.22)",
+      borderColor: isDark ? "rgba(255,255,255,0.2)" : "rgba(15,23,42,0.16)",
+      backgroundColor: isDark ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.7)",
       alignItems: "center",
       justifyContent: "center",
     },
@@ -1775,11 +2159,14 @@ const getStyles = (
     heroScrollContent: {
       flexGrow: 1,
       justifyContent: "center",
-      paddingHorizontal: 28,
+      paddingHorizontal: 24,
       paddingBottom: 24,
     },
 
     heroCenter: {
+      width: "100%",
+      maxWidth: 520,
+      alignSelf: "center",
       alignItems: "center",
       justifyContent: "center",
     },
@@ -1817,7 +2204,7 @@ const getStyles = (
       justifyContent: "space-between",
       backgroundColor: isDark
         ? "rgba(255, 255, 255, 0.06)"
-        : "rgba(255, 255, 255, 0.85)",
+        : "rgba(255, 255, 255, 0.88)",
       borderWidth: 1,
       borderColor: isDark
         ? "rgba(255, 255, 255, 0.1)"
@@ -1840,6 +2227,9 @@ const getStyles = (
     },
 
     chatContent: {
+      width: "100%",
+      maxWidth: 720,
+      alignSelf: "center",
       paddingHorizontal: 18,
       paddingTop: 12,
       paddingBottom: 24,
@@ -1880,9 +2270,9 @@ const getStyles = (
     },
 
     blocoIa: {
-      alignSelf: "flex-start",
-      width: "94%",
-      maxWidth: "94%",
+      alignSelf: "stretch",
+      width: "100%",
+      maxWidth: "100%",
       gap: 8,
     },
 
@@ -1899,17 +2289,17 @@ const getStyles = (
     },
 
     balaoIa: {
-      alignSelf: "flex-start",
+      width: "100%",
       maxWidth: "100%",
       backgroundColor: isDark
-        ? "rgba(28, 28, 36, 0.88)"
-        : "rgba(255, 255, 255, 0.92)",
+        ? "rgba(28, 28, 36, 0.9)"
+        : "rgba(255, 255, 255, 0.94)",
       borderWidth: 1,
       borderColor: isDark
         ? "rgba(255, 255, 255, 0.08)"
         : "rgba(226, 232, 240, 0.9)",
-      paddingHorizontal: 15,
-      paddingVertical: 13,
+      paddingHorizontal: 16,
+      paddingVertical: 14,
       borderRadius: 18,
       borderTopLeftRadius: 6,
     },
@@ -1924,13 +2314,13 @@ const getStyles = (
       maxWidth: "100%",
       overflow: "hidden",
       backgroundColor: isDark
-        ? "rgba(28, 28, 36, 0.88)"
-        : "rgba(255, 255, 255, 0.92)",
+        ? "rgba(28, 28, 36, 0.9)"
+        : "rgba(255, 255, 255, 0.94)",
       borderWidth: 1,
       borderColor: isDark
         ? "rgba(255, 255, 255, 0.08)"
         : "rgba(226, 232, 240, 0.9)",
-      paddingHorizontal: 15,
+      paddingHorizontal: 16,
       paddingVertical: 13,
       borderRadius: 18,
       borderTopLeftRadius: 6,
@@ -1944,7 +2334,7 @@ const getStyles = (
     },
 
     msgIaBold: {
-      fontWeight: "800",
+      fontWeight: "700",
       color: colors.text,
     },
 
@@ -1959,14 +2349,19 @@ const getStyles = (
     },
 
     htmlContainer: {
-      gap: 8,
+      gap: 10,
     },
 
     htmlHeading: {
       fontSize: 15.5,
-      fontWeight: "800",
+      fontWeight: "700",
       color: colors.text,
-      marginTop: 2,
+      lineHeight: 22,
+      letterSpacing: -0.2,
+    },
+
+    htmlHeadingEspacado: {
+      marginTop: 6,
     },
 
     htmlList: {
@@ -1977,7 +2372,7 @@ const getStyles = (
     htmlListItem: {
       flexDirection: "row",
       alignItems: "flex-start",
-      gap: 7,
+      gap: 8,
     },
 
     htmlListBullet: {
@@ -1988,36 +2383,154 @@ const getStyles = (
       minWidth: 14,
     },
 
-    htmlTable: {
+    htmlListBulletOrdered: {
+      minWidth: 18,
+      fontVariant: ["tabular-nums"],
+    },
+
+    /* Blocos estruturados Chave: Valor (ex.: detalhes de aula) */
+    paresLista: {
       borderWidth: 1,
-      borderColor: colors.borderSubtle,
-      borderRadius: 10,
+      borderColor: isDark
+        ? "rgba(255, 255, 255, 0.08)"
+        : "rgba(234, 96, 30, 0.14)",
+      borderRadius: 12,
+      backgroundColor: isDark
+        ? "rgba(255, 255, 255, 0.03)"
+        : "rgba(255, 248, 243, 0.55)",
+      paddingHorizontal: 12,
       overflow: "hidden",
-      marginTop: 4,
     },
 
-    htmlTableRow: {
+    parLinha: {
       flexDirection: "row",
-      borderBottomWidth: 1,
-      borderBottomColor: colors.borderSubtle,
-      paddingVertical: 7,
-      paddingHorizontal: 8,
-      gap: 8,
+      alignItems: "flex-start",
+      paddingVertical: 9,
+      gap: 12,
     },
 
-    htmlTableHeaderRow: {
-      backgroundColor: colors.primaryLight,
+    parLinhaDivisor: {
+      borderTopWidth: 1,
+      borderTopColor: isDark
+        ? "rgba(255, 255, 255, 0.06)"
+        : "rgba(226, 232, 240, 0.75)",
     },
 
-    htmlTableCell: {
-      flex: 1,
+    parRotulo: {
+      width: 106,
+      flexShrink: 0,
       fontSize: 12.5,
-      color: colors.text,
-    },
-
-    htmlTableHeaderCell: {
       fontWeight: "700",
       color: colors.primary,
+      lineHeight: 19,
+    },
+
+    parValor: {
+      fontSize: 13.5,
+      fontWeight: "500",
+      color: colors.text,
+      lineHeight: 19,
+    },
+
+    /* Tabelas de dados estruturadas com identidade OneIA */
+    tabelaWrap: {
+      borderWidth: 1,
+      borderColor: isDark
+        ? "rgba(255, 255, 255, 0.1)"
+        : "rgba(234, 96, 30, 0.16)",
+      borderRadius: 12,
+      backgroundColor: isDark ? "rgba(20, 20, 26, 0.7)" : "#ffffff",
+      overflow: "hidden",
+      marginTop: 2,
+    },
+
+    tabelaScrollConteudo: {
+      minWidth: "100%",
+    },
+
+    tabelaCorpo: {
+      minWidth: "100%",
+    },
+
+    tabelaLinha: {
+      flexDirection: "row",
+      alignItems: "stretch",
+      borderBottomWidth: 1,
+      borderBottomColor: isDark
+        ? "rgba(255, 255, 255, 0.06)"
+        : "rgba(241, 245, 249, 0.95)",
+    },
+
+    tabelaLinhaCabecalho: {
+      backgroundColor: colors.primaryLight,
+      borderBottomColor: isDark
+        ? "rgba(234, 96, 30, 0.28)"
+        : "rgba(234, 96, 30, 0.18)",
+    },
+
+    tabelaLinhaAlternada: {
+      backgroundColor: isDark
+        ? "rgba(255, 255, 255, 0.02)"
+        : "rgba(255, 248, 243, 0.45)",
+    },
+
+    tabelaLinhaFinal: {
+      borderBottomWidth: 0,
+    },
+
+    tabelaCelulaBox: {
+      paddingVertical: 10,
+      paddingHorizontal: 11,
+      justifyContent: "center",
+    },
+
+    tabelaCelulaBoxDireita: {
+      alignItems: "flex-end",
+    },
+
+    tabelaCelulaCabecalhoTexto: {
+      fontSize: 12,
+      fontWeight: "700",
+      color: colors.primary,
+      letterSpacing: 0.2,
+      lineHeight: 16,
+    },
+
+    tabelaCelulaTexto: {
+      fontSize: 13,
+      color: colors.text,
+      lineHeight: 18,
+    },
+
+    tabelaCelulaIdTexto: {
+      fontWeight: "700",
+      color: colors.textSecondary,
+      fontVariant: ["tabular-nums"],
+    },
+
+    tabelaTextoDireita: {
+      textAlign: "right",
+      fontVariant: ["tabular-nums"],
+    },
+
+    tabelaDicaRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderTopWidth: 1,
+      borderTopColor: isDark
+        ? "rgba(255, 255, 255, 0.06)"
+        : "rgba(234, 96, 30, 0.12)",
+      backgroundColor: isDark
+        ? "rgba(255, 255, 255, 0.02)"
+        : "rgba(255, 248, 243, 0.6)",
+    },
+
+    tabelaDica: {
+      fontSize: 11,
+      color: colors.textSecondary,
     },
 
     resumoPassosBox: {
@@ -2026,7 +2539,7 @@ const getStyles = (
       overflow: "hidden",
       backgroundColor: isDark
         ? "rgba(255, 255, 255, 0.04)"
-        : "rgba(255, 255, 255, 0.85)",
+        : "rgba(255, 255, 255, 0.88)",
       borderWidth: 1,
       borderColor: isDark
         ? "rgba(255, 255, 255, 0.08)"
@@ -2107,7 +2620,10 @@ const getStyles = (
     },
 
     bottomArea: {
-      paddingHorizontal: 16,
+      width: "100%",
+      maxWidth: 720,
+      alignSelf: "center",
+      paddingHorizontal: 18,
       paddingTop: 8,
       paddingBottom: paddingBottomSeguro,
       gap: 12,
@@ -2144,25 +2660,30 @@ const getStyles = (
     },
 
     geminiInputCapsule: {
+      width: "100%",
       flexDirection: "row",
       alignItems: "center",
       backgroundColor: isDark
         ? "rgba(26, 26, 34, 0.94)"
-        : "rgba(255, 255, 255, 0.95)",
+        : "rgba(255, 255, 255, 0.96)",
       borderWidth: 1,
       borderColor: isDark
         ? "rgba(255, 255, 255, 0.12)"
         : "rgba(234, 96, 30, 0.22)",
       borderRadius: 30,
-      paddingHorizontal: 10,
-      paddingVertical: 6,
-      minHeight: 56,
+      paddingHorizontal: 8,
+      paddingVertical: 7,
+      minHeight: 54,
       gap: 6,
       shadowColor: "#000",
       shadowOffset: { width: 0, height: 6 },
       shadowOpacity: isDark ? 0.35 : 0.08,
       shadowRadius: 14,
       elevation: 6,
+    },
+
+    geminiInputCapsuleFocused: {
+      borderColor: colors.primary,
     },
 
     capsuleLeftBtn: {
@@ -2176,23 +2697,29 @@ const getStyles = (
     capsuleInput: {
       flex: 1,
       fontSize: 15,
+      lineHeight: 20,
       color: colors.text,
-      paddingVertical: 8,
+      paddingTop: 10,
+      paddingBottom: 10,
+      paddingHorizontal: 2,
+      margin: 0,
+      height: 40,
       maxHeight: 104,
+      textAlignVertical: "center",
     },
 
     capsuleMicBtn: {
-      width: 42,
-      height: 42,
-      borderRadius: 21,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
       alignItems: "center",
       justifyContent: "center",
     },
 
     capsuleSendBtn: {
-      width: 42,
-      height: 42,
-      borderRadius: 21,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
       backgroundColor: colors.primary,
       alignItems: "center",
       justifyContent: "center",
@@ -2203,6 +2730,7 @@ const getStyles = (
     },
 
     gravacaoCapsule: {
+      width: "100%",
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
@@ -2213,8 +2741,8 @@ const getStyles = (
       borderColor: colors.primary,
       borderRadius: 30,
       paddingHorizontal: 12,
-      paddingVertical: 8,
-      minHeight: 56,
+      paddingVertical: 7,
+      minHeight: 54,
       gap: 10,
     },
 

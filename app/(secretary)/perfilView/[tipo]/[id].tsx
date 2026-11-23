@@ -53,22 +53,26 @@ function Campo({
   icon,
   label,
   value,
+  last = false,
   styles,
   colors,
 }: {
-  icon: any;
+  icon?: keyof typeof Feather.glyphMap;
   label: string;
   value?: string;
+  last?: boolean;
   styles: any;
   colors: ThemeColors;
 }) {
   return (
-    <View style={styles.fieldGroup}>
-      <Text style={styles.label}>{label}</Text>
-      <View style={styles.readonlyBox}>
-        <Feather name={icon} size={18} color={colors.textMuted} style={styles.fieldIcon} />
-        <Text style={styles.readonlyText}>{value || '—'}</Text>
+    <View style={[styles.infoRow, last && styles.infoRowLast]}>
+      <View style={styles.infoLabelRow}>
+        {icon ? (
+          <Feather name={icon} size={14} color={colors.textMuted} style={styles.fieldIcon} />
+        ) : null}
+        <Text style={styles.label}>{label}</Text>
       </View>
+      <Text style={styles.readonlyText}>{value || '—'}</Text>
     </View>
   );
 }
@@ -105,7 +109,7 @@ export default function PerfilView() {
         const response = await api.get(endpoint);
         setDados(response.data);
       } catch (error) {
-        console.error(`Erro ao buscar ${tipo}:`, error);
+        console.warn(`Aviso ao buscar ${tipo}:`, error);
         setDados(null);
       } finally {
         setLoading(false);
@@ -199,11 +203,11 @@ export default function PerfilView() {
       {/* Informações pessoais */}
       <View style={styles.card}>
         <View style={styles.cardHeader}>
-          <Feather name="user" size={20} color="#f77433" />
+          <Feather name="user" size={18} color={colors.primary} />
           <Text style={styles.cardTitle}>Informações Pessoais</Text>
         </View>
         <Campo icon="user" label="Nome Completo" value={dados.nome} styles={styles} colors={colors} />
-        <Campo icon="mail" label="Email" value={dados.email} styles={styles} colors={colors} />
+        <Campo icon="mail" label="E-mail" value={dados.email} styles={styles} colors={colors} />
         <Campo
           icon="calendar"
           label="Data de Nascimento"
@@ -215,6 +219,7 @@ export default function PerfilView() {
           icon="phone"
           label="Telefone"
           value={formatarTelefone(dados.tipoContato || dados.telefone)}
+          last
           styles={styles}
           colors={colors}
         />
@@ -223,24 +228,38 @@ export default function PerfilView() {
       {/* Endereço */}
       <View style={styles.card}>
         <View style={styles.cardHeader}>
-          <Feather name="home" size={20} color="#f77433" />
+          <Feather name="map-pin" size={18} color={colors.primary} />
           <Text style={styles.cardTitle}>Endereço</Text>
         </View>
-        <Campo icon="map-pin" label="Rua" value={endereco.rua} styles={styles} colors={colors} />
-        {numeroVisivel ? (
-          <Campo icon="map-pin" label="Número" value={numeroVisivel} styles={styles} colors={colors} />
-        ) : null}
-        <Campo icon="map-pin" label="Bairro" value={endereco.bairro} styles={styles} colors={colors} />
-        <Campo icon="map-pin" label="Cidade" value={endereco.cidade} styles={styles} colors={colors} />
-        <Campo icon="map-pin" label="Estado" value={endereco.estado} styles={styles} colors={colors} />
-        <Campo icon="map-pin" label="UF" value={endereco.uf} styles={styles} colors={colors} />
-        <Campo icon="map-pin" label="CEP" value={endereco.cep} styles={styles} colors={colors} />
+        <Campo
+          label="Logradouro"
+          value={
+            endereco.rua
+              ? `${endereco.rua}${numeroVisivel ? `, ${numeroVisivel}` : ''}`
+              : undefined
+          }
+          styles={styles}
+          colors={colors}
+        />
+        <Campo label="Bairro" value={endereco.bairro} styles={styles} colors={colors} />
+        <Campo
+          label="Cidade / UF"
+          value={
+            endereco.cidade
+              ? `${endereco.cidade}${endereco.uf ? ` - ${endereco.uf}` : ''}`
+              : endereco.uf
+          }
+          styles={styles}
+          colors={colors}
+        />
+        <Campo label="Estado" value={endereco.estado} styles={styles} colors={colors} />
+        <Campo label="CEP" value={endereco.cep} last styles={styles} colors={colors} />
       </View>
 
       {/* Notificações / Saúde */}
       <View style={styles.card}>
         <View style={styles.cardHeader}>
-          <Feather name={tipo !== 'aluno' ? 'bell' : 'alert-circle'} size={20} color="#f77433" />
+          <Feather name={tipo !== 'aluno' ? 'bell' : 'activity'} size={18} color={colors.primary} />
           <Text style={styles.cardTitle}>
             {tipo !== 'aluno' ? 'Preferências de Notificação' : 'Informações de Saúde'}
           </Text>
@@ -283,28 +302,26 @@ export default function PerfilView() {
       {/* Observações */}
       <View style={styles.card}>
         <View style={styles.cardHeader}>
-          <Feather name="file-text" size={20} color="#f77433" />
+          <Feather name="file-text" size={18} color={colors.primary} />
           <Text style={styles.cardTitle}>Observações</Text>
         </View>
 
-        <View style={styles.textArea}>
-          <Text style={styles.readonlyText}>
-            {dados.observacao || 'Nenhuma observação registrada'}
-          </Text>
-        </View>
+        <Text style={styles.observacaoText}>
+          {dados.observacao || 'Nenhuma observação registrada.'}
+        </Text>
       </View>
 
       {/* Especialidades (professor) */}
       {tipo === 'professor' && (dados.especialidades?.length ?? 0) > 0 && (
         <View style={styles.card}>
           <View style={styles.cardHeader}>
-            <Feather name="award" size={20} color="#f77433" />
+            <Feather name="award" size={18} color={colors.primary} />
             <Text style={styles.cardTitle}>Especialidades</Text>
           </View>
           <View style={styles.chipsWrap}>
             {dados.especialidades?.map((esp) => (
               <View key={esp.id} style={styles.chip}>
-                <Feather name="check" size={14} color="#fff" />
+                <Feather name="check" size={13} color={colors.primary} />
                 <Text style={styles.chipText}>{esp.nome}</Text>
               </View>
             ))}
@@ -353,65 +370,70 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
     },
     profileHeader: { flexDirection: 'row', alignItems: 'center' },
     avatar: {
-      width: 80,
-      height: 80,
-      borderRadius: 40,
-      backgroundColor: isDark ? 'rgba(247, 116, 51, 0.2)' : '#fff3eb',
+      width: 68,
+      height: 68,
+      borderRadius: 34,
+      backgroundColor: colors.primaryLight,
       justifyContent: 'center',
       alignItems: 'center',
-      borderWidth: 3,
-      borderColor: '#f77433',
+      borderWidth: 1.5,
+      borderColor: colors.primary,
       marginRight: 16,
     },
     avatarImage: {
-      width: 80,
-      height: 80,
-      borderRadius: 40,
-      borderWidth: 3,
-      borderColor: '#f77433',
-      backgroundColor: isDark ? 'rgba(247, 116, 51, 0.2)' : '#fff3eb',
+      width: 68,
+      height: 68,
+      borderRadius: 34,
+      borderWidth: 1.5,
+      borderColor: colors.primary,
+      backgroundColor: colors.primaryLight,
       marginRight: 16,
     },
-    avatarText: { fontSize: 32, fontWeight: 'bold', color: '#f77433' },
+    avatarText: { fontSize: 26, fontWeight: 'bold', color: colors.primary },
     profileInfo: { flex: 1 },
-    profileName: { fontSize: 20, fontWeight: 'bold', color: colors.text },
-    profileRole: { fontSize: 14, color: colors.textSecondary, marginTop: 2 },
-    cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
-    cardTitle: { fontSize: 18, fontWeight: 'bold', color: colors.text, marginLeft: 8 },
-    fieldGroup: { marginBottom: 16 },
-    label: { fontSize: 13, fontWeight: '600', color: colors.text, marginBottom: 8 },
-    readonlyBox: {
+    profileName: { fontSize: 19, fontWeight: 'bold', color: colors.text },
+    profileRole: { fontSize: 13.5, color: colors.textSecondary, marginTop: 2 },
+    cardHeader: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: colors.surfaceSubtle,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: colors.borderSubtle,
-      paddingHorizontal: 14,
-      paddingVertical: 12,
+      marginBottom: 12,
+      paddingBottom: 10,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.borderSubtle,
     },
-    fieldIcon: { marginRight: 10 },
-    readonlyText: { flex: 1, fontSize: 15, color: colors.text },
-    textArea: {
-      backgroundColor: colors.surfaceSubtle,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: colors.borderSubtle,
-      padding: 14,
-      minHeight: 90,
+    cardTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginLeft: 8 },
+    infoRow: {
+      paddingVertical: 10,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.borderSubtle,
+    },
+    infoRowLast: {
+      borderBottomWidth: 0,
+      paddingBottom: 2,
+    },
+    infoLabelRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: 3,
+    },
+    label: { fontSize: 12, fontWeight: '600', color: colors.textMuted },
+    fieldIcon: { marginRight: 6 },
+    readonlyText: { fontSize: 14.5, color: colors.text, fontWeight: '500' },
+    observacaoText: {
+      fontSize: 14,
+      color: colors.textSecondary,
+      lineHeight: 20,
     },
     statusRow: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      backgroundColor: colors.surfaceSubtle,
-      borderRadius: 12,
-      padding: 16,
+      paddingTop: 2,
     },
     statusTextWrap: { flex: 1, paddingRight: 12 },
-    statusTitle: { fontSize: 15, fontWeight: '600', color: colors.text, marginBottom: 2 },
-    statusSubtitle: { fontSize: 13, color: colors.textMuted },
-    boolBadge: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 16, borderWidth: 1 },
+    statusTitle: { fontSize: 14.5, fontWeight: '600', color: colors.text, marginBottom: 2 },
+    statusSubtitle: { fontSize: 12.5, color: colors.textMuted },
+    boolBadge: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 12, borderWidth: 1 },
     boolBadgeYes: {
       backgroundColor: isDark ? 'rgba(4, 120, 87, 0.2)' : '#ecfdf5',
       borderColor: isDark ? 'rgba(4, 120, 87, 0.4)' : '#d1fae5',
@@ -420,18 +442,20 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
       backgroundColor: colors.surfaceSubtle,
       borderColor: colors.borderSubtle,
     },
-    boolBadgeText: { fontSize: 13, fontWeight: 'bold' },
+    boolBadgeText: { fontSize: 12.5, fontWeight: '700' },
     boolBadgeTextYes: { color: isDark ? '#34d399' : '#047857' },
     boolBadgeTextNo: { color: colors.textMuted },
-    chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+    chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     chip: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-      borderRadius: 20,
-      backgroundColor: '#f77433',
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 10,
+      backgroundColor: colors.primaryLight,
+      borderWidth: 1,
+      borderColor: isDark ? 'rgba(234, 96, 30, 0.35)' : '#ffd9c2',
     },
-    chipText: { fontSize: 14, color: '#fff', fontWeight: '600' },
+    chipText: { fontSize: 13, color: colors.primary, fontWeight: '700' },
   });

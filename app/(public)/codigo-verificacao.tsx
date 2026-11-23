@@ -54,9 +54,11 @@ export default function CodigoVerificacao() {
     try {
       await api.post("auth/validarCodigo", { email, codigo: codigoFinal });
       router.push({ pathname: "/(public)/nova-senha", params: { email } });
-    } catch (error) {
-      console.error("Erro ao validar código:", error);
-      Alert.alert("Erro", "Código incorreto ou expirado. Tente novamente.");
+    } catch (error: any) {
+      const backendMsg =
+        error?.response?.data?.erro || error?.response?.data?.message;
+      console.warn("Erro ao validar código:", backendMsg || error?.message);
+      Alert.alert("Erro", backendMsg || "Código incorreto ou expirado. Tente novamente.");
     } finally {
       setConfirming(false);
     }
@@ -73,9 +75,11 @@ export default function CodigoVerificacao() {
       setCodigo(["", "", "", "", ""]);
       inputs.current[0]?.focus();
       Alert.alert("Sucesso", "Código reenviado! Verifique sua caixa de entrada.");
-    } catch (error) {
-      console.error("Erro ao reenviar código:", error);
-      Alert.alert("Erro", "Não foi possível reenviar o código. Tente novamente.");
+    } catch (error: any) {
+      const backendMsg =
+        error?.response?.data?.erro || error?.response?.data?.message;
+      console.warn("Erro ao reenviar código:", backendMsg || error?.message);
+      Alert.alert("Erro", backendMsg || "Não foi possível reenviar o código. Tente novamente.");
     } finally {
       setResending(false);
     }

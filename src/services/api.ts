@@ -3,11 +3,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export const api = axios.create({
   baseURL: process.env.EXPO_PUBLIC_API_URL,
+  timeout: 20000,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
   },
 });
+
+const MAX_GET_NETWORK_RETRIES = 2;
+const esperar = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function normalizeToken(rawToken: string | null | undefined): string {
   if (!rawToken) return '';
@@ -47,6 +51,20 @@ api.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
 api.interceptors.response.use(
   (response: AxiosResponse) => response,
   async (error: AxiosError) => {
+    const config = error?.config as (InternalAxiosRequestConfig & { _retryCount?: number }) | undefined;
+    const metodo = (config?.method || 'get').toLowerCase();
+    const falhaDeRede = !error?.response && (error?.code === 'ERR_NETWORK' || error?.message === 'Network Error');
+
+    // Retenta automaticamente requisições GET idempotentes em quedas momentâneas de conexão
+    if (config && metodo === 'get' && falhaDeRede) {
+      const tentativa = config._retryCount ?? 0;
+      if (tentativa < MAX_GET_NETWORK_RETRIES) {
+        config._retryCount = tentativa + 1;
+        await esperar(400 * config._retryCount);
+        return api.request(config);
+      }
+    }
+
     if (isAuthenticationFailure(error)) {
       await clearSession();
     }

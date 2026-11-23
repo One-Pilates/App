@@ -47,7 +47,7 @@ export default function AusenciaSheet({
             onFechar();
             onExcluida();
           } catch (error) {
-            console.error("Erro ao excluir ausência:", error);
+            console.warn("Aviso ao excluir ausência:", error);
             notify.error("Erro ao excluir ausência. Tente novamente.");
           }
         },

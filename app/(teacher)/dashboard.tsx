@@ -84,7 +84,7 @@ export default function DashboardScreen() {
       setTop(view.top);
       setHasData(view.hasData);
     } catch (err) {
-      console.error('Erro ao buscar dados do professor:', err);
+      console.warn('Aviso ao buscar dados do professor:', err);
       const message = dashboardErrorMessage(
         err,
         'Não foi possível carregar o dashboard do professor.',
@@ -113,32 +113,24 @@ export default function DashboardScreen() {
 
   const cards = [
     {
-      label: 'Sessões Realizadas',
+      label: 'Sessões',
       value: kpis.sessoes,
-      icon: 'activity' as const,
-      color: '#a855f7',
-      bg: isDark ? 'rgba(168, 85, 247, 0.2)' : '#faf5ff',
+      isText: false,
     },
     {
-      label: 'Alunos Atendidos',
+      label: 'Alunos',
       value: kpis.alunos,
-      icon: 'users' as const,
-      color: '#f97316',
-      bg: isDark ? 'rgba(249, 115, 22, 0.2)' : '#fff7ed',
+      isText: false,
     },
     {
-      label: 'Dia c/ Maior Atendimento',
+      label: 'Dia de pico',
       value: kpis.diaMaior,
-      icon: 'calendar' as const,
-      color: '#3b82f6',
-      bg: isDark ? 'rgba(59, 130, 246, 0.2)' : '#eff6ff',
+      isText: true,
     },
     {
-      label: 'Especialidade Mais Requisitada',
+      label: 'Especialidade',
       value: kpis.especialidade,
-      icon: 'star' as const,
-      color: '#eab308',
-      bg: isDark ? 'rgba(234, 179, 8, 0.2)' : '#fefce8',
+      isText: true,
     },
   ];
 
@@ -193,7 +185,7 @@ export default function DashboardScreen() {
 
         {error && !loading && (
           <View style={styles.errorBox}>
-            <Feather name="alert-triangle" size={22} color="#dc2626" />
+            <Feather name="alert-triangle" size={20} color={colors.danger} />
             <View style={{ flex: 1 }}>
               <Text style={styles.noDataTitle}>Não foi possível carregar os dados</Text>
               <Text style={styles.noDataText}>{error}</Text>
@@ -203,11 +195,11 @@ export default function DashboardScreen() {
 
         {!error && !hasData && !loading && (
           <View style={styles.noData}>
-            <Feather name="alert-circle" size={22} color="#f97316" />
+            <Feather name="info" size={20} color={colors.warning} />
             <View style={{ flex: 1 }}>
               <Text style={styles.noDataTitle}>Nenhuma aula agendada</Text>
               <Text style={styles.noDataText}>
-                Você não possui aulas agendadas nos {periodText}.
+                Você não possui aulas registradas nos {periodText}.
               </Text>
             </View>
           </View>
@@ -217,22 +209,17 @@ export default function DashboardScreen() {
         <View style={styles.kpiGrid}>
           {cards.map((c) => (
             <View key={c.label} style={styles.kpiCard}>
-              <View style={styles.kpiHeader}>
-                <View style={[styles.iconWrapper, { backgroundColor: c.bg }]}>
-                  <Feather name={c.icon} size={18} color={c.color} />
-                </View>
-                {loading ? (
-                  <ActivityIndicator size="small" color={colors.text} />
-                ) : (
-                  <Text
-                    style={[styles.kpiValue, c.value.length > 10 && styles.kpiValueText]}
-                    numberOfLines={2}
-                  >
-                    {c.value || '-'}
-                  </Text>
-                )}
-              </View>
               <Text style={styles.kpiLabel}>{c.label}</Text>
+              <Text
+                style={[
+                  styles.kpiValue,
+                  (c.isText || c.value.length > 8) && styles.kpiValueText,
+                  loading && styles.kpiValueLoading,
+                ]}
+                numberOfLines={2}
+              >
+                {loading ? '—' : c.value || '—'}
+              </Text>
             </View>
           ))}
         </View>
@@ -368,22 +355,22 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
       gap: 12,
       padding: 14,
       borderRadius: 12,
-      backgroundColor: colors.surfaceCard,
+      backgroundColor: colors.warningBg,
       borderWidth: 1,
-      borderColor: '#f97316',
+      borderColor: colors.warningBorder,
       marginBottom: 16,
     },
-    noDataTitle: { fontWeight: '700', color: colors.text },
-    noDataText: { color: colors.textSecondary, fontSize: 13 },
+    noDataTitle: { fontWeight: '700', color: colors.text, fontSize: 13.5, marginBottom: 2 },
+    noDataText: { color: colors.textSecondary, fontSize: 12.5, lineHeight: 17 },
     errorBox: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
       padding: 14,
       borderRadius: 12,
-      backgroundColor: colors.surfaceCard,
+      backgroundColor: colors.dangerBg,
       borderWidth: 1,
-      borderColor: '#dc2626',
+      borderColor: colors.dangerBorder,
       marginBottom: 16,
     },
 
@@ -392,34 +379,42 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
       flexDirection: 'row',
       flexWrap: 'wrap',
       justifyContent: 'space-between',
-      marginBottom: 16,
+      marginBottom: 12,
     },
     kpiCard: {
       backgroundColor: colors.surfaceCard,
-      width: '48%',
-      padding: 15,
-      borderRadius: 16,
+      width: '48.2%',
+      paddingVertical: 14,
+      paddingHorizontal: 15,
+      borderRadius: 14,
       marginBottom: 12,
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: isDark ? 0.2 : 0.05,
-      shadowRadius: 6,
-      elevation: 2,
       borderWidth: 1,
       borderColor: colors.border,
+      justifyContent: 'space-between',
+      minHeight: 88,
     },
-    kpiHeader: { flexDirection: 'column', alignItems: 'flex-start', marginBottom: 8 },
-    iconWrapper: {
-      width: 38,
-      height: 38,
-      borderRadius: 11,
-      justifyContent: 'center',
-      alignItems: 'center',
-      marginBottom: 10,
+    kpiLabel: {
+      fontSize: 12.5,
+      color: colors.textSecondary,
+      fontWeight: '600',
+      marginBottom: 8,
     },
-    kpiValue: { fontSize: 26, fontWeight: '800', color: colors.text },
-    kpiValueText: { fontSize: 16, lineHeight: 20 },
-    kpiLabel: { fontSize: 12.5, color: colors.textSecondary, fontWeight: '600' },
+    kpiValue: {
+      fontSize: 26,
+      fontWeight: '800',
+      color: colors.text,
+      letterSpacing: -0.4,
+    },
+    kpiValueText: {
+      fontSize: 15.5,
+      fontWeight: '700',
+      lineHeight: 20,
+      letterSpacing: -0.1,
+    },
+    kpiValueLoading: {
+      color: colors.textMuted,
+      opacity: 0.5,
+    },
 
     chartCard: {
       backgroundColor: colors.surfaceCard,

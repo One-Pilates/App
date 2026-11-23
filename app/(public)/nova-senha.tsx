@@ -83,10 +83,12 @@ export default function NovaSenha() {
         router.replace("/(public)/login");
       }
     } catch (error: any) {
-      console.error("Erro ao redefinir senha:", error);
+      const backendMsg =
+        error?.response?.data?.erro || error?.response?.data?.message;
+      console.warn("Erro ao redefinir senha:", backendMsg || error?.message);
       Alert.alert(
         "Erro",
-        error?.response?.data?.message ||
+        backendMsg ||
           "Não foi possível atualizar sua senha. Tente novamente."
       );
     } finally {
