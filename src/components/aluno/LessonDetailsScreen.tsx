@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import BotaoCalendario from "@/components/BotaoCalendario";
@@ -27,8 +27,12 @@ export default function LessonDetailsScreen() {
   const { t } = useTranslation();
   const { dados: aula, carregando, erro, recarregar } = useCarregar(() => alunoApi.aula(String(id)), [id]);
   const [enviando, setEnviando] = useState(false);
+  // A tela fica montada entre uma aula e outra (abas): zera o estado de envio ao trocar de aula.
+  useEffect(() => setEnviando(false), [id]);
+  // Enquanto a nova aula carrega, não mostra os dados da aula anterior.
+  const aulaDeOutroId = !!aula && String(aula.agendamentoId) !== String(id);
 
-  if (carregando && !aula) {
+  if ((carregando && !aula) || (aulaDeOutroId && !erro)) {
     return (
       <View style={styles.container}>
         <Cabecalho titulo={t("aula.detalhesTitulo")} voltar />
@@ -76,6 +80,7 @@ export default function LessonDetailsScreen() {
             router.replace("/(aluno)/agenda" as RelativePathString);
           } catch (e) {
             notify.error(mensagemDeErro(e, t("aula.erroCancelar")));
+          } finally {
             setEnviando(false);
           }
         },
