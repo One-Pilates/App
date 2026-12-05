@@ -19,6 +19,7 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import SeletorIdioma from "@/components/SeletorIdioma";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -39,6 +40,8 @@ export default function LoginScreen() {
   const { login } = useAuth();
   const router = useRouter();
   const { t } = useTranslation();
+  // Barra de navegação do Android/iPhone: o conteúdo de baixo não pode ficar atrás dela.
+  const insets = useSafeAreaInsets();
 
   // Modo da tela: 'welcome' (1ª tela) ou 'login' (2ª tela)
   const [screenMode, setScreenMode] = useState<"welcome" | "login">("welcome");
@@ -235,6 +238,7 @@ export default function LoginScreen() {
             <Animated.View
               style={[
                 styles.welcomeContainer,
+                { paddingBottom: (Platform.OS === "ios" ? 44 : 30) + insets.bottom },
                 {
                   opacity: welcomeFade,
                   transform: [{ translateX: welcomeSlide }],
@@ -345,7 +349,7 @@ export default function LoginScreen() {
 
               {/* Conteúdo do Formulário Rolável com Toque 100% Livre */}
               <ScrollView
-                contentContainerStyle={styles.loginScrollContent}
+                contentContainerStyle={[styles.loginScrollContent, { paddingBottom: (Platform.OS === "ios" ? 36 : 24) + insets.bottom }]}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
                 keyboardDismissMode="on-drag"
