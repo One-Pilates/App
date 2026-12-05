@@ -1,0 +1,198 @@
+import React, { useMemo } from "react";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
+import type { DashboardAluno } from "@/services/aluno";
+import { Card, ChipsPeriodo, Selo } from "@/components/aluno/ui";
+import { formatarHora, rotuloDia, situacaoDaAula, textoSaldo } from "@/utils/studentUtils";
+
+export const PERIODOS_ALUNO = [
+  { valor: 7, rotulo: "7 dias" },
+  { valor: 30, rotulo: "30 dias" },
+  { valor: 90, rotulo: "90 dias" },
+];
+
+interface Props {
+  dados: DashboardAluno;
+  dias: number;
+  onChangeDias: (dias: number) => void;
+  /** Abre o detalhe da próxima aula; ausente na visão somente leitura da gestão. */
+  onAbrirAula?: (agendamentoId: number) => void;
+  /** "voce" no portal do aluno; "aluno" quando a gestão vê o dashboard dele. */
+  pessoa?: "voce" | "aluno";
+}
+
+/**
+ * Conteúdo do dashboard do portal do aluno: pacote, próxima aula, resumo do período e
+ * especialidades. Usado pelo próprio aluno e pela visão "Aluno" da gestão (NF-03).
+ */
+export default function AlunoDashboardContent({
+  dados,
+  dias,
+  onChangeDias,
+  onAbrirAula,
+  pessoa = "voce",
+}: Props) {
+  const { colors, isDark } = useTheme();
+  const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
+  const voce = pessoa === "voce";
+
+  const pacotesComSaldo = (dados.pacotes || []).filter((p) => p.saldo !== 0);
+  const excedido = (dados.saldoTotal ?? 0) < 0;
+  const maximo = Math.max(...(dados.aulasPorEspecialidade || []).map((i) => i.quantidade), 1);
+
+  const proxima = dados.proximaAula ? (
+    <Card>
+      <View style={styles.linhaEntre}>
+        <Text style={styles.proximaTitulo}>{dados.proximaAula.especialidade}</Text>
+        <Selo {...situacaoDaAula(dados.proximaAula)} />
+      </View>
+      <Text style={styles.proximaHora}>
+        {rotuloDia(dados.proximaAula.dataHora)} · {formatarHora(dados.proximaAula.dataHora)}
+      </Text>
+      <Text style={styles.aviso}>
+        {dados.proximaAula.professor || "Professor não informado"}
+        {dados.proximaAula.sala ? ` · ${dados.proximaAula.sala}` : ""}
+      </Text>
+    </Card>
+  ) : null;
+
+  return (
+    <>
+      <Card style={{ marginTop: 20 }}>
+        <Text style={styles.rotuloPequeno}>Aulas no pacote</Text>
+        <Text style={[styles.saldo, excedido && { color: colors.danger }]}>{dados.saldoTotal}</Text>
+        {excedido ? (
+          <Text style={[styles.aviso, { color: colors.danger }]}>
+            {voce
+              ? `Você está com ${textoSaldo(dados.saldoTotal)}. Fale com a secretaria para renovar.`
+              : `O aluno está com ${textoSaldo(dados.saldoTotal)}.`}
+          </Text>
+        ) : null}
+        {pacotesComSaldo.length > 0 ? (
+          <View style={styles.pacotes}>
+            {pacotesComSaldo.map((p) => (
+              <View key={p.especialidadeId} style={styles.pacoteLinha}>
+                <Text style={styles.pacoteNome}>{p.especialidade}</Text>
+                <Text style={[styles.pacoteSaldo, p.saldo < 0 && { color: colors.danger }]}>
+                  {textoSaldo(p.saldo)}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : (
+          <Text style={styles.aviso}>
+            {voce ? "Você ainda não tem aulas no pacote." : "O aluno não tem aulas no pacote."}
+          </Text>
+        )}
+      </Card>
+
+      <Text style={styles.secao}>Próxima aula</Text>
+      {proxima && onAbrirAula ? (
+        <TouchableOpacity activeOpacity={0.8} onPress={() => onAbrirAula(dados.proximaAula!.agendamentoId)}>
+          {proxima}
+        </TouchableOpacity>
+      ) : proxima ? (
+        proxima
+      ) : (
+        <Card>
+          <Text style={styles.aviso}>
+            {voce ? "Você não tem aulas agendadas." : "O aluno não tem aulas agendadas."}
+          </Text>
+        </Card>
+      )}
+
+      <View style={[styles.linhaEntre, { marginTop: 8, marginBottom: 12 }]}>
+        <Text style={[styles.secao, { marginTop: 0, marginBottom: 0 }]}>Resumo do período</Text>
+      </View>
+      <ChipsPeriodo opcoes={PERIODOS_ALUNO} valor={dias} onChange={onChangeDias} />
+
+      <View style={styles.grade}>
+        <Kpi valor={dados.aulasRealizadas} rotulo="Aulas realizadas" styles={styles} />
+        <Kpi valor={dados.aulasAgendadas} rotulo="Agendadas" styles={styles} />
+        <Kpi valor={dados.aulasCanceladas} rotulo="Canceladas" styles={styles} />
+        <Kpi valor={dados.aulasPerdidas} rotulo="Descontadas" dica="canceladas com menos de 24h" styles={styles} />
+      </View>
+
+      {dados.aulasRealizadas > 0 ? (
+        <Card>
+          <Text style={styles.cardTitulo}>Principais especialidades</Text>
+          {dados.aulasPorEspecialidade.map((i) => (
+            <View key={i.nome} style={{ marginTop: 12 }}>
+              <View style={styles.linhaEntre}>
+                <Text style={styles.pacoteNome}>{i.nome}</Text>
+                <Text style={styles.aviso}>{i.quantidade}</Text>
+              </View>
+              <View style={styles.trilho}>
+                <View style={[styles.barra, { width: `${(i.quantidade / maximo) * 100}%` }]} />
+              </View>
+            </View>
+          ))}
+          {dados.diaSemanaMaisFrequente ? (
+            <Text style={[styles.aviso, { marginTop: 14 }]}>
+              {voce ? "Dia em que você mais treina" : "Dia em que o aluno mais treina"}:{" "}
+              {dados.diaSemanaMaisFrequente}
+            </Text>
+          ) : null}
+        </Card>
+      ) : null}
+    </>
+  );
+}
+
+function Kpi({
+  valor,
+  rotulo,
+  dica,
+  styles,
+}: {
+  valor: number;
+  rotulo: string;
+  dica?: string;
+  styles: ReturnType<typeof getStyles>;
+}) {
+  return (
+    <View style={styles.kpi}>
+      <Text style={styles.kpiValor}>{valor}</Text>
+      <Text style={styles.kpiRotulo}>{rotulo}</Text>
+      {dica ? <Text style={styles.kpiDica}>{dica}</Text> : null}
+    </View>
+  );
+}
+
+const getStyles = (colors: ThemeColors, isDark: boolean) =>
+  StyleSheet.create({
+    rotuloPequeno: { color: colors.textSecondary, fontSize: 12.5, fontWeight: "600" },
+    saldo: { color: colors.primary, fontSize: 44, fontWeight: "800", marginTop: 2 },
+    aviso: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, marginTop: 6 },
+    pacotes: { marginTop: 10, borderTopWidth: 1, borderTopColor: colors.borderSubtle },
+    pacoteLinha: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      paddingVertical: 9,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.borderSubtle,
+    },
+    pacoteNome: { color: colors.text, fontSize: 14, fontWeight: "600" },
+    pacoteSaldo: { color: colors.text, fontSize: 14, fontWeight: "800" },
+    secao: { color: colors.text, fontSize: 17, fontWeight: "800", marginTop: 8, marginBottom: 10 },
+    linhaEntre: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+    proximaTitulo: { flex: 1, color: colors.text, fontSize: 19, fontWeight: "800" },
+    proximaHora: { color: colors.primary, fontSize: 15, fontWeight: "800", marginTop: 8 },
+    grade: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 14, marginBottom: 14 },
+    kpi: {
+      width: "48%",
+      flexGrow: 1,
+      padding: 14,
+      borderRadius: 15,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surfaceCard,
+    },
+    kpiValor: { color: colors.primary, fontSize: 26, fontWeight: "800" },
+    kpiRotulo: { color: colors.text, fontSize: 12.5, fontWeight: "700", marginTop: 2 },
+    kpiDica: { color: colors.textMuted, fontSize: 11, marginTop: 2 },
+    cardTitulo: { color: colors.text, fontSize: 15, fontWeight: "800" },
+    trilho: { height: 8, borderRadius: 4, marginTop: 6, backgroundColor: isDark ? "#27272a" : "#e2e8f0" },
+    barra: { height: 8, borderRadius: 4, backgroundColor: colors.primary },
+  });

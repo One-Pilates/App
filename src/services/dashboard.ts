@@ -1,5 +1,6 @@
 import axios from 'axios';
 import api from './api';
+import type { DashboardAluno } from './aluno';
 
 export const DASHBOARD_PERIODS = [
   { value: 7, label: '7 dias' },
@@ -161,34 +162,29 @@ export function dashboardErrorMessage(error: unknown, fallback: string): string 
   return fallback;
 }
 
+/**
+ * Rotas unificadas de dashboard (NF-03). O backend confere a propriedade (professor só vê o
+ * próprio id) e registra a auditoria quando a gestão vê o dashboard de outra pessoa.
+ * Nenhuma resposta é registrada no console: os dados são de uso dos alunos e professores.
+ */
 export async function getTeacherDashboard(professorId: number, dias: number) {
-  const endpoint = `api/professores/${professorId}/${dias || 30}`;
-  console.info('[DASHBOARD][PROFESSOR] Buscando dados:', { endpoint, professorId, dias });
-  const { data } = await api.get<TeacherDashboardResponse>(
-    endpoint,
-    { params: { _: Date.now() } },
-  );
-  console.info('[DASHBOARD][PROFESSOR] Resposta recebida:', {
-    keys: data && typeof data === 'object' ? Object.keys(data) : [],
-    hasKpis: Boolean(data?.kpisProfessorDTO),
-    days: data?.agendamentosPorDiasDTO?.length || 0,
-    specialties: data?.aulasPorEspecialidadesDTO?.length || 0,
+  const { data } = await api.get<TeacherDashboardResponse>(`api/dashboard/professor/${professorId}`, {
+    params: { dias: dias || 30, _: Date.now() },
   });
   return data;
 }
 
 export async function getSecretaryDashboard(dias: number) {
-  const endpoint = `api/secretarias/qtdUltimosDias/${dias || 30}`;
-  console.info('[DASHBOARD][SECRETARIA] Buscando dados:', { endpoint, dias });
-  const { data } = await api.get<SecretaryDashboardResponse>(
-    endpoint,
-    { params: { _: Date.now() } },
-  );
-  console.info('[DASHBOARD][SECRETARIA] Resposta recebida:', {
-    keys: data && typeof data === 'object' ? Object.keys(data) : [],
-    days: data?.agendamentosPorDias?.length || 0,
-    professors: data?.qtdSessoesPorProfessor?.length || 0,
-    students: data?.qtdDeAlunosAtendidos ?? null,
+  const { data } = await api.get<SecretaryDashboardResponse>('api/dashboard/geral', {
+    params: { dias: dias || 30, _: Date.now() },
+  });
+  return data;
+}
+
+/** Dashboard do portal de um aluno, visto pela gestão (somente leitura). */
+export async function getAlunoDashboard(alunoId: number, de: string, ate: string) {
+  const { data } = await api.get<DashboardAluno>(`api/dashboard/aluno/${alunoId}`, {
+    params: { de, ate, _: Date.now() },
   });
   return data;
 }
@@ -231,7 +227,6 @@ export function mapTeacherDashboard(data: TeacherDashboardResponse): TeacherDash
     top,
     hasData,
   };
-  console.info('[DASHBOARD][PROFESSOR] Dados mapeados:', view);
   return view;
 }
 
@@ -248,7 +243,6 @@ export function mapSecretaryDashboard(data: SecretaryDashboardResponse): Secreta
       pie: [],
       hasData: false,
     };
-    console.info('[DASHBOARD][SECRETARIA] Resposta sem dados:', emptyView);
     return emptyView;
   }
 
@@ -286,6 +280,5 @@ export function mapSecretaryDashboard(data: SecretaryDashboardResponse): Secreta
     pie,
     hasData: true,
   };
-  console.info('[DASHBOARD][SECRETARIA] Dados mapeados:', view);
   return view;
 }

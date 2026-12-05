@@ -8,22 +8,9 @@ import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
 import { useCarregar } from "@/hooks/useCarregar";
 import { useNotificacoes } from "@/hooks/useNotificacoes";
 import { alunoApi } from "@/services/aluno";
-import { Card, Carregando, ChipsPeriodo, Erro, Selo } from "@/components/aluno/ui";
-import {
-  formatarHora,
-  paraISODate,
-  primeiroNome,
-  rotuloDia,
-  situacaoDaAula,
-  somarDias,
-  textoSaldo,
-} from "@/utils/studentUtils";
-
-const PERIODOS = [
-  { valor: 7, rotulo: "7 dias" },
-  { valor: 30, rotulo: "30 dias" },
-  { valor: 90, rotulo: "90 dias" },
-];
+import { Carregando, Erro } from "@/components/aluno/ui";
+import AlunoDashboardContent from "@/components/dashboard/AlunoDashboardContent";
+import { paraISODate, primeiroNome, somarDias } from "@/utils/studentUtils";
 
 export default function StudentHomeScreen() {
   const router = useRouter();
@@ -39,9 +26,6 @@ export default function StudentHomeScreen() {
     return alunoApi.dashboard(paraISODate(somarDias(hoje, -(dias - 1))), paraISODate(hoje));
   }, [dias]);
 
-  const pacotesComSaldo = (dados?.pacotes || []).filter((p) => p.saldo !== 0);
-  const excedido = (dados?.saldoTotal ?? 0) < 0;
-  const maximo = Math.max(...(dados?.aulasPorEspecialidade || []).map((i) => i.quantidade), 1);
 
   return (
     <View style={styles.container}>
@@ -75,124 +59,20 @@ export default function StudentHomeScreen() {
           <Erro mensagem={erro} onTentar={recarregar} />
         ) : dados ? (
           <>
-            <Card style={{ marginTop: 20 }}>
-              <Text style={styles.rotuloPequeno}>Aulas no pacote</Text>
-              <Text style={[styles.saldo, excedido && { color: colors.danger }]}>
-                {dados.saldoTotal}
-              </Text>
-              {excedido ? (
-                <Text style={[styles.aviso, { color: colors.danger }]}>
-                  Você está com {textoSaldo(dados.saldoTotal)}. Fale com a secretaria para renovar.
-                </Text>
-              ) : null}
-              {pacotesComSaldo.length > 0 ? (
-                <View style={styles.pacotes}>
-                  {pacotesComSaldo.map((p) => (
-                    <View key={p.especialidadeId} style={styles.pacoteLinha}>
-                      <Text style={styles.pacoteNome}>{p.especialidade}</Text>
-                      <Text style={[styles.pacoteSaldo, p.saldo < 0 && { color: colors.danger }]}>
-                        {textoSaldo(p.saldo)}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
-              ) : (
-                <Text style={styles.aviso}>Você ainda não tem aulas no pacote.</Text>
-              )}
-            </Card>
-
-            <Text style={styles.secao}>Próxima aula</Text>
-            {dados.proximaAula ? (
-              <TouchableOpacity
-                activeOpacity={0.8}
-                onPress={() =>
-                  router.push({
-                    pathname: "/(aluno)/agenda/detalhes/[id]" as RelativePathString,
-                    params: { id: String(dados.proximaAula!.agendamentoId) },
-                  })
-                }
-              >
-                <Card>
-                  <View style={styles.linhaEntre}>
-                    <Text style={styles.proximaTitulo}>{dados.proximaAula.especialidade}</Text>
-                    <Selo {...situacaoDaAula(dados.proximaAula)} />
-                  </View>
-                  <Text style={styles.proximaHora}>
-                    {rotuloDia(dados.proximaAula.dataHora)} · {formatarHora(dados.proximaAula.dataHora)}
-                  </Text>
-                  <Text style={styles.aviso}>
-                    {dados.proximaAula.professor || "Professor não informado"}
-                    {dados.proximaAula.sala ? ` · ${dados.proximaAula.sala}` : ""}
-                  </Text>
-                </Card>
-              </TouchableOpacity>
-            ) : (
-              <Card>
-                <Text style={styles.aviso}>Você não tem aulas agendadas.</Text>
-              </Card>
-            )}
-
-            <View style={[styles.linhaEntre, { marginTop: 8, marginBottom: 12 }]}>
-              <Text style={[styles.secao, { marginTop: 0, marginBottom: 0 }]}>Resumo do período</Text>
-            </View>
-            <ChipsPeriodo opcoes={PERIODOS} valor={dias} onChange={setDias} />
-
-            <View style={styles.grade}>
-              <Kpi valor={dados.aulasRealizadas} rotulo="Aulas realizadas" styles={styles} />
-              <Kpi valor={dados.aulasAgendadas} rotulo="Agendadas" styles={styles} />
-              <Kpi valor={dados.aulasCanceladas} rotulo="Canceladas" styles={styles} />
-              <Kpi
-                valor={dados.aulasPerdidas}
-                rotulo="Descontadas"
-                dica="canceladas com menos de 24h"
-                styles={styles}
-              />
-            </View>
-
-            {dados.aulasRealizadas > 0 ? (
-              <Card>
-                <Text style={styles.cardTitulo}>Principais especialidades</Text>
-                {dados.aulasPorEspecialidade.map((i) => (
-                  <View key={i.nome} style={{ marginTop: 12 }}>
-                    <View style={styles.linhaEntre}>
-                      <Text style={styles.pacoteNome}>{i.nome}</Text>
-                      <Text style={styles.aviso}>{i.quantidade}</Text>
-                    </View>
-                    <View style={styles.trilho}>
-                      <View style={[styles.barra, { width: `${(i.quantidade / maximo) * 100}%` }]} />
-                    </View>
-                  </View>
-                ))}
-                {dados.diaSemanaMaisFrequente ? (
-                  <Text style={[styles.aviso, { marginTop: 14 }]}>
-                    Dia em que você mais treina: {dados.diaSemanaMaisFrequente}
-                  </Text>
-                ) : null}
-              </Card>
-            ) : null}
+            <AlunoDashboardContent
+              dados={dados}
+              dias={dias}
+              onChangeDias={setDias}
+              onAbrirAula={(id) =>
+                router.push({
+                  pathname: "/(aluno)/agenda/detalhes/[id]" as RelativePathString,
+                  params: { id: String(id) },
+                })
+              }
+            />
           </>
         ) : null}
       </ScrollView>
-    </View>
-  );
-}
-
-function Kpi({
-  valor,
-  rotulo,
-  dica,
-  styles,
-}: {
-  valor: number;
-  rotulo: string;
-  dica?: string;
-  styles: ReturnType<typeof getStyles>;
-}) {
-  return (
-    <View style={styles.kpi}>
-      <Text style={styles.kpiValor}>{valor}</Text>
-      <Text style={styles.kpiRotulo}>{rotulo}</Text>
-      {dica ? <Text style={styles.kpiDica}>{dica}</Text> : null}
     </View>
   );
 }

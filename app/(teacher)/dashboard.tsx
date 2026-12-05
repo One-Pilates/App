@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -6,36 +6,17 @@ import {
   ScrollView,
   Image,
   TouchableOpacity,
-  ActivityIndicator,
   RefreshControl,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme, ThemeColors } from '@/contexts/ThemeContext';
-import { Feather } from '@expo/vector-icons';
-import { WeeklyBarChart } from '@/components/dashboard/WeeklyBarChart';
-import { notify } from '@/utils/notify';
-import {
-  DASHBOARD_PERIODS,
-  WEEKDAY_SHORT_LABELS,
-  dashboardErrorMessage,
-  getTeacherDashboard,
-  mapTeacherDashboard,
-} from '@/services/dashboard';
+import TeacherDashboardContent from '@/components/dashboard/TeacherDashboardContent';
+import PainelEvidencias from '@/components/dashboard/PainelEvidencias';
+import { DASHBOARD_PERIODS } from '@/services/dashboard';
 
-type Kpis = {
-  sessoes: string;
-  alunos: string;
-  diaMaior: string;
-  especialidade: string;
-};
-
-type TopItem = { name: string; percent: number };
-
-const PALETTE = ['#FF6B35', '#FF8C42', '#FFA94D', '#FFB74D'];
-const EMPTY_KPIS: Kpis = { sessoes: '0', alunos: '0', diaMaior: '-', especialidade: '-' };
-const ERROR_KPIS: Kpis = { sessoes: '-', alunos: '-', diaMaior: '-', especialidade: '-' };
+type Aba = 'meu' | 'evidencias';
 
 export default function DashboardScreen() {
   const { user } = useAuth();
@@ -60,81 +41,21 @@ export default function DashboardScreen() {
   }, []);
 
   const [period, setPeriod] = useState(30);
-  const [kpis, setKpis] = useState<Kpis>(EMPTY_KPIS);
-  const [weekly, setWeekly] = useState<number[]>(WEEKDAY_SHORT_LABELS.map(() => 0));
-  const [top, setTop] = useState<TopItem[]>([]);
-  const [hasData, setHasData] = useState(true);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [aba, setAba] = useState<Aba>('meu');
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [loading, setLoading] = useState(false);
 
-  const fetchDashboardData = useCallback(async () => {
-    if (!user?.id) {
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      const data = await getTeacherDashboard(user.id, period || 30);
-      const view = mapTeacherDashboard(data);
-      setKpis(view.kpis);
-      setWeekly(view.weekly);
-      setTop(view.top);
-      setHasData(view.hasData);
-    } catch (err) {
-      console.warn('Aviso ao buscar dados do professor:', err);
-      const message = dashboardErrorMessage(
-        err,
-        'Não foi possível carregar o dashboard do professor.',
-      );
-      setError(message);
-      setKpis(ERROR_KPIS);
-      setWeekly(WEEKDAY_SHORT_LABELS.map(() => 0));
-      setTop([]);
-      setHasData(false);
-      notify.error(message);
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id, period]);
-
+  // Recarrega ao voltar para a aba Início (como antes) e no "puxar para atualizar"
+  const primeiroFoco = useRef(true);
   useFocusEffect(
     useCallback(() => {
-      fetchDashboardData();
-    }, [fetchDashboardData]),
+      if (primeiroFoco.current) {
+        primeiroFoco.current = false;
+        return;
+      }
+      setRefreshKey((k) => k + 1);
+    }, []),
   );
-
-  const chartData = {
-    labels: [...WEEKDAY_SHORT_LABELS],
-    datasets: [{ data: weekly }],
-  };
-
-  const cards = [
-    {
-      label: 'Sessões',
-      value: kpis.sessoes,
-      isText: false,
-    },
-    {
-      label: 'Alunos',
-      value: kpis.alunos,
-      isText: false,
-    },
-    {
-      label: 'Dia de pico',
-      value: kpis.diaMaior,
-      isText: true,
-    },
-    {
-      label: 'Especialidade',
-      value: kpis.especialidade,
-      isText: true,
-    },
-  ];
-
-  const periodText = `últimos ${period} dias`;
 
   return (
     <View style={styles.container}>
@@ -151,7 +72,9 @@ export default function DashboardScreen() {
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={fetchDashboardData} />}
+        refreshControl={
+          <RefreshControl refreshing={loading} onRefresh={() => setRefreshKey((k) => k + 1)} />
+        }
       >
         {/* Saudação e Data */}
         <View style={styles.greetingHeader}>
@@ -162,115 +85,65 @@ export default function DashboardScreen() {
           </Text>
         </View>
 
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Métricas do Período</Text>
-        </View>
-
-        {/* Filtro de período */}
-        <View style={styles.filterRow}>
-          {DASHBOARD_PERIODS.map((p) => {
-            const active = p.value === period;
+        {/* Abas: o próprio dashboard e a base de evidências (NF-03) */}
+        <View style={styles.tabs}>
+          {(
+            [
+              ['meu', 'Meu dashboard'],
+              ['evidencias', 'Base de evidências'],
+            ] as [Aba, string][]
+          ).map(([valor, rotulo]) => {
+            const ativa = aba === valor;
             return (
               <TouchableOpacity
-                key={p.value}
-                style={[styles.chip, active && styles.chipActive]}
-                onPress={() => setPeriod(p.value)}
+                key={valor}
+                style={[styles.tab, ativa && styles.tabActive]}
+                onPress={() => setAba(valor)}
                 activeOpacity={0.8}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: ativa }}
               >
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>{p.label}</Text>
+                <Text style={[styles.tabText, ativa && styles.tabTextActive]}>{rotulo}</Text>
               </TouchableOpacity>
             );
           })}
         </View>
 
-        {error && !loading && (
-          <View style={styles.errorBox}>
-            <Feather name="alert-triangle" size={20} color={colors.danger} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.noDataTitle}>Não foi possível carregar os dados</Text>
-              <Text style={styles.noDataText}>{error}</Text>
+        {aba === 'evidencias' ? (
+          <PainelEvidencias />
+        ) : (
+          <>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Métricas do Período</Text>
             </View>
-          </View>
+
+            {/* Filtro de período */}
+            <View style={styles.filterRow}>
+              {DASHBOARD_PERIODS.map((p) => {
+                const active = p.value === period;
+                return (
+                  <TouchableOpacity
+                    key={p.value}
+                    style={[styles.chip, active && styles.chipActive]}
+                    onPress={() => setPeriod(p.value)}
+                    activeOpacity={0.8}
+                  >
+                    <Text style={[styles.chipText, active && styles.chipTextActive]}>{p.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            {user?.id ? (
+              <TeacherDashboardContent
+                professorId={user.id}
+                period={period}
+                refreshKey={refreshKey}
+                onLoadingChange={setLoading}
+              />
+            ) : null}
+          </>
         )}
-
-        {!error && !hasData && !loading && (
-          <View style={styles.noData}>
-            <Feather name="info" size={20} color={colors.warning} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.noDataTitle}>Nenhuma aula agendada</Text>
-              <Text style={styles.noDataText}>
-                Você não possui aulas registradas nos {periodText}.
-              </Text>
-            </View>
-          </View>
-        )}
-
-        {/* KPIs */}
-        <View style={styles.kpiGrid}>
-          {cards.map((c) => (
-            <View key={c.label} style={styles.kpiCard}>
-              <Text style={styles.kpiLabel}>{c.label}</Text>
-              <Text
-                style={[
-                  styles.kpiValue,
-                  (c.isText || c.value.length > 8) && styles.kpiValueText,
-                  loading && styles.kpiValueLoading,
-                ]}
-                numberOfLines={2}
-              >
-                {loading ? '—' : c.value || '—'}
-              </Text>
-            </View>
-          ))}
-        </View>
-
-        {/* Frequência por dia da semana */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Frequência por Dia da Semana</Text>
-          <Text style={styles.sectionSubtitle}>Distribuição de sessões de segunda a sexta</Text>
-        </View>
-        <View style={styles.chartCard}>
-          <WeeklyBarChart data={chartData} height={190} />
-          <View style={styles.chartFooter}>
-            <Feather name="bar-chart-2" size={14} color={colors.textMuted} />
-            <Text style={styles.chartSubtitle}>Agendamentos ({periodText})</Text>
-          </View>
-        </View>
-
-        {/* TOP 3 aulas mais realizadas */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>TOP 3 Aulas mais Realizadas</Text>
-        </View>
-        <View style={[styles.chartCard, { alignItems: 'stretch' }]}>
-          {top.length === 0 ? (
-            <Text style={styles.chartSubtitle}>Sem dados para exibir.</Text>
-          ) : (
-            top.map((t, i) => (
-              <View key={t.name} style={styles.topRow}>
-                <View style={styles.topHeader}>
-                  <View style={styles.topNameWrap}>
-                    <View style={[styles.dot, { backgroundColor: PALETTE[i % PALETTE.length] }]} />
-                    <Text style={styles.topName} numberOfLines={1}>
-                      {t.name}
-                    </Text>
-                  </View>
-                  <Text style={styles.topPercent}>{t.percent.toFixed(1)}%</Text>
-                </View>
-                <View style={styles.barTrack}>
-                  <View
-                    style={[
-                      styles.barFill,
-                      {
-                        width: `${Math.min(t.percent, 100)}%`,
-                        backgroundColor: PALETTE[i % PALETTE.length],
-                      },
-                    ]}
-                  />
-                </View>
-              </View>
-            ))
-          )}
-        </View>
       </ScrollView>
     </View>
   );
@@ -333,6 +206,21 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
       color: colors.textSecondary,
       marginTop: 2,
     },
+
+    // Abas
+    tabs: {
+      flexDirection: 'row',
+      backgroundColor: colors.surfaceCard,
+      borderRadius: 14,
+      padding: 4,
+      marginBottom: 18,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    tab: { flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: 'center' },
+    tabActive: { backgroundColor: colors.primary },
+    tabText: { fontSize: 13, fontWeight: '700', color: colors.textSecondary },
+    tabTextActive: { color: '#fff' },
 
     // Filtro
     filterRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
