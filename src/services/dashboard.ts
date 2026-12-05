@@ -282,3 +282,23 @@ export function mapSecretaryDashboard(data: SecretaryDashboardResponse): Secreta
   };
   return view;
 }
+
+/** Dashboard da base de evidências (NF-02): GET /api/dashboard/etl. */
+export interface DashboardEtl {
+  kpis: {
+    estudos: number;
+    referencias: number;
+    pctResumo: number | null;
+    pctRandomizado: number | null;
+    atualizadoEm: string | null;
+    snapshot: string | null;
+    cargaId: number | null;
+  } | null;
+  grupos: { grupo: string; rotulo: string; estudos: number }[];
+  anos: { ano: number; estudos: number }[];
+}
+
+export async function getEtlDashboard(): Promise<DashboardEtl> {
+  const { data } = await api.get<DashboardEtl>('api/dashboard/etl');
+  return { kpis: data?.kpis ?? null, grupos: data?.grupos ?? [], anos: data?.anos ?? [] };
+}
