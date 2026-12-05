@@ -1,3 +1,4 @@
+import FotoOuIniciais from "@/components/FotoOuIniciais";
 import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 
 import {
@@ -22,6 +23,7 @@ import { useTheme, ThemeColors } from "@/contexts/ThemeContext";
 
 import { tr, useIdioma } from "@/i18n";
 interface Aluno {
+  foto?: string | null;
   id: number;
 
   nome: string;
@@ -214,11 +216,11 @@ export default function AlunosScreen() {
             })
           }
         >
-          <View style={styles.avatar}>
+          <FotoOuIniciais foto={item.foto} style={styles.avatar}>
             <Text style={styles.avatarText}>
               {item.nome?.charAt(0)?.toUpperCase()}
             </Text>
-          </View>
+          </FotoOuIniciais>
 
           <View style={styles.infoContainer}>
             <Text style={styles.studentName} numberOfLines={1}>

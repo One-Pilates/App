@@ -11,6 +11,35 @@ import { tr, useIdioma, localeAtual } from "@/i18n";
 /** Cores distintas o bastante para a pizza, começando pelo laranja da marca. */
 const CORES = ['#F97316', '#2563EB', '#16A34A', '#9333EA', '#DC2626', '#0891B2', '#CA8A04', '#DB2777', '#64748B'];
 
+const COR_OUTROS = '#64748B';
+const CHAVE_OUTROS = '__outros__';
+/** Quantas especialidades aparecem pelo nome; da 5ª em diante viram "Outros". */
+const MAX_NOMEADAS = 4;
+
+type Fatia = Tendencias['porEspecialidade'][number];
+
+/** Mantém as 4 maiores pelo nome e soma o resto numa fatia "Outros", para o gráfico não ficar poluído. */
+export function agruparOutros(fatias: Fatia[]): Fatia[] {
+  if (fatias.length <= MAX_NOMEADAS + 1) return fatias;
+  const ordenadas = [...fatias].sort((a, b) => b.quantidade - a.quantidade);
+  const resto = ordenadas.slice(MAX_NOMEADAS);
+  const outros = {
+    ...resto[0],
+    especialidade: CHAVE_OUTROS,
+    quantidade: resto.reduce((t, f) => t + f.quantidade, 0),
+    percentual: Math.round(resto.reduce((t, f) => t + f.percentual, 0) * 10) / 10,
+  } as Fatia;
+  return [...ordenadas.slice(0, MAX_NOMEADAS), outros];
+}
+
+function corFatia(f: Fatia, i: number): string {
+  return f.especialidade === CHAVE_OUTROS ? COR_OUTROS : CORES[i % CORES.length];
+}
+
+function nomeFatia(f: Fatia): string {
+  return f.especialidade === CHAVE_OUTROS ? tr("x.outros") : f.especialidade;
+}
+
 function useTendencias(dias: number, professorId: number | null, refreshKey: number) {
   return useCarregar(() => getTendencias(dias || 30, professorId), [dias, professorId, refreshKey]);
 }
@@ -23,8 +52,9 @@ export function EspecialidadesSecao({ dias, refreshKey = 0 }: { dias: number; re
   useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
   const { dados, carregando, erro } = useTendencias(dias, null, refreshKey);
-  const fatias = dados?.porEspecialidade ?? [];
-  const lider = fatias[0];
+  const todas = dados?.porEspecialidade ?? [];
+  const lider = todas[0];
+  const fatias = agruparOutros(todas);
 
   return (
     <>
@@ -62,9 +92,9 @@ export function EspecialidadesSecao({ dias, refreshKey = 0 }: { dias: number; re
             <View style={styles.legenda}>
               {fatias.map((f, i) => (
                 <View key={f.especialidade} style={styles.legendaItem}>
-                  <View style={[styles.dot, { backgroundColor: CORES[i % CORES.length] }]} />
+                  <View style={[styles.dot, { backgroundColor: corFatia(f, i) }]} />
                   <Text style={styles.legendaNome} numberOfLines={1}>
-                    {f.especialidade}
+                    {nomeFatia(f)}
                   </Text>
                   <Text style={styles.legendaValor}>{f.percentual.toLocaleString(localeAtual())}%</Text>
                 </View>
@@ -88,7 +118,7 @@ function Pizza({
 }) {
   const r = tamanho / 2;
   const total = fatias.reduce((s, f) => s + f.quantidade, 0) || 1;
-  const descricao = fatias.map((f) => `${f.especialidade} ${f.percentual}%`).join(', ');
+  const descricao = fatias.map((f) => `${nomeFatia(f)} ${f.percentual}%`).join(', ');
   let angulo = -Math.PI / 2;
 
   return (
@@ -111,7 +141,7 @@ function Pizza({
               <Path
                 key={f.especialidade}
                 d={`M ${r} ${r} L ${x1} ${y1} A ${r} ${r} 0 ${grande} 1 ${x2} ${y2} Z`}
-                fill={CORES[i % CORES.length]}
+                fill={corFatia(f, i)}
                 stroke={fundo}
                 strokeWidth={1.5}
               />

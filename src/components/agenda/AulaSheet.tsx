@@ -1,3 +1,4 @@
+import FotoOuIniciais from "@/components/FotoOuIniciais";
 import { Diagnostico, nomeRegiao, saudeApi } from "@/services/saude";
 import { useEffect, useState, useMemo } from "react";
 import {
@@ -353,7 +354,8 @@ export default function AulaSheet({
                 return (
                   <View key={aluno.id} style={styles.alunoWrapper}>
                     <View style={styles.alunoCard}>
-                      <View
+                      <FotoOuIniciais
+                        foto={aluno.foto}
                         style={[
                           styles.avatar,
                           { backgroundColor: corAvatar(aluno.nome) },
@@ -362,7 +364,7 @@ export default function AulaSheet({
                         <Text style={styles.avatarTexto}>
                           {iniciais(aluno.nome)}
                         </Text>
-                      </View>
+                      </FotoOuIniciais>
 
                       <View style={styles.flex1}>
                         <Text style={styles.alunoNome} numberOfLines={1}>

@@ -1042,7 +1042,8 @@ const textos = {
     "erro_anexar_arquivo": "Could not attach the file.",
     "erro_abrir_anexo": "Could not open the attachment.",
     "erro_remover_anexo": "Could not remove the attachment.",
-    "so_equipe_ve_anexo": "Only the team that treats the student can see it."
+    "so_equipe_ve_anexo": "Only the team that treats the student can see it.",
+    "outros": "Others"
   },
   "regiao": {
     "COLUNA_CERVICAL": "Cervical spine",

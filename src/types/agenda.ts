@@ -1,6 +1,7 @@
 // Tipos da agenda (espelham os payloads da API usados no web).
 
 export interface AlunoAgendamento {
+  foto?: string | null;
   id: number;
 
   nome: string;
