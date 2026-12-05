@@ -53,7 +53,8 @@
           "photosPermission": "O OnePilates usa suas fotos para a foto de perfil e para anexar exames.",
           "cameraPermission": "O OnePilates usa a câmera para tirar a foto de perfil e fotografar exames."
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true

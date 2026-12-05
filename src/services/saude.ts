@@ -41,6 +41,17 @@ export interface DiagnosticoDados {
   ativo?: boolean | null;
 }
 
+/** Exame ou laudo anexado a um diagnóstico. O arquivo só sai pelo endpoint autenticado. */
+export interface AnexoDiagnostico {
+  id: number;
+  diagnosticoId: number;
+  nome: string;
+  tipo: string;
+  tamanho: number;
+  criadoEm?: string | null;
+  criadoPor?: string | null;
+}
+
 export interface EvidenciaSalva {
   id: number;
   alunoId: number;
@@ -65,6 +76,26 @@ export const saudeApi = {
 
   excluirDiagnostico: (alunoId: number, id: number) =>
     api.delete(`api/alunos/${alunoId}/diagnosticos/${id}`),
+
+  anexos: (alunoId: number, diagnosticoId: number) =>
+    api
+      .get<AnexoDiagnostico[]>(`api/alunos/${alunoId}/diagnosticos/${diagnosticoId}/anexos`)
+      .then((r) => r.data),
+
+  enviarAnexo: (alunoId: number, diagnosticoId: number, formData: FormData) =>
+    api
+      .post<AnexoDiagnostico>(`api/alunos/${alunoId}/diagnosticos/${diagnosticoId}/anexos`, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+        timeout: 60000,
+      })
+      .then((r) => r.data),
+
+  excluirAnexo: (alunoId: number, diagnosticoId: number, anexoId: number) =>
+    api.delete(`api/alunos/${alunoId}/diagnosticos/${diagnosticoId}/anexos/${anexoId}`),
+
+  /** Caminho do arquivo (precisa do token no cabeçalho; nunca vai na URL). */
+  caminhoArquivoAnexo: (alunoId: number, diagnosticoId: number, anexoId: number) =>
+    `api/alunos/${alunoId}/diagnosticos/${diagnosticoId}/anexos/${anexoId}/arquivo`,
 
   evidencias: (alunoId: number) =>
     api.get<EvidenciaSalva[]>(`api/alunos/${alunoId}/evidencias`).then((r) => r.data),

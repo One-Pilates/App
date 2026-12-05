@@ -14,6 +14,7 @@ import {
 import { Feather } from "@expo/vector-icons";
 import { useTheme, ThemeColors } from "@/contexts/ThemeContext";
 import SelectSheet from "@/components/agenda/SelectSheet";
+import AnexosDiagnostico from "@/components/saude/AnexosDiagnostico";
 import { notify } from "@/utils/notify";
 import {
   Diagnostico,
@@ -155,6 +156,14 @@ export default function DiagnosticoFormSheet({ visible, alunoId, editando = null
                 maxLength={4000}
               />
 
+              {editando ? (
+                <AnexosDiagnostico alunoId={alunoId} diagnosticoId={editando.id} />
+              ) : (
+                <Text style={styles.dica}>
+                  Depois de salvar, abra o diagnóstico para anexar exames e laudos (foto ou PDF).
+                </Text>
+              )}
+
               <TouchableOpacity
                 style={[styles.btnSalvar, salvando && { opacity: 0.6 }]}
                 onPress={salvar}
@@ -239,6 +248,7 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
     inputMultilinha: { minHeight: 90 },
     inputTexto: { fontSize: 14, color: colors.inputText },
     placeholder: { fontSize: 14, color: colors.inputPlaceholder },
+    dica: { fontSize: 12, color: colors.textMuted, marginTop: 14 },
     btnSalvar: {
       backgroundColor: colors.primary,
       borderRadius: 12,

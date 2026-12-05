@@ -33,6 +33,7 @@ import {
 } from "@/utils/utils";
 
 import { notify } from "@/utils/notify";
+import { escolherImagem, perguntarFonteImagem } from "@/utils/imagens";
 
 interface EnderecoForm {
   rua: string;
@@ -248,33 +249,13 @@ export default function ProfileScreen() {
       : null);
 
   async function handlePickImage() {
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-    if (!perm.granted) {
-      notify.warning("Precisamos de acesso à galeria para alterar a foto.");
-
-      return;
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-
-      allowsEditing: true,
-
-      aspect: [1, 1],
-
-      quality: 0.8,
-    });
-
-    if (result.canceled) return;
-
-    const asset = result.assets[0];
+    const fonte = await perguntarFonteImagem("Foto de perfil");
+    if (!fonte) return;
+    const asset = await escolherImagem(fonte, { quadrada: true, motivo: "alterar a foto" });
+    if (!asset) return;
 
     if (asset.fileSize && asset.fileSize > 10 * 1024 * 1024) {
-      notify.warning(
-        "A imagem deve ter no máximo 10MB. Selecione uma imagem menor.",
-      );
-
+      notify.warning("A imagem deve ter no máximo 10MB. Selecione uma imagem menor.");
       return;
     }
 
@@ -604,6 +585,7 @@ export default function ProfileScreen() {
             <TouchableOpacity
               style={styles.cameraButton}
               onPress={handlePickImage}
+              accessibilityLabel="Trocar foto de perfil"
             >
               <Feather name="camera" size={14} color="#fff" />
             </TouchableOpacity>

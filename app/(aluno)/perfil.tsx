@@ -16,7 +16,7 @@ import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
 import { useCarregar } from "@/hooks/useCarregar";
 import { alunoApi, mensagemDeErro } from "@/services/aluno";
 import { notify } from "@/utils/notify";
-import { iniciais } from "@/utils/studentUtils";
+import AvatarFoto from "@/components/AvatarFoto";
 import { formatarTelefone, somenteDigitos } from "@/utils/utils";
 import { Cabecalho, Carregando, Erro } from "@/components/aluno/ui";
 
@@ -29,11 +29,13 @@ export default function PerfilScreen() {
   const [telefone, setTelefone] = useState("");
   const [notificacaoAtiva, setNotificacaoAtiva] = useState(true);
   const [salvando, setSalvando] = useState(false);
+  const [foto, setFoto] = useState<string | null>(null);
 
   useEffect(() => {
     if (!perfil) return;
     setTelefone(formatarTelefone(perfil.telefone) || "");
     setNotificacaoAtiva(perfil.notificacaoAtiva);
+    setFoto(perfil.foto ?? null);
   }, [perfil]);
 
   const telefoneInvalido = telefone.trim().length > 0 && somenteDigitos(telefone).length < 10;
@@ -68,9 +70,17 @@ export default function PerfilScreen() {
       ) : perfil ? (
         <ScrollView contentContainerStyle={styles.conteudo} keyboardShouldPersistTaps="handled">
           <View style={styles.avatarArea}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarTexto}>{iniciais(perfil.nome)}</Text>
-            </View>
+            <AvatarFoto
+              nome={perfil.nome}
+              foto={foto}
+              enviar={alunoApi.enviarFoto}
+              remover={alunoApi.removerFoto}
+              onAlterada={(f) => {
+                setFoto(f);
+                if (user) updateUser({ ...user, foto: f });
+              }}
+            />
+            <Text style={styles.ajuda}>Toque na câmera para tirar uma foto ou escolher da galeria.</Text>
           </View>
 
           <Text style={styles.rotulo}>Nome</Text>

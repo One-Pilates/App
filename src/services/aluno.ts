@@ -61,6 +61,8 @@ export interface PerfilAluno {
   telefone: string | null;
   status: boolean;
   notificacaoAtiva: boolean;
+  /** Caminho em imagens/alunos; null sem foto. */
+  foto?: string | null;
 }
 
 export interface CancelamentoResultado {
@@ -89,6 +91,14 @@ export const alunoApi = {
 
   perfil: () => api.get<PerfilAluno>("api/aluno/perfil").then((r) => r.data),
 
+  /** O aluno troca a própria foto (câmera ou galeria). */
+  enviarFoto: (formData: FormData) =>
+    api
+      .post<{ foto: string }>("api/aluno/foto", formData, { headers: { "Content-Type": "multipart/form-data" }, timeout: 60000 })
+      .then((r) => r.data.foto),
+
+  removerFoto: () => api.delete("api/aluno/foto"),
+
   atualizarPerfil: (dados: Partial<Pick<PerfilAluno, "telefone" | "notificacaoAtiva">>) =>
     api.patch<PerfilAluno>("api/aluno/perfil", dados).then((r) => r.data),
 };
@@ -103,4 +113,23 @@ export function mensagemDeErro(
   const obj = data as { erro?: string; message?: string; erros?: string[] } | undefined;
   if (Array.isArray(obj?.erros) && obj.erros.length) return obj.erros.join("\n");
   return obj?.erro || obj?.message || padrao;
+}
+
+/** Foto de um aluno, enviada pela secretaria ou pela administração. */
+export const fotoAlunoApi = {
+  enviar: (alunoId: number, formData: FormData) =>
+    api
+      .post<{ foto: string }>(`api/alunos/${alunoId}/foto`, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+        timeout: 60000,
+      })
+      .then((r) => r.data.foto),
+  remover: (alunoId: number) => api.delete(`api/alunos/${alunoId}/foto`),
+};
+
+/** Endereço público (nome aleatório) da foto do aluno, ou null. */
+export function urlFotoAluno(foto?: string | null): string | null {
+  if (!foto) return null;
+  const caminho = foto.replace(/^imagens\//, "");
+  return `${api.defaults.baseURL}/api/imagens/${caminho}`;
 }

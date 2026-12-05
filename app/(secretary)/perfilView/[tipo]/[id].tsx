@@ -18,11 +18,14 @@ import { useTheme, ThemeColors } from '@/contexts/ThemeContext';
 import { useAuth } from '@/contexts/AuthContext';
 import SaudeAlunoSecao from '@/components/saude/SaudeAlunoSecao';
 import CreditosAlunoSecao from '@/components/creditos/CreditosAlunoSecao';
+import AvatarFoto from '@/components/AvatarFoto';
+import { fotoAlunoApi } from '@/services/aluno';
 
 type Tipo = 'aluno' | 'professor' | 'secretaria';
 
 interface DadosUser {
   id: number;
+  foto?: string | null;
   nome?: string;
   email?: string;
   cargo?: string;
@@ -186,7 +189,18 @@ export default function PerfilView() {
       {/* Header card */}
       <View style={styles.card}>
         <View style={styles.profileHeader}>
-          {fotoUri ? (
+          {tipo === 'aluno' ? (
+            <View style={{ marginRight: 16 }}>
+              <AvatarFoto
+                nome={dados.nome || 'Aluno'}
+                foto={dados.foto}
+                tamanho={68}
+                enviar={podeEditarCreditos ? (fd) => fotoAlunoApi.enviar(dados.id, fd) : undefined}
+                remover={podeEditarCreditos ? () => fotoAlunoApi.remover(dados.id) : undefined}
+                onAlterada={(f) => setDados((d) => (d ? { ...d, foto: f } : d))}
+              />
+            </View>
+          ) : fotoUri ? (
             <Image
               source={{
                 uri: fotoUri,
