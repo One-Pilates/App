@@ -27,6 +27,7 @@ import {
 import TeacherDashboardContent from '@/components/dashboard/TeacherDashboardContent';
 import AlunoDashboardContent from '@/components/dashboard/AlunoDashboardContent';
 import PainelEvidencias from '@/components/dashboard/PainelEvidencias';
+import { EspecialidadesSecao, LinhaDoTempoCard } from '@/components/dashboard/TendenciasCharts';
 import UsuarioPickerSheet, { UsuarioResumo } from '@/components/dashboard/UsuarioPickerSheet';
 import { Carregando, Erro } from '@/components/aluno/ui';
 import { useCarregar } from '@/hooks/useCarregar';
@@ -164,7 +165,10 @@ export default function DashboardScreen() {
   );
 
   function atualizar() {
-    if (visao === 'geral') fetchDashboardData();
+    if (visao === 'geral') {
+      fetchDashboardData();
+      setRefreshKey((k) => k + 1);
+    }
     else if (visao === 'professor') setRefreshKey((k) => k + 1);
     else if (visao === 'aluno') alunoDash.recarregar();
   }
@@ -373,6 +377,9 @@ export default function DashboardScreen() {
           ))}
         </View>
 
+        {/* Especialidade mais procurada e pizza por especialidade */}
+        <EspecialidadesSecao dias={period} refreshKey={refreshKey} />
+
         {/* Frequência por dia da semana */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Frequência por Dia da Semana</Text>
@@ -424,6 +431,9 @@ export default function DashboardScreen() {
             ))
           )}
         </View>
+
+        {/* Linha do tempo de agendamentos, com filtro por professor */}
+        <LinhaDoTempoCard dias={period} filtroProfessor refreshKey={refreshKey} />
           </>
         )}
       </ScrollView>

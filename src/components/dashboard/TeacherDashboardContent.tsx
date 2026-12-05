@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useTheme, ThemeColors } from '@/contexts/ThemeContext';
 import { WeeklyBarChart } from '@/components/dashboard/WeeklyBarChart';
+import { LinhaDoTempoCard } from '@/components/dashboard/TendenciasCharts';
 import { notify } from '@/utils/notify';
 import {
   WEEKDAY_SHORT_LABELS,
@@ -169,6 +170,8 @@ export default function TeacherDashboardContent({
           ))
         )}
       </View>
+
+      <LinhaDoTempoCard dias={period} professorId={professorId} refreshKey={refreshKey} />
     </>
   );
 }

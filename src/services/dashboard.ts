@@ -302,3 +302,25 @@ export async function getEtlDashboard(): Promise<DashboardEtl> {
   const { data } = await api.get<DashboardEtl>('api/dashboard/etl');
   return { kpis: data?.kpis ?? null, grupos: data?.grupos ?? [], anos: data?.anos ?? [] };
 }
+
+/** Tendências do período: GET /api/dashboard/tendencias. */
+export interface Tendencias {
+  professorId: number | null;
+  dias: number;
+  especialidadeMaisProcurada: string | null;
+  porEspecialidade: { especialidade: string; quantidade: number; percentual: number }[];
+  agrupamento: 'DIA' | 'SEMANA' | 'MES';
+  linhaDoTempo: { inicio: string; quantidade: number }[];
+  totalAgendamentos: number;
+}
+
+export async function getTendencias(dias: number, professorId?: number | null): Promise<Tendencias> {
+  const params: Record<string, number> = { dias };
+  if (professorId) params.professorId = professorId;
+  const { data } = await api.get<Tendencias>('api/dashboard/tendencias', { params });
+  return {
+    ...data,
+    porEspecialidade: data?.porEspecialidade ?? [],
+    linhaDoTempo: data?.linhaDoTempo ?? [],
+  };
+}
