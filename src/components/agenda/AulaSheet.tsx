@@ -20,6 +20,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import EvidenciasSheet from "@/components/evidencias/EvidenciasSheet";
 import AlertaAusencia from "@/components/agenda/AlertaAusencia";
 import HistoricoAulaLista from "@/components/agenda/HistoricoAulaLista";
+import DiagnosticoFormSheet from "@/components/saude/DiagnosticoFormSheet";
 import {
   getColorForEspecialidade,
   horaDeDataHora,
@@ -74,6 +75,8 @@ export default function AulaSheet({
   const [editandoObs, setEditandoObs] = useState<Record<number, string>>({});
   const [salvandoObs, setSalvandoObs] = useState<number | null>(null);
   const [pesquisa, setPesquisa] = useState<AlunoAgendamento | null>(null);
+  // aluno que está recebendo um diagnóstico novo pelo botão "+ Novo"
+  const [novoDiagnostico, setNovoDiagnostico] = useState<AlunoAgendamento | null>(null);
   // diagnósticos (dado de saúde): carregados só ao abrir o aluno; o backend confere quem pode ver
   const [diagnosticos, setDiagnosticos] = useState<Record<number, Diagnostico[] | "carregando" | "erro" | "sem-acesso">>({});
 
@@ -95,8 +98,8 @@ export default function AulaSheet({
     setDiagnosticos({});
   }, [agendamento]);
 
-  async function carregarDiagnosticos(alunoId: number) {
-    if (diagnosticos[alunoId] && diagnosticos[alunoId] !== "erro") return;
+  async function carregarDiagnosticos(alunoId: number, forcar = false) {
+    if (!forcar && diagnosticos[alunoId] && diagnosticos[alunoId] !== "erro") return;
     setDiagnosticos((prev) => ({ ...prev, [alunoId]: "carregando" }));
     try {
       const lista = await saudeApi.diagnosticos(alunoId);
@@ -400,6 +403,7 @@ export default function AulaSheet({
                         <DiagnosticosAluno
                           estado={diagnosticos[aluno.id]}
                           onTentar={() => carregarDiagnosticos(aluno.id)}
+                          onNovo={() => setNovoDiagnostico(aluno)}
                           styles={styles}
                           cor={backgroundColor}
                         />
@@ -508,6 +512,17 @@ export default function AulaSheet({
         especialidadeId={agendamento.especialidadeId ?? null}
         onFechar={() => setPesquisa(null)}
       />
+
+      <DiagnosticoFormSheet
+        visible={!!novoDiagnostico}
+        alunoId={novoDiagnostico?.id ?? 0}
+        onFechar={() => setNovoDiagnostico(null)}
+        onSalvo={() => {
+          const id = novoDiagnostico?.id;
+          setNovoDiagnostico(null);
+          if (id) carregarDiagnosticos(id, true);
+        }}
+      />
     </Modal>
   );
 }
@@ -543,18 +558,31 @@ function Linha({
 function DiagnosticosAluno({
   estado,
   onTentar,
+  onNovo,
   styles,
   cor,
 }: {
   estado: Diagnostico[] | "carregando" | "erro" | "sem-acesso" | undefined;
   onTentar: () => void;
+  /** Abre o formulário de diagnóstico; quem não pode ver os dados de saúde nem chega a ver o bloco. */
+  onNovo: () => void;
   styles: ReturnType<typeof getStyles>;
   cor: string;
 }) {
   if (estado === undefined || estado === "sem-acesso") return null;
   return (
     <View style={styles.diagBox}>
-      <Text style={styles.diagRotulo}>Diagnósticos</Text>
+      <View style={styles.diagTopo}>
+        <Text style={styles.diagRotulo}>Diagnósticos</Text>
+        <TouchableOpacity
+          style={[styles.diagNovo, { backgroundColor: cor }]}
+          onPress={onNovo}
+          accessibilityLabel="Novo diagnóstico"
+        >
+          <Feather name="plus" size={13} color="#fff" />
+          <Text style={styles.diagNovoTexto}>Novo</Text>
+        </TouchableOpacity>
+      </View>
       {estado === "carregando" ? (
         <ActivityIndicator size="small" color={cor} style={{ alignSelf: "flex-start" }} />
       ) : estado === "erro" ? (
@@ -760,6 +788,16 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
     },
 
     diagRotulo: { fontSize: 12, fontWeight: "700", color: colors.textMuted, marginBottom: 2 },
+    diagTopo: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 4 },
+    diagNovo: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 3,
+      borderRadius: 8,
+      paddingHorizontal: 9,
+      paddingVertical: 4,
+    },
+    diagNovoTexto: { color: "#fff", fontWeight: "700", fontSize: 12 },
 
     diagTexto: { fontSize: 13.5, color: colors.text, lineHeight: 19 },
 

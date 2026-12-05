@@ -2,30 +2,20 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  KeyboardAvoidingView,
   Linking,
-  Modal,
-  Platform,
-  ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useTheme, ThemeColors } from "@/contexts/ThemeContext";
-import SelectSheet from "@/components/agenda/SelectSheet";
+import DiagnosticoFormSheet from "@/components/saude/DiagnosticoFormSheet";
 import { notify } from "@/utils/notify";
 import { linkPermitido } from "@/services/evidencias";
 import {
   Diagnostico,
-  DiagnosticoDados,
   EvidenciaSalva,
-  ORIGENS_DIAGNOSTICO,
-  OrigemDiagnostico,
-  REGIOES_CORPORAIS,
-  RegiaoCorporal,
   dataCurta,
   nomeOrigem,
   nomeRegiao,
@@ -38,12 +28,6 @@ interface Props {
   podeVerEvidencias: boolean;
 }
 
-const FORM_VAZIO: DiagnosticoDados = {
-  condicao: "",
-  regiaoCorporal: null,
-  origem: null,
-  descricao: "",
-};
 
 /**
  * Diagnósticos estruturados e evidências salvas do aluno, no perfil visto pela gestão.
@@ -60,9 +44,6 @@ export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
 
   const [formAberto, setFormAberto] = useState(false);
   const [editando, setEditando] = useState<Diagnostico | null>(null);
-  const [form, setForm] = useState<DiagnosticoDados>(FORM_VAZIO);
-  const [salvando, setSalvando] = useState(false);
-  const [seletor, setSeletor] = useState<"regiao" | "origem" | null>(null);
 
   const carregar = useCallback(async () => {
     setCarregando(true);
@@ -90,49 +71,12 @@ export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
 
   function abrirNovo() {
     setEditando(null);
-    setForm(FORM_VAZIO);
     setFormAberto(true);
   }
 
   function abrirEdicao(d: Diagnostico) {
     setEditando(d);
-    setForm({
-      condicao: d.condicao,
-      regiaoCorporal: d.regiaoCorporal ?? null,
-      origem: d.origem ?? null,
-      descricao: d.descricao ?? "",
-    });
     setFormAberto(true);
-  }
-
-  async function salvar() {
-    const condicao = form.condicao.trim();
-    if (!condicao) {
-      notify.error("Informe a condição.");
-      return;
-    }
-    setSalvando(true);
-    const dados: DiagnosticoDados = {
-      condicao,
-      regiaoCorporal: form.regiaoCorporal || null,
-      origem: form.origem || null,
-      descricao: form.descricao?.trim() || null,
-    };
-    try {
-      if (editando) {
-        await saudeApi.atualizarDiagnostico(alunoId, editando.id, dados);
-        notify.success("Diagnóstico atualizado.");
-      } else {
-        await saudeApi.criarDiagnostico(alunoId, { ...dados, ativo: true });
-        notify.success("Diagnóstico registrado.");
-      }
-      setFormAberto(false);
-      carregar();
-    } catch {
-      notify.error("Não foi possível salvar o diagnóstico.");
-    } finally {
-      setSalvando(false);
-    }
   }
 
   async function alternarAtivo(d: Diagnostico) {
@@ -292,96 +236,16 @@ export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
         </View>
       )}
 
-      <Modal
+      <DiagnosticoFormSheet
         visible={formAberto}
-        transparent
-        animationType="slide"
-        statusBarTranslucent
-        onRequestClose={() => setFormAberto(false)}
-      >
-        <KeyboardAvoidingView
-          style={styles.overlay}
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-        >
-          <TouchableOpacity style={styles.flex1} activeOpacity={1} onPress={() => setFormAberto(false)} />
-          <View style={styles.sheet}>
-            <View style={styles.handle} />
-            <View style={styles.sheetHeader}>
-              <Text style={styles.sheetTitulo}>{editando ? "Editar diagnóstico" : "Novo diagnóstico"}</Text>
-              <TouchableOpacity onPress={() => setFormAberto(false)} style={{ padding: 6 }}>
-                <Feather name="x" size={20} color={colors.textSecondary} />
-              </TouchableOpacity>
-            </View>
-            <ScrollView style={styles.sheetBody} keyboardShouldPersistTaps="handled">
-              <Text style={styles.rotulo}>Condição *</Text>
-              <TextInput
-                style={styles.input}
-                value={form.condicao}
-                onChangeText={(v) => setForm((f) => ({ ...f, condicao: v }))}
-                placeholder="Ex.: Lombalgia crônica"
-                placeholderTextColor={colors.inputPlaceholder}
-                maxLength={200}
-              />
-
-              <Text style={styles.rotulo}>Região do corpo</Text>
-              <TouchableOpacity style={styles.input} onPress={() => setSeletor("regiao")}>
-                <Text style={form.regiaoCorporal ? styles.inputTexto : styles.placeholder}>
-                  {nomeRegiao(form.regiaoCorporal) || "Selecionar"}
-                </Text>
-              </TouchableOpacity>
-
-              <Text style={styles.rotulo}>Origem</Text>
-              <TouchableOpacity style={styles.input} onPress={() => setSeletor("origem")}>
-                <Text style={form.origem ? styles.inputTexto : styles.placeholder}>
-                  {nomeOrigem(form.origem) || "Selecionar"}
-                </Text>
-              </TouchableOpacity>
-
-              <Text style={styles.rotulo}>Descrição</Text>
-              <TextInput
-                style={[styles.input, styles.inputMultilinha]}
-                value={form.descricao ?? ""}
-                onChangeText={(v) => setForm((f) => ({ ...f, descricao: v }))}
-                placeholder="Detalhes clínicos relevantes para a aula"
-                placeholderTextColor={colors.inputPlaceholder}
-                multiline
-                textAlignVertical="top"
-                maxLength={4000}
-              />
-
-              <TouchableOpacity
-                style={[styles.btnSalvar, salvando && { opacity: 0.6 }]}
-                onPress={salvar}
-                disabled={salvando}
-              >
-                {salvando ? (
-                  <ActivityIndicator color="#fff" />
-                ) : (
-                  <Text style={styles.btnSalvarTexto}>Salvar</Text>
-                )}
-              </TouchableOpacity>
-              <View style={{ height: 24 }} />
-            </ScrollView>
-          </View>
-        </KeyboardAvoidingView>
-
-        <SelectSheet
-          visible={seletor === "regiao"}
-          titulo="Região do corpo"
-          opcoes={REGIOES_CORPORAIS.map(([value, label]) => ({ value, label }))}
-          valor={form.regiaoCorporal || ""}
-          onSelecionar={(v) => setForm((f) => ({ ...f, regiaoCorporal: v as RegiaoCorporal }))}
-          onFechar={() => setSeletor(null)}
-        />
-        <SelectSheet
-          visible={seletor === "origem"}
-          titulo="Origem"
-          opcoes={ORIGENS_DIAGNOSTICO.map(([value, label]) => ({ value, label }))}
-          valor={form.origem || ""}
-          onSelecionar={(v) => setForm((f) => ({ ...f, origem: v as OrigemDiagnostico }))}
-          onFechar={() => setSeletor(null)}
-        />
-      </Modal>
+        alunoId={alunoId}
+        editando={editando}
+        onFechar={() => setFormAberto(false)}
+        onSalvo={() => {
+          setFormAberto(false);
+          carregar();
+        }}
+      />
     </>
   );
 }
@@ -468,57 +332,4 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
       borderRadius: 8,
       backgroundColor: colors.dangerBg,
     },
-    overlay: {
-      flex: 1,
-      backgroundColor: isDark ? "rgba(0,0,0,0.68)" : "rgba(0,0,0,0.4)",
-      justifyContent: "flex-end",
-    },
-    sheet: {
-      backgroundColor: colors.surface,
-      borderTopLeftRadius: 24,
-      borderTopRightRadius: 24,
-      borderTopWidth: isDark ? 1 : 0,
-      borderTopColor: colors.border,
-      maxHeight: "88%",
-    },
-    handle: {
-      width: 40,
-      height: 4,
-      borderRadius: 2,
-      backgroundColor: colors.borderSubtle,
-      alignSelf: "center",
-      marginTop: 10,
-    },
-    sheetHeader: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      paddingHorizontal: 20,
-      paddingTop: 14,
-      paddingBottom: 10,
-    },
-    sheetTitulo: { fontSize: 17, fontWeight: "bold", color: colors.text },
-    sheetBody: { paddingHorizontal: 20 },
-    rotulo: { fontSize: 13, fontWeight: "600", color: colors.textSecondary, marginTop: 12, marginBottom: 6 },
-    input: {
-      borderWidth: 1.5,
-      borderColor: colors.inputBorder,
-      borderRadius: 12,
-      paddingHorizontal: 12,
-      paddingVertical: 12,
-      fontSize: 14,
-      color: colors.inputText,
-      backgroundColor: colors.inputBg,
-    },
-    inputMultilinha: { minHeight: 90 },
-    inputTexto: { fontSize: 14, color: colors.inputText },
-    placeholder: { fontSize: 14, color: colors.inputPlaceholder },
-    btnSalvar: {
-      backgroundColor: colors.primary,
-      borderRadius: 12,
-      paddingVertical: 14,
-      alignItems: "center",
-      marginTop: 20,
-    },
-    btnSalvarTexto: { color: "#fff", fontSize: 15, fontWeight: "bold" },
   });
