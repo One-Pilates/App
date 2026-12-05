@@ -55,29 +55,28 @@ export function setupGlobalAlertInterceptor() {
       const lowerTitle = (title || "").toLowerCase();
       const lowerMsg = (message || "").toLowerCase();
 
+      // Palavras em português, inglês e espanhol, para o ícone acompanhar o idioma do app.
+      const tem = (texto: string, palavras: string[]) => palavras.some((p) => texto.includes(p));
       if (
-        lowerTitle.includes("atenção") ||
-        lowerTitle.includes("aviso") ||
-        lowerTitle.includes("certeza") ||
-        lowerTitle.includes("excluir") ||
-        lowerTitle.includes("remover") ||
-        lowerTitle.includes("alterar status")
+        tem(lowerTitle, [
+          "atenção", "aviso", "certeza", "excluir", "remover", "alterar status",
+          "attention", "warning", "are you sure", "delete", "remove", "change status",
+          "atención", "seguro", "eliminar", "quitar", "cambiar estado",
+        ])
       ) {
         type = "warning";
       } else if (
-        lowerTitle.includes("erro") ||
-        lowerTitle.includes("falha") ||
-        lowerMsg.includes("erro") ||
-        lowerMsg.includes("não foi possível") ||
-        lowerMsg.includes("incorret")
+        tem(lowerTitle, ["erro", "falha", "fail", "fallo"]) ||
+        tem(lowerMsg, ["erro", "não foi possível", "incorret", "could not", "couldn't", "incorrect", "no se pudo"])
       ) {
         type = "error";
       } else if (
-        lowerTitle.includes("sucesso") ||
-        lowerTitle.includes("salvo") ||
-        lowerTitle.includes("concluído") ||
-        lowerTitle.includes("atualizado") ||
-        lowerMsg.includes("sucesso")
+        tem(lowerTitle, [
+          "sucesso", "salvo", "concluído", "atualizado",
+          "success", "saved", "done", "updated",
+          "éxito", "guardado", "completado", "actualizado",
+        ]) ||
+        tem(lowerMsg, ["sucesso", "success", "éxito"])
       ) {
         type = "success";
       }

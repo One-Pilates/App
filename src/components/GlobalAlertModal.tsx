@@ -89,6 +89,9 @@ export default function GlobalAlertModal() {
 
   const iconConfig = getIconConfig();
   const buttons = alertData.buttons && alertData.buttons.length > 0 ? alertData.buttons : null;
+  // Três ou mais botões, ou rótulos longos (comuns em inglês e espanhol), não cabem lado a lado:
+  // nesse caso os botões ficam empilhados em largura total.
+  const empilhar = !!buttons && (buttons.length >= 3 || buttons.some((b) => (b.text || "").length > 12));
 
   return (
     <Modal
@@ -127,7 +130,7 @@ export default function GlobalAlertModal() {
           {/* Ações / Botões */}
           <View style={styles.actionsContainer}>
             {buttons ? (
-              <View style={styles.buttonsRow}>
+              <View style={[styles.buttonsRow, empilhar && styles.buttonsColumn]}>
                 {buttons.map((btn, index) => {
                   const isCancel = btn.style === "cancel";
                   const isDestructive = btn.style === "destructive";
@@ -137,6 +140,7 @@ export default function GlobalAlertModal() {
                       key={index}
                       style={[
                         styles.actionButton,
+                        empilhar ? styles.actionButtonStacked : styles.actionButtonInRow,
                         isCancel && styles.cancelButton,
                         isDestructive && styles.destructiveButton,
                         !isCancel && !isDestructive && styles.primaryButton,
@@ -150,6 +154,8 @@ export default function GlobalAlertModal() {
                           isCancel && styles.cancelButtonText,
                           (isDestructive || (!isCancel && !isDestructive)) && styles.whiteButtonText,
                         ]}
+                        numberOfLines={empilhar ? 2 : 1}
+                        adjustsFontSizeToFit={!empilhar}
                       >
                         {btn.text || "OK"}
                       </Text>
@@ -236,8 +242,16 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
       gap: 10,
       width: "100%",
     },
-    actionButton: {
+    buttonsColumn: {
+      flexDirection: "column",
+    },
+    actionButtonInRow: {
       flex: 1,
+    },
+    actionButtonStacked: {
+      width: "100%",
+    },
+    actionButton: {
       height: 46,
       borderRadius: 12,
       justifyContent: "center",
