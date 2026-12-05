@@ -28,7 +28,13 @@
       "expo-router",
       "@react-native-community/datetimepicker",
       "expo-audio",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-notifications",
+        {
+          "color": "#E8590C"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

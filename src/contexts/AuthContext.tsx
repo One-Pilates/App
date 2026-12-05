@@ -184,6 +184,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function logout() {
     try {
+      // o celular deixa de receber push deste usuário (falha de rede não impede o logout)
+      const tokenPush = await AsyncStorage.getItem("@onepilates_push_token");
+      if (tokenPush) {
+        await api.delete("api/notificacoes/dispositivos", { params: { token: tokenPush } }).catch(() => undefined);
+        await AsyncStorage.removeItem("@onepilates_push_token");
+      }
       await AsyncStorage.removeItem(STORAGE_KEY_REMEMBER_SESSION);
       await AsyncStorage.removeItem("token");
       await AsyncStorage.removeItem("user");

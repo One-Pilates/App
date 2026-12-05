@@ -58,6 +58,7 @@ export default function TeacherLayout() {
         name="perfil"
         options={{ title: 'Perfil', tabBarIcon: ({ color, size }) => <Feather name="user" size={size} color={String(color)} /> }}
       />
+      <Tabs.Screen name="notificacoes" options={{ tabBarItemStyle: { display: 'none' }, tabBarButton: () => null }} />
     </Tabs>
   );
 }

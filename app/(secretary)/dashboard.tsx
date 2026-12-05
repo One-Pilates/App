@@ -1,3 +1,4 @@
+import SinoNotificacoes from '@/components/notificacoes/SinoNotificacoes';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   View,
@@ -212,6 +213,7 @@ export default function DashboardScreen() {
           style={styles.brandLogo}
           resizeMode="contain"
         />
+        <SinoNotificacoes style={{ position: 'absolute', right: 20, bottom: 19 }} />
       </View>
 
       <ScrollView

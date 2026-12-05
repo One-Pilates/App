@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { NotificacoesProvider } from "@/contexts/NotificacoesContext";
 import { ThemeProvider, useTheme } from "@/contexts/ThemeContext";
 import GlobalAlertModal from "@/components/GlobalAlertModal";
 import { setupGlobalAlertInterceptor } from "@/utils/alertManager";
@@ -41,7 +42,9 @@ export default function RootLayout() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <ThemedRootApp />
+        <NotificacoesProvider>
+          <ThemedRootApp />
+        </NotificacoesProvider>
       </AuthProvider>
     </ThemeProvider>
   );

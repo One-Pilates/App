@@ -108,6 +108,8 @@ export default function SecretaryLayout() {
 
       <Tabs.Screen name="perfil" options={hiddenTabOptions} />
 
+      <Tabs.Screen name="notificacoes" options={hiddenTabOptions} />
+
       <Tabs.Screen name="colaboradores" options={hiddenTabOptions} />
 
       <Tabs.Screen name="professor" options={hiddenTabOptions} />

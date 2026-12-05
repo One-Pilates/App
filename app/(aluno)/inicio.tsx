@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
 import { useCarregar } from "@/hooks/useCarregar";
-import { useNotificacoes } from "@/hooks/useNotificacoes";
+import SinoNotificacoes from "@/components/notificacoes/SinoNotificacoes";
 import { alunoApi } from "@/services/aluno";
 import { Carregando, Erro } from "@/components/aluno/ui";
 import AlunoDashboardContent from "@/components/dashboard/AlunoDashboardContent";
@@ -19,7 +19,6 @@ export default function StudentHomeScreen() {
   const { colors, isDark } = useTheme();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
   const [dias, setDias] = useState(30);
-  const { naoLidas } = useNotificacoes(user?.id);
 
   const { dados, carregando, erro, recarregar } = useCarregar(() => {
     const hoje = new Date();
@@ -35,14 +34,7 @@ export default function StudentHomeScreen() {
           style={styles.brandLogo}
           resizeMode="contain"
         />
-        <TouchableOpacity
-          onPress={() => router.push("/(aluno)/notificacoes" as RelativePathString)}
-          accessibilityLabel="Abrir notificações"
-          hitSlop={10}
-        >
-          <Feather name="bell" size={20} color="#fff" />
-          {naoLidas > 0 ? <View style={styles.pontoNotificacao} /> : null}
-        </TouchableOpacity>
+        <SinoNotificacoes />
       </View>
 
       <ScrollView
