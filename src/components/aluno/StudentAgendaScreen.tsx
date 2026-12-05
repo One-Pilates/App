@@ -1,11 +1,23 @@
-import React, { useMemo } from "react";
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useRouter, type RelativePathString } from "expo-router";
+import React, { useCallback, useMemo, useRef, useState } from "react";
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Feather } from "@expo/vector-icons";
+import { useFocusEffect, useRouter, type RelativePathString } from "expo-router";
 import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
 import { useCarregar } from "@/hooks/useCarregar";
-import { alunoApi } from "@/services/aluno";
-import { agruparPorDia, paraISODate, somarDias } from "@/utils/studentUtils";
-import { Cabecalho, CartaoAula, Carregando, Erro, Vazio } from "./ui";
+import { alunoApi, mensagemDeErro } from "@/services/aluno";
+import { ROTULO_STATUS, solicitacoesApi, type Solicitacao } from "@/services/solicitacoes";
+import { agruparPorDia, formatarDiaCurto, formatarHora, paraISODate, somarDias, type TomSelo } from "@/utils/studentUtils";
+import { Cabecalho, CartaoAula, Carregando, Erro, Selo, Vazio } from "./ui";
+
+const DIAS_PEDIDOS_RESPONDIDOS = 7;
+
+const TOM_STATUS: Record<Solicitacao["status"], TomSelo> = {
+  PENDENTE: "laranja",
+  CONFIRMADA: "verde",
+  RECUSADA: "vermelho",
+  CANCELADA: "cinza",
+  EXPIRADA: "cinza",
+};
 
 const DIAS_A_FRENTE = 90;
 
@@ -14,6 +26,15 @@ export default function StudentAgendaScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const styles = useMemo(() => getStyles(colors), [colors]);
+
+  const pedidos = useCarregar(async () => {
+    const limite = Date.now() - DIAS_PEDIDOS_RESPONDIDOS * 86400000;
+    return (await solicitacoesApi.minhas()).filter(
+      (p) => p.status === "PENDENTE" || new Date(p.respondidoEm || p.criadoEm).getTime() > limite,
+    );
+  }, []);
+  const [desistindo, setDesistindo] = useState<number | null>(null);
+  const [erroPedido, setErroPedido] = useState("");
 
   const { dados, carregando, erro, recarregar } = useCarregar(async () => {
     const hoje = new Date();
@@ -26,14 +47,91 @@ export default function StudentAgendaScreen() {
 
   const grupos = useMemo(() => agruparPorDia(dados || []), [dados]);
 
+  // volta da tela de solicitar (ou de outra aba): agenda e pedidos atualizados
+  const primeiraVez = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (primeiraVez.current) {
+        primeiraVez.current = false;
+        return;
+      }
+      recarregar();
+      pedidos.recarregar();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []),
+  );
+
+  async function desistir(id: number) {
+    setDesistindo(id);
+    setErroPedido("");
+    try {
+      await solicitacoesApi.cancelarMinha(id);
+      pedidos.recarregar();
+    } catch (e) {
+      setErroPedido(mensagemDeErro(e));
+    } finally {
+      setDesistindo(null);
+    }
+  }
+
   return (
     <View style={styles.container}>
       <Cabecalho titulo="Minha Agenda" />
       <ScrollView
         contentContainerStyle={styles.conteudo}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={carregando && !!dados} onRefresh={recarregar} tintColor={colors.primary} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={carregando && !!dados}
+            onRefresh={() => {
+              recarregar();
+              pedidos.recarregar();
+            }}
+            tintColor={colors.primary}
+          />
+        }
       >
+        <TouchableOpacity
+          style={styles.solicitar}
+          onPress={() => router.push("/(aluno)/agenda/solicitar" as RelativePathString)}
+          accessibilityLabel="Solicitar agendamento"
+        >
+          <Feather name="plus-circle" size={18} color="#fff" />
+          <Text style={styles.solicitarTexto}>Solicitar agendamento</Text>
+        </TouchableOpacity>
+
+        {pedidos.dados && pedidos.dados.length > 0 ? (
+          <View style={styles.pedidos}>
+            <Text style={styles.dia}>Meus pedidos</Text>
+            {pedidos.dados.map((p) => (
+              <View key={p.id} style={styles.pedido}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.pedidoTitulo}>
+                    {p.especialidade} · {formatarDiaCurto(p.dataHora)} às {formatarHora(p.dataHora)}
+                  </Text>
+                  <Text style={styles.pedidoSub}>
+                    {p.professor ? `Com ${p.professor}` : "Qualquer professor"}
+                    {p.resposta && p.status === "RECUSADA" ? ` · ${p.resposta}` : ""}
+                  </Text>
+                </View>
+                <View style={{ alignItems: "flex-end", gap: 6 }}>
+                  <Selo rotulo={ROTULO_STATUS[p.status]} tom={TOM_STATUS[p.status]} />
+                  {p.status === "PENDENTE" ? (
+                    desistindo === p.id ? (
+                      <ActivityIndicator size="small" color={colors.primary} />
+                    ) : (
+                      <TouchableOpacity onPress={() => desistir(p.id)} hitSlop={8}>
+                        <Text style={styles.desistir}>Desistir</Text>
+                      </TouchableOpacity>
+                    )
+                  ) : null}
+                </View>
+              </View>
+            ))}
+            {erroPedido ? <Text style={styles.erro}>{erroPedido}</Text> : null}
+          </View>
+        ) : null}
+
         <Text style={styles.subtitulo}>Suas próximas aulas</Text>
         {carregando && !dados ? (
           <Carregando />
@@ -71,4 +169,31 @@ const getStyles = (colors: ThemeColors) =>
     conteudo: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 30, flexGrow: 1 },
     subtitulo: { color: colors.textSecondary, fontSize: 13, marginBottom: 12 },
     dia: { color: colors.textSecondary, fontSize: 15, fontWeight: "800", marginTop: 4, marginBottom: 11 },
+    solicitar: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+      paddingVertical: 13,
+      borderRadius: 14,
+      marginBottom: 16,
+      backgroundColor: colors.primary,
+    },
+    solicitarTexto: { color: "#fff", fontSize: 15, fontWeight: "800" },
+    pedidos: { marginBottom: 10 },
+    pedido: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      padding: 13,
+      marginBottom: 9,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surfaceCard,
+    },
+    pedidoTitulo: { color: colors.text, fontSize: 14, fontWeight: "800" },
+    pedidoSub: { color: colors.textSecondary, fontSize: 12.5, marginTop: 4 },
+    desistir: { color: colors.danger, fontSize: 12.5, fontWeight: "800" },
+    erro: { color: colors.danger, fontSize: 13, marginBottom: 8 },
   });

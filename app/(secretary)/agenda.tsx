@@ -43,6 +43,8 @@ import UsuarioPickerSheet from "@/components/dashboard/UsuarioPickerSheet";
 import { Agendamento, Ausencia, ConflitoAusencia } from "@/types/agenda";
 import api from "@/services/api";
 import { conflitosApi, dataHoraCurta } from "@/services/conflitos";
+import { solicitacoesApi, type Solicitacao } from "@/services/solicitacoes";
+import SolicitacoesSheet from "@/components/agenda/SolicitacoesSheet";
 import { notify } from "@/utils/notify";
 
 import { formatarDataExtensa, diaDeDataHora } from "@/utils/utils";
@@ -108,6 +110,8 @@ export default function AgendaSecretariaScreen() {
     nomeAluno?: string;
     /** Abre direto esta aula (vindo de uma notificação). */
     abrirAula?: string;
+    /** Abre a lista de pedidos de aula dos alunos (vindo de uma notificação). */
+    solicitacoes?: string;
   }>();
 
   const {
@@ -163,6 +167,8 @@ export default function AgendaSecretariaScreen() {
   // aulas sem professor por ausência, aguardando substituto
   const [pendencias, setPendencias] = useState<ConflitoAusencia[]>([]);
   const [pendenciasAbertas, setPendenciasAbertas] = useState(false);
+  const [pedidos, setPedidos] = useState<Solicitacao[]>([]);
+  const [pedidosAbertos, setPedidosAbertos] = useState(false);
 
   const agendamentosFiltrados = useMemo(
     () =>
@@ -244,7 +250,20 @@ export default function AgendaSecretariaScreen() {
       .pendentes()
       .then(setPendencias)
       .catch(() => setPendencias([]));
+    carregarPedidos();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [agendamentos]);
+
+  function carregarPedidos() {
+    solicitacoesApi
+      .pendentes()
+      .then(setPedidos)
+      .catch(() => setPedidos([]));
+  }
+
+  useEffect(() => {
+    if (params.solicitacoes) setPedidosAbertos(true);
+  }, [params.solicitacoes]);
 
   const abrirAulaPorId = useCallback(
     async (id: number) => {
@@ -444,6 +463,21 @@ export default function AgendaSecretariaScreen() {
           </TouchableOpacity>
         ) : null}
 
+        {pedidos.length > 0 ? (
+          <TouchableOpacity
+            style={styles.pedidos}
+            activeOpacity={0.85}
+            onPress={() => setPedidosAbertos(true)}
+            accessibilityLabel="Ver pedidos de aula dos alunos"
+          >
+            <Feather name="inbox" size={15} color={colors.primary} />
+            <Text style={styles.pedidosTexto} numberOfLines={1}>
+              {pedidos.length === 1 ? "1 pedido de aula aguardando" : `${pedidos.length} pedidos de aula aguardando`}
+            </Text>
+            <Feather name="chevron-right" size={16} color={colors.primary} />
+          </TouchableOpacity>
+        ) : null}
+
         {mesAberto ? (
           <Calendar
             current={diaSelecionado}
@@ -621,6 +655,16 @@ export default function AgendaSecretariaScreen() {
         onFechar={() => setPendenciasAbertas(false)}
       />
 
+      <SolicitacoesSheet
+        visible={pedidosAbertos}
+        pedidos={pedidos}
+        onFechar={() => setPedidosAbertos(false)}
+        onAlterado={() => {
+          carregarPedidos();
+          recarregar();
+        }}
+      />
+
       <AulaSheet
         visible={!!aulaSelecionada && !editandoAula}
         agendamento={aulaSelecionada}
@@ -741,6 +785,21 @@ const getStyles = (colors: ThemeColors) =>
     },
 
     pendenciasTexto: { flex: 1, fontSize: 13, fontWeight: "600", color: colors.warning },
+
+    pedidos: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      backgroundColor: colors.primaryLight,
+      borderColor: colors.primary,
+      borderWidth: 1,
+      borderRadius: 12,
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+      marginBottom: 14,
+    },
+
+    pedidosTexto: { flex: 1, fontSize: 13, fontWeight: "600", color: colors.primary },
 
     chip: {
       flex: 1,

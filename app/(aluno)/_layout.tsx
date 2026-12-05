@@ -52,6 +52,7 @@ export default function StudentLayout() {
       <Tabs.Screen name="perfil" options={hiddenTabOptions} />
       <Tabs.Screen name="notificacoes" options={hiddenTabOptions} />
       <Tabs.Screen name="agenda/detalhes/[id]" options={hiddenTabOptions} />
+      <Tabs.Screen name="agenda/solicitar" options={hiddenTabOptions} />
     </Tabs>
   );
 }

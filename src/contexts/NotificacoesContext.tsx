@@ -209,6 +209,13 @@ export function NotificacoesProvider({ children }: { children: ReactNode }) {
           pathname: "/(aluno)/agenda/detalhes/[id]" as RelativePathString,
           params: { id: String(dados.agendamentoId) },
         });
+      } else if (role === "ALUNO" && dados.tipo?.startsWith("SOLICITACAO_")) {
+        router.push("/(aluno)/agenda" as RelativePathString);
+      } else if (gestao && dados.tipo === "SOLICITACAO_AGENDAMENTO") {
+        router.push({
+          pathname: "/(secretary)/agenda" as RelativePathString,
+          params: { solicitacoes: String(Date.now()) },
+        });
       } else if (gestao && dados.agendamentoId
         && (dados.tipo === "SUBSTITUTO_NECESSARIO" || dados.tipo === "LEMBRETE_SUBSTITUTO")) {
         // aula sem professor: abre a aula na agenda, com os substitutos

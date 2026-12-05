@@ -19,6 +19,9 @@ const ICONES: Record<TipoNotificacaoApi, keyof typeof Feather.glyphMap> = {
   SUBSTITUTO_NECESSARIO: "alert-triangle",
   LEMBRETE_SUBSTITUTO: "clock",
   PROFESSOR_SUBSTITUIDO: "repeat",
+  SOLICITACAO_AGENDAMENTO: "inbox",
+  SOLICITACAO_CONFIRMADA: "check-circle",
+  SOLICITACAO_RECUSADA: "x-circle",
 };
 
 /** Avisos que a gestão resolve dentro da aula (designar substituto). */
@@ -82,6 +85,14 @@ export default function NotificacoesTela() {
                   router.push({
                     pathname: "/(aluno)/agenda/detalhes/[id]" as RelativePathString,
                     params: { id: String(n.agendamentoId) },
+                  });
+                } else if (aluno && n.tipo.startsWith("SOLICITACAO_")) {
+                  router.push("/(aluno)/agenda" as RelativePathString);
+                } else if (gestao && n.tipo === "SOLICITACAO_AGENDAMENTO") {
+                  // pedido de aula: abre a lista de pedidos na agenda
+                  router.push({
+                    pathname: "/(secretary)/agenda" as RelativePathString,
+                    params: { solicitacoes: String(Date.now()) },
                   });
                 } else if (gestao && n.agendamentoId && TIPOS_DA_AGENDA.has(n.tipo)) {
                   // aula sem professor: abre a aula na agenda, com os substitutos

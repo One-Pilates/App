@@ -100,6 +100,7 @@ export function mensagemDeErro(
 ): string {
   const data = (error as { response?: { data?: unknown } })?.response?.data;
   if (typeof data === "string" && data.trim()) return data;
-  const obj = data as { erro?: string; message?: string } | undefined;
+  const obj = data as { erro?: string; message?: string; erros?: string[] } | undefined;
+  if (Array.isArray(obj?.erros) && obj.erros.length) return obj.erros.join("\n");
   return obj?.erro || obj?.message || padrao;
 }
