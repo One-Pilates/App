@@ -15,6 +15,8 @@ import api from "@/services/api";
 import { notify } from "@/utils/notify";
 import { Agendamento, AlunoAgendamento } from "@/types/agenda";
 import { useTheme, ThemeColors } from "@/contexts/ThemeContext";
+import { useAuth } from "@/contexts/AuthContext";
+import EvidenciasSheet from "@/components/evidencias/EvidenciasSheet";
 import {
   getColorForEspecialidade,
   horaDeDataHora,
@@ -68,6 +70,12 @@ export default function AulaSheet({
   const [expandido, setExpandido] = useState<Record<number, boolean>>({});
   const [editandoObs, setEditandoObs] = useState<Record<number, string>>({});
   const [salvandoObs, setSalvandoObs] = useState<number | null>(null);
+  const [pesquisa, setPesquisa] = useState<AlunoAgendamento | null>(null);
+
+  // A pesquisa de evidências usa dados de saúde: o backend só libera para professor e admin
+  const { user } = useAuth();
+  const perfil = (user?.role || "").toUpperCase();
+  const podePesquisar = perfil === "PROFESSOR" || perfil === "ADMINISTRADOR";
 
   useEffect(() => {
     if (!agendamento?.alunos) return;
@@ -432,6 +440,16 @@ export default function AulaSheet({
                             </TouchableOpacity>
                           </View>
                         )}
+
+                        {podePesquisar && !editando && (
+                          <TouchableOpacity
+                            style={styles.btnEvidencias}
+                            onPress={() => setPesquisa(aluno)}
+                            accessibilityLabel={`Pesquisar evidências para ${aluno.nome}`}
+                          >
+                            <Text style={styles.btnEvidenciasTexto}>✨ Pesquisar evidências</Text>
+                          </TouchableOpacity>
+                        )}
                       </View>
                     )}
                   </View>
@@ -441,6 +459,15 @@ export default function AulaSheet({
           </ScrollView>
         </View>
       </View>
+
+      <EvidenciasSheet
+        visible={!!pesquisa}
+        alunoId={pesquisa?.id ?? null}
+        nomeAluno={pesquisa?.nome || ""}
+        observacao={pesquisa ? observacoes[pesquisa.id] : null}
+        especialidadeId={agendamento.especialidadeId ?? null}
+        onFechar={() => setPesquisa(null)}
+      />
     </Modal>
   );
 }
@@ -683,4 +710,15 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
     },
 
     obsBtnSalvarTexto: { color: "#fff", fontWeight: "bold", fontSize: 13 },
+
+    btnEvidencias: {
+      alignSelf: "flex-start",
+      marginTop: 10,
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+      borderRadius: 9,
+      backgroundColor: colors.primaryLight,
+    },
+
+    btnEvidenciasTexto: { color: colors.primary, fontWeight: "700", fontSize: 12.5 },
   });
