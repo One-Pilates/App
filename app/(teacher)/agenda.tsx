@@ -41,6 +41,7 @@ import { formatarDataExtensa } from "@/utils/utils";
 
 import { tr, useIdioma } from "@/i18n";
 
+import AcoesTopo from "@/components/AcoesTopo";
 export default function AgendaProfessorScreen() {
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
@@ -151,18 +152,21 @@ export default function AgendaProfessorScreen() {
             <Text style={styles.subtitle}>{tr("x.suas_aulas_e_atendimentos")}</Text>
           </View>
 
-          <TouchableOpacity
-            style={styles.monthButton}
-            onPress={() => setMesAberto(!mesAberto)}
-          >
-            <Text style={styles.monthButtonText}>{mesAtual}</Text>
-
-            <Feather
-              name={mesAberto ? "chevron-up" : "chevron-down"}
-              size={16}
-              color={colors.primary}
-            />
-          </TouchableOpacity>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+            <TouchableOpacity
+              style={styles.monthButton}
+              onPress={() => setMesAberto(!mesAberto)}
+            >
+              <Text style={styles.monthButtonText}>{mesAtual}</Text>
+  
+              <Feather
+                name={mesAberto ? "chevron-up" : "chevron-down"}
+                size={16}
+                color={colors.primary}
+              />
+            </TouchableOpacity>
+            <AcoesTopo cor={colors.primary} fundoClaro />
+          </View>
         </View>
 
         {mesAberto ? (

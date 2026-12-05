@@ -20,6 +20,7 @@ import {
   type TomSelo,
 } from "@/utils/studentUtils";
 
+import AcoesTopo from "@/components/AcoesTopo";
 /** Cabeçalho laranja das telas do aluno, com botão de voltar opcional e ação à direita. */
 export function Cabecalho({
   titulo,
@@ -46,7 +47,7 @@ export function Cabecalho({
         backgroundColor: colors.topBarHeader,
       }}
     >
-      <View style={{ width: 40, alignItems: "flex-start" }}>
+      <View style={{ width: voltar ? 40 : 84, alignItems: "flex-start" }}>
         {voltar ? (
           <TouchableOpacity onPress={() => router.back()} accessibilityLabel={t("comum.voltar")} hitSlop={10}>
             <Feather name="arrow-left" size={21} color="#fff" />
@@ -54,7 +55,7 @@ export function Cabecalho({
         ) : null}
       </View>
       <Text style={{ color: "#fff", fontSize: 16, fontWeight: "800" }}>{titulo}</Text>
-      <View style={{ width: 40, alignItems: "flex-end" }}>{direita}</View>
+      <View style={{ width: voltar ? 40 : 84, alignItems: "flex-end" }}>{direita ?? (voltar ? null : <AcoesTopo />)}</View>
     </View>
   );
 }

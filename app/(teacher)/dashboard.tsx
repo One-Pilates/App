@@ -1,4 +1,3 @@
-import SinoNotificacoes from '@/components/notificacoes/SinoNotificacoes';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   View,
@@ -18,6 +17,7 @@ import PainelEvidencias from '@/components/dashboard/PainelEvidencias';
 import { DASHBOARD_PERIODS } from '@/services/dashboard';
 
 import { tr, useIdioma, localeAtual } from "@/i18n";
+import AcoesTopo from "@/components/AcoesTopo";
 type Aba = 'meu' | 'evidencias';
 
 export default function DashboardScreen() {
@@ -69,7 +69,7 @@ export default function DashboardScreen() {
           style={styles.brandLogo}
           resizeMode="contain"
         />
-        <SinoNotificacoes style={{ position: 'absolute', right: 20, bottom: 19 }} />
+        <AcoesTopo style={{ position: 'absolute', right: 20, bottom: 13 }} />
       </View>
 
       <ScrollView

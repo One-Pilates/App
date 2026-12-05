@@ -8,6 +8,8 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useTranslation } from "react-i18next";
 import SeletorIdioma from "@/components/SeletorIdioma";
 
+import SeletorTema from "@/components/SeletorTema";
+import AcoesTopo from "@/components/AcoesTopo";
 export default function MoreScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -20,6 +22,7 @@ export default function MoreScreen() {
   ];
   return (
     <ScrollView style={[styles.container, { backgroundColor: colors.background }]} contentContainerStyle={{ paddingTop: insets.top + 18, paddingBottom: 28 }}>
+      <AcoesTopo cor={colors.primary} fundoClaro style={[styles.acoesTopo, { top: insets.top + 18 }]} />
       <Text style={[styles.title, { color: colors.text }]}>{t("mais.titulo")}</Text>
       <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{t("mais.subtitulo")}</Text>
       <View style={[styles.card, { backgroundColor: colors.surfaceCard, borderColor: colors.border }]}>
@@ -31,6 +34,7 @@ export default function MoreScreen() {
           </TouchableOpacity>
         ))}
       </View>
+      <SeletorTema />
       <SeletorIdioma />
       <TouchableOpacity style={[styles.logout, { backgroundColor: colors.dangerBg, borderColor: colors.dangerBorder }]} onPress={logout}>
         <Feather name="log-out" size={18} color={colors.danger} />
@@ -41,6 +45,7 @@ export default function MoreScreen() {
 }
 
 const styles = StyleSheet.create({
+  acoesTopo: { position: "absolute", top: 0, right: 0, zIndex: 2 },
   container: { flex: 1, paddingHorizontal: 18 },
   title: { fontSize: 27, fontWeight: "800" },
   subtitle: { fontSize: 13, marginTop: 4 },

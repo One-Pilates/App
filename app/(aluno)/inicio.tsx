@@ -7,12 +7,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
 import { useTranslation } from "react-i18next";
 import { useCarregar } from "@/hooks/useCarregar";
-import SinoNotificacoes from "@/components/notificacoes/SinoNotificacoes";
 import { alunoApi } from "@/services/aluno";
 import { Carregando, Erro } from "@/components/aluno/ui";
 import AlunoDashboardContent from "@/components/dashboard/AlunoDashboardContent";
 import { paraISODate, primeiroNome, somarDias } from "@/utils/studentUtils";
 
+import AcoesTopo from "@/components/AcoesTopo";
 export default function StudentHomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -36,7 +36,7 @@ export default function StudentHomeScreen() {
           style={styles.brandLogo}
           resizeMode="contain"
         />
-        <SinoNotificacoes />
+        <AcoesTopo />
       </View>
 
       <ScrollView

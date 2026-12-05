@@ -21,6 +21,7 @@ import api from "@/services/api";
 import { useTheme, ThemeColors } from "@/contexts/ThemeContext";
 
 import { tr, useIdioma } from "@/i18n";
+import AcoesTopo from "@/components/AcoesTopo";
 interface Aluno {
   id: number;
 
@@ -309,14 +310,17 @@ export default function AlunosScreen() {
             <Text style={styles.subtitle}>{tr("x.gestao_de_matriculas_e_cadastros")}</Text>
           </View>
 
-          <TouchableOpacity
-            style={styles.addButton}
-            onPress={() => router.push("/(secretary)/aluno/cadastrar")}
-            activeOpacity={0.8}
-          >
-            <Feather name="user-plus" size={15} color="#fff" />
-            <Text style={styles.addButtonText}>{tr("x.novo_aluno")}</Text>
-          </TouchableOpacity>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+            <TouchableOpacity
+              style={styles.addButton}
+              onPress={() => router.push("/(secretary)/aluno/cadastrar")}
+              activeOpacity={0.8}
+            >
+              <Feather name="user-plus" size={15} color="#fff" />
+              <Text style={styles.addButtonText}>{tr("x.novo_aluno")}</Text>
+            </TouchableOpacity>
+            <AcoesTopo cor={colors.primary} fundoClaro />
+          </View>
         </View>
 
         <View style={styles.searchContainer}>

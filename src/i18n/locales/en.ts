@@ -1019,7 +1019,8 @@ const textos = {
     "sug_resumo_estudio": "Studio summary for the last 30 days",
     "sug_minhas_aulas_semana": "My classes this week",
     "sug_meu_desempenho": "My performance in the last 30 days",
-    "sug_minhas_ausencias": "My recorded absences"
+    "sug_minhas_ausencias": "My recorded absences",
+    "abrir_meu_perfil": "Open my profile"
   },
   "regiao": {
     "COLUNA_CERVICAL": "Cervical spine",

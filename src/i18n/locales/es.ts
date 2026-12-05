@@ -1019,7 +1019,8 @@ const textos = {
     "sug_resumo_estudio": "Resumen del estudio en los últimos 30 días",
     "sug_minhas_aulas_semana": "Mis clases de esta semana",
     "sug_meu_desempenho": "Mi desempeño en los últimos 30 días",
-    "sug_minhas_ausencias": "Mis ausencias registradas"
+    "sug_minhas_ausencias": "Mis ausencias registradas",
+    "abrir_meu_perfil": "Abrir mi perfil"
   },
   "regiao": {
     "COLUNA_CERVICAL": "Columna cervical",

@@ -1,4 +1,3 @@
-import SinoNotificacoes from '@/components/notificacoes/SinoNotificacoes';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   View,
@@ -36,6 +35,7 @@ import { useCarregar } from '@/hooks/useCarregar';
 import { paraISODate, somarDias } from '@/utils/studentUtils';
 
 import { tr, useIdioma, localeAtual } from "@/i18n";
+import AcoesTopo from "@/components/AcoesTopo";
 /** Visões do dashboard da gestão (NF-03): ninguém edita layout, só troca a visão e o usuário. */
 type Visao = 'geral' | 'professor' | 'aluno' | 'evidencias';
 
@@ -216,7 +216,7 @@ export default function DashboardScreen() {
           style={styles.brandLogo}
           resizeMode="contain"
         />
-        <SinoNotificacoes style={{ position: 'absolute', right: 20, bottom: 19 }} />
+        <AcoesTopo style={{ position: 'absolute', right: 20, bottom: 13 }} />
       </View>
 
       <ScrollView

@@ -21,6 +21,8 @@ import AvatarFoto from "@/components/AvatarFoto";
 import { formatarTelefone, somenteDigitos } from "@/utils/utils";
 import { Cabecalho, Carregando, Erro } from "@/components/aluno/ui";
 
+import SeletorTema from "@/components/SeletorTema";
+import SeletorIdioma from "@/components/SeletorIdioma";
 /** Editar Perfil: nome e e-mail ficam só para leitura (a secretaria altera); telefone e avisos o aluno edita. */
 export default function PerfilScreen() {
   const { colors, isDark } = useTheme();
@@ -120,6 +122,8 @@ export default function PerfilScreen() {
           <TouchableOpacity style={[styles.btnSalvar, salvando && { opacity: 0.7 }]} onPress={salvar} disabled={salvando}>
             {salvando ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnSalvarTexto}>{t("perfilAluno.salvar")}</Text>}
           </TouchableOpacity>
+          <SeletorTema />
+          <SeletorIdioma />
         </ScrollView>
       ) : null}
     </KeyboardAvoidingView>

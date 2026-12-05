@@ -8,6 +8,7 @@ import { useTheme, ThemeColors } from '@/contexts/ThemeContext';
 import { useTranslation } from 'react-i18next';
 import SeletorIdioma from '@/components/SeletorIdioma';
 
+import AcoesTopo from "@/components/AcoesTopo";
 interface MenuItem {
   key: string;
   label: string;
@@ -62,6 +63,7 @@ export default function MaisScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
+          <AcoesTopo cor={colors.primary} fundoClaro style={{ position: 'absolute', top: 0, right: 0, zIndex: 2 }} />
           <Text style={styles.pageTitle}>{t('maisEquipe.titulo')}</Text>
           <Text style={styles.pageSubtitle}>{t('maisEquipe.subtitulo')}</Text>
         </View>
