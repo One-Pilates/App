@@ -3,17 +3,14 @@ import { Platform, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacit
 import DateTimePicker from "@/components/DateTimePickerCompat";
 import { Feather } from "@expo/vector-icons";
 import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
+import { useTranslation } from "react-i18next";
 import { useCarregar } from "@/hooks/useCarregar";
 import { alunoApi } from "@/services/aluno";
 import { agruparPorDia, isoParaBr, paraISODate, somarDias } from "@/utils/studentUtils";
 import { Cabecalho, CartaoAula, Carregando, ChipsPeriodo, Erro, Vazio } from "@/components/aluno/ui";
 import { isoParaData } from "@/utils/utils";
 
-const PRESETS = [
-  { valor: 7, rotulo: "7 dias" },
-  { valor: 30, rotulo: "30 dias" },
-  { valor: 90, rotulo: "90 dias" },
-];
+const PRESETS = [7, 30, 90].map((valor) => ({ valor }));
 
 type Campo = "de" | "ate" | null;
 
@@ -21,6 +18,8 @@ type Campo = "de" | "ate" | null;
 export default function HistoricoScreen() {
   const { colors } = useTheme();
   const styles = useMemo(() => getStyles(colors), [colors]);
+  const { t, i18n } = useTranslation();
+  const opcoesPeriodo = PRESETS.map((p) => ({ valor: p.valor, rotulo: t("comum.dias", { n: p.valor }) }));
   const hoje = paraISODate(new Date());
   const [de, setDe] = useState(paraISODate(somarDias(new Date(), -29)));
   const [ate, setAte] = useState(hoje);
@@ -38,7 +37,8 @@ export default function HistoricoScreen() {
   }, [de, ate]);
 
   const realizadas = (dados || []).filter((a) => a.situacao === "REALIZADA").length;
-  const grupos = useMemo(() => agruparPorDia(dados || []), [dados]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const grupos = useMemo(() => agruparPorDia(dados || []), [dados, i18n.language]);
 
   function escolherPreset(dias: number) {
     setAte(paraISODate(new Date()));
@@ -56,23 +56,23 @@ export default function HistoricoScreen() {
 
   return (
     <View style={styles.container}>
-      <Cabecalho titulo="Histórico" />
+      <Cabecalho titulo={t("historico.titulo")} />
       <ScrollView
         contentContainerStyle={styles.conteudo}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={carregando && !!dados} onRefresh={recarregar} tintColor={colors.primary} />}
       >
-        <Text style={styles.subtitulo}>Aulas que você já fez, por período</Text>
+        <Text style={styles.subtitulo}>{t("historico.subtitulo")}</Text>
 
         <View style={styles.filtros}>
-          <ChipsPeriodo opcoes={PRESETS} valor={presetAtivo} onChange={escolherPreset} />
+          <ChipsPeriodo opcoes={opcoesPeriodo} valor={presetAtivo} onChange={escolherPreset} />
           <View style={styles.datas}>
-            <CampoData rotulo="De" valor={de} onPress={() => setCampoAberto("de")} styles={styles} colors={colors} />
-            <CampoData rotulo="Até" valor={ate} onPress={() => setCampoAberto("ate")} styles={styles} colors={colors} />
+            <CampoData rotulo={t("historico.de")} valor={de} onPress={() => setCampoAberto("de")} styles={styles} colors={colors} />
+            <CampoData rotulo={t("historico.ate")} valor={ate} onPress={() => setCampoAberto("ate")} styles={styles} colors={colors} />
           </View>
           {intervaloInvalido ? (
             <Text style={styles.erroData} accessibilityRole="alert">
-              A data inicial precisa ser igual ou anterior à data final.
+              {t("historico.intervaloInvalido")}
             </Text>
           ) : null}
         </View>
@@ -93,10 +93,10 @@ export default function HistoricoScreen() {
         ) : (
           <>
             <Text style={styles.contagem}>
-              {realizadas === 1 ? "1 aula realizada" : `${realizadas} aulas realizadas`} no período
+              {realizadas === 1 ? t("historico.realizadasUma") : t("historico.realizadas", { n: realizadas })}
             </Text>
             {grupos.length === 0 ? (
-              <Vazio icone="clock" titulo="Nenhuma aula neste período" texto="Tente um intervalo maior." />
+              <Vazio icone="clock" titulo={t("historico.vazioTitulo")} texto={t("historico.vazioTexto")} />
             ) : (
               grupos.map((g) => (
                 <View key={g.chave}>

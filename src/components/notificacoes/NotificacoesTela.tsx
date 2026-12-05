@@ -4,6 +4,8 @@ import { Feather } from "@expo/vector-icons";
 import { useFocusEffect, useRouter, type RelativePathString } from "expo-router";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
+import { useTranslation } from "react-i18next";
+import { formatarData } from "@/i18n";
 import { useNotificacoesApp } from "@/contexts/NotificacoesContext";
 import type { TipoNotificacaoApi } from "@/services/notificacoes";
 import { Cabecalho, Carregando, Vazio } from "@/components/aluno/ui";
@@ -30,7 +32,7 @@ const TIPOS_DA_AGENDA = new Set<TipoNotificacaoApi>(["SUBSTITUTO_NECESSARIO", "L
 function quando(iso: string) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  return formatarData(d, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
 /** Lista de notificações do usuário logado (aluno, professor, secretaria ou administração). */
@@ -39,6 +41,7 @@ export default function NotificacoesTela() {
   const { user } = useAuth();
   const { colors } = useTheme();
   const styles = useMemo(() => getStyles(colors), [colors]);
+  const { t } = useTranslation();
   const { itens, naoLidas, carregando, recarregar, marcarComoLida, marcarTodasComoLidas } = useNotificacoesApp();
   const aluno = (user?.role || "").toUpperCase() === "ALUNO";
   const gestao = ["SECRETARIA", "ADMINISTRADOR"].includes((user?.role || "").toUpperCase());
@@ -51,11 +54,11 @@ export default function NotificacoesTela() {
 
   return (
     <View style={styles.container}>
-      <Cabecalho titulo="Notificações" voltar />
+      <Cabecalho titulo={t("notificacoes.titulo")} voltar />
       {naoLidas > 0 ? (
         <TouchableOpacity style={styles.marcarTodas} onPress={marcarTodasComoLidas}>
           <Feather name="check-square" size={15} color={colors.primary} />
-          <Text style={styles.marcarTodasTexto}>Marcar todas como lidas ({naoLidas})</Text>
+          <Text style={styles.marcarTodasTexto}>{t("notificacoes.marcarTodas", { n: naoLidas })}</Text>
         </TouchableOpacity>
       ) : null}
       <ScrollView
@@ -65,14 +68,13 @@ export default function NotificacoesTela() {
       >
         {noExpoGo ? (
           <Text style={styles.aviso}>
-            No Expo Go os avisos aparecem no celular enquanto o app está aberto ou em segundo plano. Com o app
-            instalado, chegam mesmo com ele fechado.
+            {t("notificacoes.avisoExpoGo")}
           </Text>
         ) : null}
         {carregando && itens.length === 0 ? (
           <Carregando />
         ) : itens.length === 0 ? (
-          <Vazio icone="bell-off" titulo="Nenhuma notificação" texto="Avisos de aulas aparecem aqui." />
+          <Vazio icone="bell-off" titulo={t("notificacoes.vazioTitulo")} texto={t("notificacoes.vazioTexto")} />
         ) : (
           itens.map((n) => (
             <TouchableOpacity
@@ -111,7 +113,7 @@ export default function NotificacoesTela() {
                 <Text style={styles.mensagem}>{n.mensagem}</Text>
                 <Text style={styles.meta}>{quando(n.criadaEm)}</Text>
               </View>
-              {!n.lida ? <View style={styles.ponto} accessibilityLabel="Não lida" /> : null}
+              {!n.lida ? <View style={styles.ponto} accessibilityLabel={t("notificacoes.naoLida")} /> : null}
             </TouchableOpacity>
           ))
         )}

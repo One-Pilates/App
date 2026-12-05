@@ -26,11 +26,13 @@ import {
 } from "@/services/solicitacoes";
 import { formatarDataLonga, formatarDiaCurto, formatarHora, paraISODate, somarDias } from "@/utils/studentUtils";
 import { Cabecalho, Carregando, Erro, Vazio } from "./ui";
+import { useTranslation } from "react-i18next";
+import i18n, { idiomaAtual } from "@/i18n";
 
 const DIAS_A_FRENTE = 30;
 
 function textoCreditos(n: number) {
-  return `${n} ${n === 1 ? "crédito" : "créditos"}`;
+  return i18n.t(n === 1 ? "solicitar.credito" : "solicitar.creditos", { n });
 }
 
 /**
@@ -41,6 +43,7 @@ export default function SolicitarAulaScreen() {
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
+  const { t } = useTranslation();
 
   const especialidades = useCarregar(() => solicitacoesApi.especialidades(), []);
   const [especialidadeId, setEspecialidadeId] = useState<number | null>(null);
@@ -109,7 +112,7 @@ export default function SolicitarAulaScreen() {
 
   return (
     <View style={styles.container}>
-      <Cabecalho titulo="Solicitar aula" voltar />
+      <Cabecalho titulo={t("solicitar.titulo")} voltar />
       {especialidades.carregando && !especialidades.dados ? (
         <Carregando />
       ) : especialidades.erro && !especialidades.dados ? (
@@ -117,12 +120,12 @@ export default function SolicitarAulaScreen() {
       ) : !especialidades.dados?.length ? (
         <Vazio
           icone="credit-card"
-          titulo="Sem créditos livres"
-          texto="Você não tem créditos para agendar no momento. Fale com a secretaria para renovar o pacote."
+          titulo={t("solicitar.semCreditosTitulo")}
+          texto={t("solicitar.semCreditosTexto")}
         />
       ) : (
         <ScrollView contentContainerStyle={styles.conteudo} showsVerticalScrollIndicator={false}>
-          <Text style={styles.rotulo}>Especialidade</Text>
+          <Text style={styles.rotulo}>{t("solicitar.especialidade")}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
             {especialidades.dados.map((e) => {
               const ativo = e.especialidadeId === especialidadeId;
@@ -141,9 +144,9 @@ export default function SolicitarAulaScreen() {
 
           {especialidade && especialidade.professores.length > 1 ? (
             <>
-              <Text style={styles.rotulo}>Professor</Text>
+              <Text style={styles.rotulo}>{t("solicitar.professor")}</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-                {[{ id: null as number | null, nome: "Todos" }, ...especialidade.professores].map((p) => {
+                {[{ id: null as number | null, nome: t("solicitar.todos") }, ...especialidade.professores].map((p) => {
                   const ativo = p.id === professorId;
                   return (
                     <TouchableOpacity
@@ -162,13 +165,13 @@ export default function SolicitarAulaScreen() {
             </>
           ) : null}
 
-          <Text style={styles.rotulo}>Dia</Text>
+          <Text style={styles.rotulo}>{t("solicitar.dia")}</Text>
           {horarios.carregando && !horarios.dados ? (
             <ActivityIndicator color={colors.primary} style={{ marginVertical: 30 }} />
           ) : horarios.erro ? (
             <Erro mensagem={horarios.erro} onTentar={horarios.recarregar} />
           ) : porDia.size === 0 ? (
-            <Vazio titulo="Nenhum horário disponível" texto="Tente outra especialidade ou outro professor." />
+            <Vazio titulo={t("solicitar.semHorarioTitulo")} texto={t("solicitar.semHorarioTexto")} />
           ) : (
             <>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
@@ -188,7 +191,7 @@ export default function SolicitarAulaScreen() {
                       </Text>
                       <Text style={[styles.diaNumero, ativo && styles.chipTextoAtivo]}>{data.getDate()}</Text>
                       <Text style={[styles.chipSub, ativo && styles.chipTextoAtivo]}>
-                        {qtd ? `${qtd} hor.` : "—"}
+                        {qtd ? t("solicitar.horariosCurto", { n: qtd }) : "—"}
                       </Text>
                     </TouchableOpacity>
                   );
@@ -201,8 +204,7 @@ export default function SolicitarAulaScreen() {
                   colors={colors} onEscolher={() => setEscolhido(h)} />
               ))}
               <Text style={styles.legenda}>
-                Turma com vaga: você entra na hora. Horário livre: a secretaria confirma e você recebe um aviso. O
-                crédito fica reservado enquanto o pedido espera resposta.
+                {t("solicitar.legenda")}
               </Text>
             </>
           )}
@@ -243,6 +245,7 @@ function HorarioCartao({
   onEscolher: () => void;
 }) {
   const turma = horario.tipo === "TURMA";
+  const { t } = useTranslation();
   return (
     <View style={styles.cartao}>
       <Text style={styles.hora}>{formatarHora(horario.dataHora)}</Text>
@@ -250,12 +253,12 @@ function HorarioCartao({
         <View style={[styles.selo, turma ? styles.seloTurma : styles.seloLivre]}>
           <Feather name={turma ? "users" : "send"} size={11} color={turma ? colors.success : colors.primary} />
           <Text style={[styles.seloTexto, { color: turma ? colors.success : colors.primary }]}>
-            {turma ? "Turma com vaga" : "Horário livre"}
+            {turma ? t("solicitar.turmaComVaga") : t("solicitar.horarioLivre")}
           </Text>
         </View>
         {turma ? (
           <Text style={styles.detalhe}>
-            {horario.professor} · {horario.sala} · {horario.vagas} {horario.vagas === 1 ? "vaga" : "vagas"}
+            {horario.professor} · {horario.sala} · {t(horario.vagas === 1 ? "solicitar.vaga" : "solicitar.vagas", { n: horario.vagas })}
           </Text>
         ) : (
           <Text style={styles.detalhe} numberOfLines={2}>
@@ -264,7 +267,7 @@ function HorarioCartao({
         )}
       </View>
       <TouchableOpacity style={styles.botaoPequeno} onPress={onEscolher}>
-        <Text style={styles.botaoPequenoTexto}>{turma ? "Agendar" : "Solicitar"}</Text>
+        <Text style={styles.botaoPequenoTexto}>{turma ? t("solicitar.agendar") : t("solicitar.solicitarBotao")}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -290,6 +293,7 @@ function ConfirmarSheet({
   onFalha: () => void;
 }) {
   const turma = horario.tipo === "TURMA";
+  const { t } = useTranslation();
   const [professorId, setProfessorId] = useState<number | null>(
     professorFiltro ?? (horario.professores.length === 1 ? horario.professores[0].id : null),
   );
@@ -331,9 +335,13 @@ function ConfirmarSheet({
                 color={resultado.tipo === "AGENDADA" ? colors.success : colors.primary}
               />
               <Text style={styles.sheetTitulo}>
-                {resultado.tipo === "AGENDADA" ? "Aula agendada" : "Pedido enviado"}
+                {resultado.tipo === "AGENDADA" ? t("solicitar.aulaAgendada") : t("solicitar.pedidoEnviado")}
               </Text>
-              <Text style={styles.sheetTexto}>{resultado.mensagem}</Text>
+              <Text style={styles.sheetTexto}>
+                {idiomaAtual() === "pt"
+                  ? resultado.mensagem
+                  : t(resultado.tipo === "AGENDADA" ? "solicitar.msgAgendada" : "solicitar.msgSolicitada")}
+              </Text>
               {resultado.tipo === "AGENDADA" ? (
                 <View style={{ alignSelf: "stretch", marginTop: 16, marginBottom: -14 }}>
                   <BotaoCalendario
@@ -341,28 +349,28 @@ function ConfirmarSheet({
                       titulo: `${especialidade.especialidade} · OnePilates`,
                       inicio: horario.dataHora,
                       local: horario.sala ? `OnePilates · ${horario.sala}` : "OnePilates",
-                      notas: horario.professor ? `Professor(a): ${horario.professor}` : null,
+                      notas: horario.professor ? t("aula.notasProfessor", { nome: horario.professor }) : null,
                     }}
                   />
                 </View>
               ) : null}
               <TouchableOpacity style={styles.botao} onPress={onConcluir}>
-                <Text style={styles.botaoTexto}>Ver minha agenda</Text>
+                <Text style={styles.botaoTexto}>{t("solicitar.verAgenda")}</Text>
               </TouchableOpacity>
             </View>
           ) : (
             <>
-              <Text style={styles.sheetTitulo}>{turma ? "Entrar na turma" : "Solicitar horário"}</Text>
+              <Text style={styles.sheetTitulo}>{turma ? t("solicitar.entrarTurma") : t("solicitar.solicitarHorario")}</Text>
               <Text style={styles.sheetTexto}>
-                {especialidade.especialidade} · {formatarDiaCurto(horario.dataHora)} às {formatarHora(horario.dataHora)}
+                {especialidade.especialidade} · {t("agendaAluno.as", { dia: formatarDiaCurto(horario.dataHora), hora: formatarHora(horario.dataHora) })}
                 {turma ? `\n${horario.professor} · ${horario.sala}` : ""}
               </Text>
 
               {!turma && horario.professores.length > 1 ? (
                 <>
-                  <Text style={styles.rotulo}>Professor</Text>
+                  <Text style={styles.rotulo}>{t("solicitar.professor")}</Text>
                   <View style={[styles.chips, { flexWrap: "wrap" }]}>
-                    {[{ id: null as number | null, nome: "Tanto faz" }, ...horario.professores].map((p) => {
+                    {[{ id: null as number | null, nome: t("solicitar.tantoFaz") }, ...horario.professores].map((p) => {
                       const ativo = p.id === professorId;
                       return (
                         <TouchableOpacity
@@ -380,12 +388,12 @@ function ConfirmarSheet({
 
               {!turma ? (
                 <>
-                  <Text style={styles.rotulo}>Observação para a secretaria (opcional)</Text>
+                  <Text style={styles.rotulo}>{t("solicitar.observacao")}</Text>
                   <TextInput
                     style={styles.input}
                     value={observacao}
                     onChangeText={setObservacao}
-                    placeholder="Ex.: prefiro a sala do térreo"
+                    placeholder={t("solicitar.observacaoEx")}
                     placeholderTextColor={colors.textMuted}
                     maxLength={300}
                     multiline
@@ -395,19 +403,19 @@ function ConfirmarSheet({
 
               <Text style={styles.aviso}>
                 {turma
-                  ? "1 crédito será usado. Cancelando com 24h ou mais de antecedência, ele volta para você."
-                  : "O crédito fica reservado até a secretaria responder. Se o pedido for recusado, ele fica livre de novo."}
+                  ? t("solicitar.avisoTurma")
+                  : t("solicitar.avisoPedido")}
               </Text>
               {erro ? <Text style={styles.erro}>{erro}</Text> : null}
               <TouchableOpacity style={[styles.botao, enviando && { opacity: 0.6 }]} onPress={enviar} disabled={enviando}>
                 {enviando ? (
                   <ActivityIndicator color="#fff" />
                 ) : (
-                  <Text style={styles.botaoTexto}>{turma ? "Confirmar agendamento" : "Enviar pedido"}</Text>
+                  <Text style={styles.botaoTexto}>{turma ? t("solicitar.confirmarAgendamento") : t("solicitar.enviarPedido")}</Text>
                 )}
               </TouchableOpacity>
               <TouchableOpacity style={styles.botaoSecundario} onPress={onFechar}>
-                <Text style={styles.botaoSecundarioTexto}>Voltar</Text>
+                <Text style={styles.botaoSecundarioTexto}>{t("comum.voltar")}</Text>
               </TouchableOpacity>
             </>
           )}

@@ -1,6 +1,7 @@
 import { Alert, Platform } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { notify } from "@/utils/notify";
+import i18n from "@/i18n";
 
 export type FonteImagem = "camera" | "galeria";
 
@@ -21,11 +22,7 @@ export async function escolherImagem(fonte: FonteImagem, { quadrada, motivo }: O
       ? await ImagePicker.requestCameraPermissionsAsync()
       : await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!perm.granted) {
-    notify.warning(
-      fonte === "camera"
-        ? `Libere a câmera nas configurações do celular para ${motivo}.`
-        : `Libere o acesso às fotos nas configurações do celular para ${motivo}.`,
-    );
+    notify.warning(i18n.t(fonte === "camera" ? "foto.semCamera" : "foto.semGaleria", { motivo }));
     return null;
   }
   const opcoes: ImagePicker.ImagePickerOptions = {
@@ -51,9 +48,9 @@ export function perguntarFonteImagem(titulo: string): Promise<FonteImagem | null
       titulo,
       undefined,
       [
-        { text: "Tirar foto", onPress: () => resolve("camera") },
-        { text: "Escolher da galeria", onPress: () => resolve("galeria") },
-        { text: "Cancelar", style: "cancel", onPress: () => resolve(null) },
+        { text: i18n.t("foto.tirar"), onPress: () => resolve("camera") },
+        { text: i18n.t("foto.galeria"), onPress: () => resolve("galeria") },
+        { text: i18n.t("comum.cancelar"), style: "cancel", onPress: () => resolve(null) },
       ],
       { cancelable: true, onDismiss: () => resolve(null) },
     );

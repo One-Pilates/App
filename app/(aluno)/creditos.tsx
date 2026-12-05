@@ -3,6 +3,7 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native
 import { Feather } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
 import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
+import { useTranslation } from "react-i18next";
 import { useCarregar } from "@/hooks/useCarregar";
 import { creditosApi } from "@/services/creditos";
 import { Cabecalho, Carregando, Erro } from "@/components/aluno/ui";
@@ -12,6 +13,7 @@ import CreditoCard from "@/components/creditos/CreditoCard";
 export default function StudentCreditsScreen() {
   const { colors, isDark } = useTheme();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
+  const { t } = useTranslation();
   const { dados, carregando, erro, recarregar } = useCarregar(creditosApi.meus, []);
 
   // volta para a aba depois de marcar ou cancelar aula: atualiza os números
@@ -33,7 +35,7 @@ export default function StudentCreditsScreen() {
 
   return (
     <View style={styles.container}>
-      <Cabecalho titulo="Meus créditos" />
+      <Cabecalho titulo={t("creditos.titulo")} />
       <ScrollView
         contentContainerStyle={styles.conteudo}
         refreshControl={<RefreshControl refreshing={carregando && !!dados} onRefresh={recarregar} tintColor={colors.primary} />}
@@ -45,15 +47,15 @@ export default function StudentCreditsScreen() {
         ) : (
           <>
             <View style={styles.resumo}>
-              <Resumo valor={totalRestantes} rotulo="Disponíveis" destaque styles={styles} />
-              <Resumo valor={totalAgendados} rotulo="Agendados" styles={styles} />
-              <Resumo valor={totalUtilizados} rotulo="Utilizados" styles={styles} />
+              <Resumo valor={totalRestantes} rotulo={t("creditos.disponiveis")} destaque styles={styles} />
+              <Resumo valor={totalAgendados} rotulo={t("creditos.agendados")} styles={styles} />
+              <Resumo valor={totalUtilizados} rotulo={t("creditos.utilizados")} styles={styles} />
             </View>
 
             <View style={styles.aviso}>
               <Feather name="info" size={15} color={colors.primary} />
               <Text style={styles.avisoTexto}>
-                Cada crédito vale só para a sua modalidade: um crédito de Pilates serve apenas para aulas de Pilates.
+                {t("creditos.aviso")}
               </Text>
             </View>
 
@@ -61,7 +63,7 @@ export default function StudentCreditsScreen() {
               <View style={styles.vazio}>
                 <Feather name="credit-card" size={24} color={colors.textMuted} />
                 <Text style={styles.vazioTexto}>
-                  Você ainda não tem créditos. Fale com a secretaria para contratar um pacote.
+                  {t("creditos.vazio")}
                 </Text>
               </View>
             ) : (

@@ -5,6 +5,7 @@ import { useRouter, type RelativePathString } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
+import { useTranslation } from "react-i18next";
 import { useCarregar } from "@/hooks/useCarregar";
 import SinoNotificacoes from "@/components/notificacoes/SinoNotificacoes";
 import { alunoApi } from "@/services/aluno";
@@ -19,6 +20,7 @@ export default function StudentHomeScreen() {
   const { colors, isDark } = useTheme();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
   const [dias, setDias] = useState(30);
+  const { t } = useTranslation();
 
   const { dados, carregando, erro, recarregar } = useCarregar(() => {
     const hoje = new Date();
@@ -42,8 +44,8 @@ export default function StudentHomeScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={carregando && !!dados} onRefresh={recarregar} tintColor={colors.primary} />}
       >
-        <Text style={styles.saudacao}>Olá, {primeiroNome(user?.nome) || "aluno"}!</Text>
-        <Text style={styles.subtitulo}>Veja como estão o seu pacote e as suas aulas</Text>
+        <Text style={styles.saudacao}>{t("inicio.ola", { nome: primeiroNome(user?.nome) || t("inicio.alunoPadrao") })}</Text>
+        <Text style={styles.subtitulo}>{t("inicio.subtitulo")}</Text>
 
         {carregando && !dados ? (
           <Carregando />

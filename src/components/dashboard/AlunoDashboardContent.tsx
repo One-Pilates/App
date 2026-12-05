@@ -1,32 +1,38 @@
 import React, { useMemo } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
+import { useTranslation } from "react-i18next";
+import { formatarData } from "@/i18n";
 import type { DashboardAluno } from "@/services/aluno";
 import { Card, ChipsPeriodo, Selo } from "@/components/aluno/ui";
 import { formatarHora, rotuloDia, situacaoDaAula, textoSaldo } from "@/utils/studentUtils";
 import { WeeklyBarChart } from "@/components/dashboard/WeeklyBarChart";
 
-/** Ordem fixa de segunda a domingo, com o nome que o backend usa (pt-BR). */
+/** Ordem fixa de segunda a domingo, com o nome que o backend usa (pt-BR) e o dia do mês de uma semana de referência. */
 const DIAS_SEMANA = [
-  { nome: "segunda-feira", curto: "Seg" },
-  { nome: "terça-feira", curto: "Ter" },
-  { nome: "quarta-feira", curto: "Qua" },
-  { nome: "quinta-feira", curto: "Qui" },
-  { nome: "sexta-feira", curto: "Sex" },
-  { nome: "sábado", curto: "Sáb" },
-  { nome: "domingo", curto: "Dom" },
+  { nome: "segunda-feira", ref: 7 },
+  { nome: "terça-feira", ref: 8 },
+  { nome: "quarta-feira", ref: 9 },
+  { nome: "quinta-feira", ref: 10 },
+  { nome: "sexta-feira", ref: 11 },
+  { nome: "sábado", ref: 12 },
+  { nome: "domingo", ref: 6 },
 ];
 
-function capitalizar(texto: string | null | undefined) {
-  if (!texto) return "—";
+/** 07/12/2026 é segunda-feira: dá o nome do dia no idioma escolhido via Intl. */
+function nomeDia(ref: number, formato: "long" | "short") {
+  return formatarData(new Date(2026, 11, ref), { weekday: formato }).replace(/\./g, "");
+}
+
+/** Traduz o nome do dia que vem do backend ("segunda-feira"). */
+function diaTraduzido(nomePt: string | null | undefined) {
+  if (!nomePt) return "—";
+  const d = DIAS_SEMANA.find((x) => x.nome === nomePt.toLowerCase());
+  const texto = d ? nomeDia(d.ref, "long") : nomePt;
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
-export const PERIODOS_ALUNO = [
-  { valor: 7, rotulo: "7 dias" },
-  { valor: 30, rotulo: "30 dias" },
-  { valor: 90, rotulo: "90 dias" },
-];
+export const PERIODOS_ALUNO = [7, 30, 90];
 
 interface Props {
   dados: DashboardAluno;
@@ -54,7 +60,9 @@ export default function AlunoDashboardContent({
 }: Props) {
   const { colors, isDark } = useTheme();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
+  const { t } = useTranslation();
   const voce = pessoa === "voce";
+  const periodos = PERIODOS_ALUNO.map((valor) => ({ valor, rotulo: t("comum.dias", { n: valor }) }));
 
   const pacotesComSaldo = (dados.pacotes || []).filter((p) => p.saldo !== 0);
   const excedido = (dados.saldoTotal ?? 0) < 0;
@@ -72,7 +80,7 @@ export default function AlunoDashboardContent({
         {rotuloDia(dados.proximaAula.dataHora)} · {formatarHora(dados.proximaAula.dataHora)}
       </Text>
       <Text style={styles.aviso}>
-        {dados.proximaAula.professor || "Professor não informado"}
+        {dados.proximaAula.professor || t("dashAluno.profNaoInformado")}
         {dados.proximaAula.sala ? ` · ${dados.proximaAula.sala}` : ""}
       </Text>
     </Card>
@@ -82,10 +90,10 @@ export default function AlunoDashboardContent({
     <>
       <Card style={{ marginTop: 20 }}>
         <View style={styles.linhaEntre}>
-          <Text style={styles.rotuloPequeno}>Créditos restantes</Text>
+          <Text style={styles.rotuloPequeno}>{t("dashAluno.creditosRestantes")}</Text>
           {onVerCreditos ? (
             <TouchableOpacity onPress={onVerCreditos} hitSlop={8} accessibilityRole="link">
-              <Text style={styles.link}>Ver detalhes</Text>
+              <Text style={styles.link}>{t("comum.verDetalhes")}</Text>
             </TouchableOpacity>
           ) : null}
         </View>
@@ -93,8 +101,8 @@ export default function AlunoDashboardContent({
         {excedido ? (
           <Text style={[styles.aviso, { color: colors.danger }]}>
             {voce
-              ? `Você está com ${textoSaldo(dados.saldoTotal)}. Fale com a secretaria para renovar.`
-              : `O aluno está com ${textoSaldo(dados.saldoTotal)}.`}
+              ? t("dashAluno.excedidoVoce", { saldo: textoSaldo(dados.saldoTotal) })
+              : t("dashAluno.excedidoAluno", { saldo: textoSaldo(dados.saldoTotal) })}
           </Text>
         ) : null}
         {pacotesComSaldo.length > 0 ? (
@@ -103,20 +111,20 @@ export default function AlunoDashboardContent({
               <View key={p.especialidadeId} style={styles.pacoteLinha}>
                 <Text style={styles.pacoteNome}>{p.especialidade}</Text>
                 <Text style={[styles.pacoteSaldo, p.saldo < 0 && { color: colors.danger }]}>
-                  {p.saldo < 0 ? textoSaldo(p.saldo) : `${p.saldo} ${p.saldo === 1 ? "crédito" : "créditos"}`}
+                  {p.saldo < 0 ? textoSaldo(p.saldo) : t(p.saldo === 1 ? "dashAluno.credito" : "dashAluno.creditosN", { n: p.saldo })}
                 </Text>
               </View>
             ))}
           </View>
         ) : (
           <Text style={styles.aviso}>
-            {voce ? "Você ainda não tem créditos de aula." : "O aluno não tem créditos de aula."}
+            {voce ? t("dashAluno.semCreditosVoce") : t("dashAluno.semCreditosAluno")}
           </Text>
         )}
-        <Text style={styles.dicaModalidade}>Cada crédito vale só para a própria modalidade.</Text>
+        <Text style={styles.dicaModalidade}>{t("dashAluno.dicaModalidade")}</Text>
       </Card>
 
-      <Text style={styles.secao}>Próxima aula</Text>
+      <Text style={styles.secao}>{t("dashAluno.proximaAula")}</Text>
       {proxima && onAbrirAula ? (
         <TouchableOpacity activeOpacity={0.8} onPress={() => onAbrirAula(dados.proximaAula!.agendamentoId)}>
           {proxima}
@@ -126,39 +134,39 @@ export default function AlunoDashboardContent({
       ) : (
         <Card>
           <Text style={styles.aviso}>
-            {voce ? "Você não tem aulas agendadas." : "O aluno não tem aulas agendadas."}
+            {voce ? t("dashAluno.semAulasVoce") : t("dashAluno.semAulasAluno")}
           </Text>
         </Card>
       )}
 
       <View style={[styles.linhaEntre, { marginTop: 8, marginBottom: 12 }]}>
-        <Text style={[styles.secao, { marginTop: 0, marginBottom: 0 }]}>Resumo do período</Text>
+        <Text style={[styles.secao, { marginTop: 0, marginBottom: 0 }]}>{t("dashAluno.resumo")}</Text>
       </View>
-      <ChipsPeriodo opcoes={PERIODOS_ALUNO} valor={dias} onChange={onChangeDias} />
+      <ChipsPeriodo opcoes={periodos} valor={dias} onChange={onChangeDias} />
 
       <View style={styles.grade}>
-        <Kpi valor={dados.aulasRealizadas} rotulo="Aulas realizadas" styles={styles} />
-        <Kpi valor={dados.aulasAgendadas} rotulo="Agendadas" styles={styles} />
-        <Kpi valor={dados.aulasCanceladas} rotulo="Canceladas" styles={styles} />
-        <Kpi valor={dados.aulasPerdidas} rotulo="Descontadas" dica="canceladas com menos de 24h" styles={styles} />
-        <Kpi valor={capitalizar(dados.diaSemanaMaisFrequente)} rotulo="Dia mais agendado" texto styles={styles} />
-        <Kpi valor={dados.horarioMaisFrequente || "—"} rotulo="Horário mais agendado" texto styles={styles} />
+        <Kpi valor={dados.aulasRealizadas} rotulo={t("dashAluno.realizadas")} styles={styles} />
+        <Kpi valor={dados.aulasAgendadas} rotulo={t("dashAluno.agendadas")} styles={styles} />
+        <Kpi valor={dados.aulasCanceladas} rotulo={t("dashAluno.canceladas")} styles={styles} />
+        <Kpi valor={dados.aulasPerdidas} rotulo={t("dashAluno.descontadas")} dica={t("dashAluno.descontadasDica")} styles={styles} />
+        <Kpi valor={diaTraduzido(dados.diaSemanaMaisFrequente)} rotulo={t("dashAluno.diaMais")} texto styles={styles} />
+        <Kpi valor={dados.horarioMaisFrequente || "—"} rotulo={t("dashAluno.horarioMais")} texto styles={styles} />
       </View>
 
       <Card>
-        <Text style={styles.cardTitulo}>Aulas por dia da semana</Text>
+        <Text style={styles.cardTitulo}>{t("dashAluno.porDia")}</Text>
         <Text style={[styles.aviso, { marginTop: 2, marginBottom: 8 }]}>
-          {voce ? "Suas aulas" : "Aulas do aluno"} no período, de segunda a domingo
+          {voce ? t("dashAluno.porDiaVoce") : t("dashAluno.porDiaAluno")}
         </Text>
         <WeeklyBarChart
-          data={{ labels: DIAS_SEMANA.map((d) => d.curto), datasets: [{ data: semana }] }}
+          data={{ labels: DIAS_SEMANA.map((d) => { const c = nomeDia(d.ref, "short"); return c.charAt(0).toUpperCase() + c.slice(1); }), datasets: [{ data: semana }] }}
           height={170}
         />
       </Card>
 
       {dados.aulasRealizadas > 0 ? (
         <Card>
-          <Text style={styles.cardTitulo}>Principais especialidades</Text>
+          <Text style={styles.cardTitulo}>{t("dashAluno.principais")}</Text>
           {dados.aulasPorEspecialidade.map((i) => (
             <View key={i.nome} style={{ marginTop: 12 }}>
               <View style={styles.linhaEntre}>
@@ -172,8 +180,9 @@ export default function AlunoDashboardContent({
           ))}
           {dados.diaSemanaMaisFrequente ? (
             <Text style={[styles.aviso, { marginTop: 14 }]}>
-              {voce ? "Dia em que você mais treina" : "Dia em que o aluno mais treina"}:{" "}
-              {dados.diaSemanaMaisFrequente}
+              {t(voce ? "dashAluno.diaTreinaVoce" : "dashAluno.diaTreinaAluno", {
+                dia: diaTraduzido(dados.diaSemanaMaisFrequente).toLowerCase(),
+              })}
             </Text>
           ) : null}
         </Card>

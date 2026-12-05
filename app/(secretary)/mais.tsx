@@ -5,6 +5,8 @@ import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme, ThemeColors } from '@/contexts/ThemeContext';
+import { useTranslation } from 'react-i18next';
+import SeletorIdioma from '@/components/SeletorIdioma';
 
 interface MenuItem {
   key: string;
@@ -20,14 +22,15 @@ export default function MaisScreen() {
   const { user, logout } = useAuth();
   const { colors, isDark } = useTheme();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
+  const { t } = useTranslation();
 
   const isAdmin = (user?.role || '').toUpperCase() === 'ADMINISTRADOR';
 
   const items: MenuItem[] = [
     {
       key: 'colaboradores',
-      label: 'Equipe de Colaboradores',
-      description: 'Professores, instrutores e secretárias',
+      label: t('maisEquipe.colaboradores'),
+      description: t('maisEquipe.colaboradoresDesc'),
       icon: 'briefcase',
       onPress: () => router.push('/(secretary)/colaboradores'),
     },
@@ -35,8 +38,8 @@ export default function MaisScreen() {
       ? [
         {
           key: 'studio',
-          label: 'Configurações do Studio',
-          description: 'Salas de aula, aparelhos e especialidades',
+          label: t('maisEquipe.studio'),
+          description: t('maisEquipe.studioDesc'),
           icon: 'sliders' as keyof typeof Feather.glyphMap,
           onPress: () => router.push('/(secretary)/studio'),
         },
@@ -44,8 +47,8 @@ export default function MaisScreen() {
       : []),
     {
       key: 'perfil',
-      label: 'Meu Perfil',
-      description: 'Dados cadastrais, senha e preferências do app',
+      label: t('maisEquipe.perfil'),
+      description: t('maisEquipe.perfilDesc'),
       icon: 'user',
       onPress: () => router.push('/(secretary)/perfil'),
     },
@@ -59,8 +62,8 @@ export default function MaisScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Text style={styles.pageTitle}>Mais Opções</Text>
-          <Text style={styles.pageSubtitle}>Gestão do estúdio e configurações da conta</Text>
+          <Text style={styles.pageTitle}>{t('maisEquipe.titulo')}</Text>
+          <Text style={styles.pageSubtitle}>{t('maisEquipe.subtitulo')}</Text>
         </View>
 
         <View style={styles.card}>
@@ -82,12 +85,13 @@ export default function MaisScreen() {
             </TouchableOpacity>
           ))}
         </View>
+        <SeletorIdioma />
       </ScrollView>
 
       <View style={styles.bottomContainer}>
         <TouchableOpacity style={styles.logoutButton} onPress={logout} activeOpacity={0.7}>
           <Feather name="log-out" size={18} color={colors.danger} />
-          <Text style={styles.logoutText}>Encerrar Sessão</Text>
+          <Text style={styles.logoutText}>{t('maisEquipe.sair')}</Text>
         </TouchableOpacity>
       </View>
     </View>

@@ -4,15 +4,16 @@ import { Feather } from "@expo/vector-icons";
 import BotaoCalendario from "@/components/BotaoCalendario";
 import { useLocalSearchParams, useRouter, type RelativePathString } from "expo-router";
 import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
+import { useTranslation } from "react-i18next";
 import { useCarregar } from "@/hooks/useCarregar";
 import { alunoApi, mensagemDeErro } from "@/services/aluno";
 import { notify } from "@/utils/notify";
 import {
-  ORIENTACAO_PADRAO,
   avisoDeCancelamento,
   descricaoCancelamento,
   formatarDataLonga,
   formatarHora,
+  orientacaoPadrao,
   situacaoDaAula,
 } from "@/utils/studentUtils";
 import { Cabecalho, Card, Carregando, Erro, Selo } from "./ui";
@@ -23,13 +24,14 @@ export default function LessonDetailsScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { colors, isDark } = useTheme();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
+  const { t } = useTranslation();
   const { dados: aula, carregando, erro, recarregar } = useCarregar(() => alunoApi.aula(String(id)), [id]);
   const [enviando, setEnviando] = useState(false);
 
   if (carregando && !aula) {
     return (
       <View style={styles.container}>
-        <Cabecalho titulo="Detalhes da Aula" voltar />
+        <Cabecalho titulo={t("aula.detalhesTitulo")} voltar />
         <Carregando />
       </View>
     );
@@ -37,8 +39,8 @@ export default function LessonDetailsScreen() {
   if (erro || !aula) {
     return (
       <View style={styles.container}>
-        <Cabecalho titulo="Detalhes da Aula" voltar />
-        <Erro mensagem={erro || "Aula não encontrada"} onTentar={recarregar} />
+        <Cabecalho titulo={t("aula.detalhesTitulo")} voltar />
+        <Erro mensagem={erro || t("aula.naoEncontrada")} onTentar={recarregar} />
       </View>
     );
   }
@@ -50,20 +52,20 @@ export default function LessonDetailsScreen() {
     setEnviando(true);
     try {
       await alunoApi.confirmarPresenca(aula!.agendamentoId);
-      notify.success("Presença confirmada!");
+      notify.success(t("aula.presencaConfirmadaOk"));
       await recarregar();
     } catch (e) {
-      notify.error(mensagemDeErro(e, "Não foi possível confirmar a presença."));
+      notify.error(mensagemDeErro(e, t("aula.erroConfirmar")));
     } finally {
       setEnviando(false);
     }
   }
 
   function cancelarAula() {
-    Alert.alert("Cancelar esta aula?", avisoDeCancelamento(aula!), [
-      { text: "Manter aula", style: "cancel" },
+    Alert.alert(t("aula.cancelarPergunta"), avisoDeCancelamento(aula!), [
+      { text: t("aula.manter"), style: "cancel" },
       {
-        text: "Sim, cancelar aula",
+        text: t("aula.simCancelar"),
         style: "destructive",
         onPress: async () => {
           setEnviando(true);
@@ -73,7 +75,7 @@ export default function LessonDetailsScreen() {
             else notify.success(resultado.mensagem);
             router.replace("/(aluno)/agenda" as RelativePathString);
           } catch (e) {
-            notify.error(mensagemDeErro(e, "Não foi possível cancelar a aula."));
+            notify.error(mensagemDeErro(e, t("aula.erroCancelar")));
             setEnviando(false);
           }
         },
@@ -83,7 +85,7 @@ export default function LessonDetailsScreen() {
 
   return (
     <View style={styles.container}>
-      <Cabecalho titulo="Detalhes da Aula" voltar />
+      <Cabecalho titulo={t("aula.detalhesTitulo")} voltar />
       <ScrollView contentContainerStyle={styles.conteudo} showsVerticalScrollIndicator={false}>
         <Card>
           <View style={styles.tituloLinha}>
@@ -91,30 +93,30 @@ export default function LessonDetailsScreen() {
             <Selo rotulo={selo.rotulo} tom={selo.tom} />
           </View>
           <View style={styles.divisor} />
-          <Info icone="calendar" rotulo="Data" valor={formatarDataLonga(aula.dataHora)} colors={colors} styles={styles} />
+          <Info icone="calendar" rotulo={t("aula.data")} valor={formatarDataLonga(aula.dataHora)} colors={colors} styles={styles} />
           <Info
             icone="clock"
-            rotulo="Horário"
+            rotulo={t("aula.horario")}
             valor={`${formatarHora(aula.dataHora)} • ${aula.duracaoMinutos} min`}
             colors={colors}
             styles={styles}
           />
-          <Info icone="user" rotulo="Professor(a)" valor={aula.professor || "Não informado"} colors={colors} styles={styles} />
-          <Info icone="map-pin" rotulo="Sala" valor={aula.sala || "Não informada"} colors={colors} styles={styles} />
+          <Info icone="user" rotulo={t("aula.professor")} valor={aula.professor || t("comum.naoInformado")} colors={colors} styles={styles} />
+          <Info icone="map-pin" rotulo={t("aula.sala")} valor={aula.sala || t("comum.naoInformada")} colors={colors} styles={styles} />
         </Card>
 
         {aula.situacao === "CANCELADA" ? (
           <Card>
-            <Text style={styles.secaoTitulo}>Cancelamento</Text>
+            <Text style={styles.secaoTitulo}>{t("aula.cancelamento")}</Text>
             <Text style={styles.texto}>{descricaoCancelamento(aula)}</Text>
           </Card>
         ) : (
           <Card>
             <View style={styles.secaoLinha}>
               <Feather name="edit-3" size={17} color={colors.primary} />
-              <Text style={styles.secaoTitulo}>Orientações</Text>
+              <Text style={styles.secaoTitulo}>{t("aula.orientacoes")}</Text>
             </View>
-            <Text style={styles.texto}>{ORIENTACAO_PADRAO}</Text>
+            <Text style={styles.texto}>{orientacaoPadrao()}</Text>
           </Card>
         )}
 
@@ -122,17 +124,17 @@ export default function LessonDetailsScreen() {
           <>
             <BotaoCalendario
               evento={{
-                titulo: `${aula.especialidade || "Aula"} · OnePilates`,
+                titulo: `${aula.especialidade || t("comum.aula")} · OnePilates`,
                 inicio: aula.dataHora,
                 duracaoMinutos: aula.duracaoMinutos,
                 local: aula.sala ? `OnePilates · ${aula.sala}` : "OnePilates",
-                notas: aula.professor ? `Professor(a): ${aula.professor}` : null,
+                notas: aula.professor ? t("aula.notasProfessor", { nome: aula.professor }) : null,
               }}
             />
             {aula.presencaConfirmada ? (
               <View style={styles.confirmada} accessibilityRole="text">
                 <Feather name="check-circle" size={18} color={isDark ? "#6ee7b7" : "#047857"} />
-                <Text style={styles.confirmadaTexto}>Presença confirmada</Text>
+                <Text style={styles.confirmadaTexto}>{t("aula.presencaConfirmada")}</Text>
               </View>
             ) : (
               <TouchableOpacity style={styles.btnConfirmar} onPress={confirmarPresenca} disabled={enviando}>
@@ -141,7 +143,7 @@ export default function LessonDetailsScreen() {
                 ) : (
                   <>
                     <Feather name="check" size={20} color="#fff" />
-                    <Text style={styles.btnConfirmarTexto}>Confirmar Presença</Text>
+                    <Text style={styles.btnConfirmarTexto}>{t("aula.confirmarPresenca")}</Text>
                   </>
                 )}
               </TouchableOpacity>
@@ -151,12 +153,12 @@ export default function LessonDetailsScreen() {
               <>
                 <TouchableOpacity style={styles.btnCancelar} onPress={cancelarAula} disabled={enviando}>
                   <Feather name="trash-2" size={18} color={colors.danger} />
-                  <Text style={styles.btnCancelarTexto}>Cancelar aula</Text>
+                  <Text style={styles.btnCancelarTexto}>{t("aula.cancelarAula")}</Text>
                 </TouchableOpacity>
                 <Text style={styles.aviso}>
                   {aula.cancelamentoSemPerda
-                    ? "Cancelando agora, a aula volta para o seu pacote."
-                    : "Faltam menos de 24h: se cancelar, a aula será descontada do pacote."}
+                    ? t("aula.avisoSemPerda")
+                    : t("aula.avisoComPerda")}
                 </Text>
               </>
             ) : null}

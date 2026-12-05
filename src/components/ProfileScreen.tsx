@@ -34,6 +34,8 @@ import {
 
 import { notify } from "@/utils/notify";
 import { escolherImagem, perguntarFonteImagem } from "@/utils/imagens";
+import SeletorIdioma from "@/components/SeletorIdioma";
+import i18n from "@/i18n";
 
 interface EnderecoForm {
   rua: string;
@@ -249,7 +251,7 @@ export default function ProfileScreen() {
       : null);
 
   async function handlePickImage() {
-    const fonte = await perguntarFonteImagem("Foto de perfil");
+    const fonte = await perguntarFonteImagem(i18n.t("foto.titulo"));
     if (!fonte) return;
     const asset = await escolherImagem(fonte, { quadrada: true, motivo: "alterar a foto" });
     if (!asset) return;
@@ -1014,13 +1016,15 @@ export default function ProfileScreen() {
       >
         <Feather name="lock" size={18} color="#475569" />
 
-        <Text style={styles.changePasswordText}>Alterar Senha</Text>
+        <Text style={styles.changePasswordText}>{i18n.t("perfilEquipe.alterarSenha")}</Text>
       </TouchableOpacity>
+
+      <SeletorIdioma />
 
       <TouchableOpacity style={styles.logoutButton} onPress={logout}>
         <Feather name="log-out" size={18} color="#ef4444" />
 
-        <Text style={styles.logoutButtonText}>Sair da Conta</Text>
+        <Text style={styles.logoutButtonText}>{i18n.t("perfilEquipe.sair")}</Text>
       </TouchableOpacity>
     </ScrollView>
   );

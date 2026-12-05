@@ -5,20 +5,23 @@ import { useRouter, type RelativePathString } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useTranslation } from "react-i18next";
+import SeletorIdioma from "@/components/SeletorIdioma";
 
 export default function MoreScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { logout } = useAuth();
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const items = [
-    { label: "Editar Perfil", description: "Seus dados e informações pessoais", icon: "user" as const, onPress: () => router.push("/(aluno)/perfil" as RelativePathString) },
-    { label: "Notificações", description: "Lembretes e atualizações das aulas", icon: "bell" as const, onPress: () => router.push("/(aluno)/notificacoes" as RelativePathString) },
+    { label: t("mais.editarPerfil"), description: t("mais.editarPerfilDesc"), icon: "user" as const, onPress: () => router.push("/(aluno)/perfil" as RelativePathString) },
+    { label: t("mais.notificacoes"), description: t("mais.notificacoesDesc"), icon: "bell" as const, onPress: () => router.push("/(aluno)/notificacoes" as RelativePathString) },
   ];
   return (
     <ScrollView style={[styles.container, { backgroundColor: colors.background }]} contentContainerStyle={{ paddingTop: insets.top + 18, paddingBottom: 28 }}>
-      <Text style={[styles.title, { color: colors.text }]}>Mais</Text>
-      <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Gestão e configurações</Text>
+      <Text style={[styles.title, { color: colors.text }]}>{t("mais.titulo")}</Text>
+      <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{t("mais.subtitulo")}</Text>
       <View style={[styles.card, { backgroundColor: colors.surfaceCard, borderColor: colors.border }]}>
         {items.map((item, index) => (
           <TouchableOpacity key={item.label} style={[styles.row, index < items.length - 1 && { borderBottomColor: colors.borderSubtle, borderBottomWidth: 1 }]} onPress={item.onPress} activeOpacity={0.75}>
@@ -28,9 +31,10 @@ export default function MoreScreen() {
           </TouchableOpacity>
         ))}
       </View>
+      <SeletorIdioma />
       <TouchableOpacity style={[styles.logout, { backgroundColor: colors.dangerBg, borderColor: colors.dangerBorder }]} onPress={logout}>
         <Feather name="log-out" size={18} color={colors.danger} />
-        <Text style={[styles.logoutText, { color: colors.danger }]}>Sair da conta</Text>
+        <Text style={[styles.logoutText, { color: colors.danger }]}>{t("mais.sair")}</Text>
       </TouchableOpacity>
     </ScrollView>
   );

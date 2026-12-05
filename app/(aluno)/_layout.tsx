@@ -3,6 +3,7 @@ import { ActivityIndicator, Easing, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useTranslation } from "react-i18next";
 
 const hiddenTabOptions = {
   tabBarItemStyle: { display: "none" as const },
@@ -12,6 +13,7 @@ const hiddenTabOptions = {
 export default function StudentLayout() {
   const { signed, user, loading } = useAuth();
   const { colors } = useTheme();
+  const { t } = useTranslation();
 
   if (loading) {
     return (
@@ -44,11 +46,11 @@ export default function StudentLayout() {
         tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
       }}
     >
-      <Tabs.Screen name="inicio" options={{ title: "Início", tabBarIcon: ({ color, size }) => <Feather name="pie-chart" size={size} color={String(color)} /> }} />
-      <Tabs.Screen name="agenda" options={{ title: "Agenda", tabBarIcon: ({ color, size }) => <Feather name="calendar" size={size} color={String(color)} /> }} />
-      <Tabs.Screen name="creditos" options={{ title: "Créditos", tabBarIcon: ({ color, size }) => <Feather name="credit-card" size={size} color={String(color)} /> }} />
-      <Tabs.Screen name="historico"options={{ title: "Histórico", tabBarIcon: ({ color, size }) => <Feather name="clock" size={size} color={String(color)} /> }} />
-      <Tabs.Screen name="mais" options={{ title: "Mais", tabBarIcon: ({ color, size }) => <Feather name="menu" size={size} color={String(color)} /> }} />
+      <Tabs.Screen name="inicio" options={{ title: t("tabs.inicio"), tabBarIcon: ({ color, size }) => <Feather name="pie-chart" size={size} color={String(color)} /> }} />
+      <Tabs.Screen name="agenda" options={{ title: t("tabs.agenda"), tabBarIcon: ({ color, size }) => <Feather name="calendar" size={size} color={String(color)} /> }} />
+      <Tabs.Screen name="creditos" options={{ title: t("tabs.creditos"), tabBarIcon: ({ color, size }) => <Feather name="credit-card" size={size} color={String(color)} /> }} />
+      <Tabs.Screen name="historico"options={{ title: t("tabs.historico"), tabBarIcon: ({ color, size }) => <Feather name="clock" size={size} color={String(color)} /> }} />
+      <Tabs.Screen name="mais" options={{ title: t("tabs.mais"), tabBarIcon: ({ color, size }) => <Feather name="menu" size={size} color={String(color)} /> }} />
       <Tabs.Screen name="perfil" options={hiddenTabOptions} />
       <Tabs.Screen name="notificacoes" options={hiddenTabOptions} />
       <Tabs.Screen name="agenda/detalhes/[id]" options={hiddenTabOptions} />

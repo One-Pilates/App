@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
+import { useTranslation } from "react-i18next";
 import { useCarregar } from "@/hooks/useCarregar";
 import { alunoApi, mensagemDeErro } from "@/services/aluno";
 import { notify } from "@/utils/notify";
@@ -25,6 +26,7 @@ export default function PerfilScreen() {
   const { colors, isDark } = useTheme();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
   const { user, updateUser } = useAuth();
+  const { t } = useTranslation();
   const { dados: perfil, carregando, erro, recarregar } = useCarregar(() => alunoApi.perfil(), []);
   const [telefone, setTelefone] = useState("");
   const [notificacaoAtiva, setNotificacaoAtiva] = useState(true);
@@ -42,7 +44,7 @@ export default function PerfilScreen() {
 
   async function salvar() {
     if (telefoneInvalido) {
-      notify.warning("Telefone inválido (mínimo 10 dígitos).");
+      notify.warning(t("perfilAluno.telefoneInvalido"));
       return;
     }
     setSalvando(true);
@@ -52,9 +54,9 @@ export default function PerfilScreen() {
         notificacaoAtiva,
       });
       if (user) await updateUser({ ...user, telefone: atualizado.telefone, notificacaoAtiva: atualizado.notificacaoAtiva });
-      notify.success("Perfil atualizado!");
+      notify.success(t("perfilAluno.atualizado"));
     } catch (e) {
-      notify.error(mensagemDeErro(e, "Não foi possível salvar o perfil."));
+      notify.error(mensagemDeErro(e, t("perfilAluno.erroSalvar")));
     } finally {
       setSalvando(false);
     }
@@ -62,7 +64,7 @@ export default function PerfilScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <Cabecalho titulo="Editar Perfil" voltar />
+      <Cabecalho titulo={t("perfilAluno.titulo")} voltar />
       {carregando && !perfil ? (
         <Carregando />
       ) : erro && !perfil ? (
@@ -80,17 +82,17 @@ export default function PerfilScreen() {
                 if (user) updateUser({ ...user, foto: f });
               }}
             />
-            <Text style={styles.ajuda}>Toque na câmera para tirar uma foto ou escolher da galeria.</Text>
+            <Text style={styles.ajuda}>{t("foto.dica")}</Text>
           </View>
 
-          <Text style={styles.rotulo}>Nome</Text>
+          <Text style={styles.rotulo}>{t("perfilAluno.nome")}</Text>
           <Text style={styles.somenteLeitura}>{perfil.nome}</Text>
 
-          <Text style={styles.rotulo}>E-mail (seu login)</Text>
+          <Text style={styles.rotulo}>{t("perfilAluno.email")}</Text>
           <Text style={styles.somenteLeitura}>{perfil.email}</Text>
-          <Text style={styles.ajuda}>Para alterar nome ou e-mail, fale com a secretaria.</Text>
+          <Text style={styles.ajuda}>{t("perfilAluno.ajudaNome")}</Text>
 
-          <Text style={styles.rotulo}>Telefone</Text>
+          <Text style={styles.rotulo}>{t("perfilAluno.telefone")}</Text>
           <TextInput
             style={[styles.input, telefoneInvalido && { borderColor: colors.danger }]}
             value={telefone}
@@ -100,12 +102,12 @@ export default function PerfilScreen() {
             placeholderTextColor={colors.textMuted}
             maxLength={15}
           />
-          {telefoneInvalido ? <Text style={styles.erro}>Telefone inválido (mínimo 10 dígitos)</Text> : null}
+          {telefoneInvalido ? <Text style={styles.erro}>{t("perfilAluno.telefoneInvalido")}</Text> : null}
 
           <View style={styles.linhaSwitch}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.switchTitulo}>Receber avisos por e-mail</Text>
-              <Text style={styles.ajuda}>Aula marcada, cancelada e lembretes de presença.</Text>
+              <Text style={styles.switchTitulo}>{t("perfilAluno.avisosEmail")}</Text>
+              <Text style={styles.ajuda}>{t("perfilAluno.avisosEmailDesc")}</Text>
             </View>
             <Switch
               value={notificacaoAtiva}
@@ -116,7 +118,7 @@ export default function PerfilScreen() {
           </View>
 
           <TouchableOpacity style={[styles.btnSalvar, salvando && { opacity: 0.7 }]} onPress={salvar} disabled={salvando}>
-            {salvando ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnSalvarTexto}>Salvar Alterações</Text>}
+            {salvando ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnSalvarTexto}>{t("perfilAluno.salvar")}</Text>}
           </TouchableOpacity>
         </ScrollView>
       ) : null}

@@ -3,9 +3,10 @@ import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, Toucha
 import { Feather } from "@expo/vector-icons";
 import { useFocusEffect, useRouter, type RelativePathString } from "expo-router";
 import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
+import { useTranslation } from "react-i18next";
 import { useCarregar } from "@/hooks/useCarregar";
 import { alunoApi, mensagemDeErro } from "@/services/aluno";
-import { ROTULO_STATUS, solicitacoesApi, type Solicitacao } from "@/services/solicitacoes";
+import { solicitacoesApi, type Solicitacao } from "@/services/solicitacoes";
 import { agruparPorDia, formatarDiaCurto, formatarHora, paraISODate, somarDias, type TomSelo } from "@/utils/studentUtils";
 import { Cabecalho, CartaoAula, Carregando, Erro, Selo, Vazio } from "./ui";
 
@@ -26,6 +27,7 @@ export default function StudentAgendaScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const styles = useMemo(() => getStyles(colors), [colors]);
+  const { t, i18n } = useTranslation();
 
   const pedidos = useCarregar(async () => {
     const limite = Date.now() - DIAS_PEDIDOS_RESPONDIDOS * 86400000;
@@ -45,7 +47,8 @@ export default function StudentAgendaScreen() {
       .sort((a, b) => a.dataHora.localeCompare(b.dataHora));
   }, []);
 
-  const grupos = useMemo(() => agruparPorDia(dados || []), [dados]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const grupos = useMemo(() => agruparPorDia(dados || []), [dados, i18n.language]);
 
   // volta da tela de solicitar (ou de outra aba): agenda e pedidos atualizados
   const primeiraVez = useRef(true);
@@ -76,7 +79,7 @@ export default function StudentAgendaScreen() {
 
   return (
     <View style={styles.container}>
-      <Cabecalho titulo="Minha Agenda" />
+      <Cabecalho titulo={t("agendaAluno.titulo")} />
       <ScrollView
         contentContainerStyle={styles.conteudo}
         showsVerticalScrollIndicator={false}
@@ -94,34 +97,34 @@ export default function StudentAgendaScreen() {
         <TouchableOpacity
           style={styles.solicitar}
           onPress={() => router.push("/(aluno)/agenda/solicitar" as RelativePathString)}
-          accessibilityLabel="Solicitar agendamento"
+          accessibilityLabel={t("agendaAluno.solicitar")}
         >
           <Feather name="plus-circle" size={18} color="#fff" />
-          <Text style={styles.solicitarTexto}>Solicitar agendamento</Text>
+          <Text style={styles.solicitarTexto}>{t("agendaAluno.solicitar")}</Text>
         </TouchableOpacity>
 
         {pedidos.dados && pedidos.dados.length > 0 ? (
           <View style={styles.pedidos}>
-            <Text style={styles.dia}>Meus pedidos</Text>
+            <Text style={styles.dia}>{t("agendaAluno.meusPedidos")}</Text>
             {pedidos.dados.map((p) => (
               <View key={p.id} style={styles.pedido}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.pedidoTitulo}>
-                    {p.especialidade} · {formatarDiaCurto(p.dataHora)} às {formatarHora(p.dataHora)}
+                    {p.especialidade} · {t("agendaAluno.as", { dia: formatarDiaCurto(p.dataHora), hora: formatarHora(p.dataHora) })}
                   </Text>
                   <Text style={styles.pedidoSub}>
-                    {p.professor ? `Com ${p.professor}` : "Qualquer professor"}
+                    {p.professor ? t("agendaAluno.com", { nome: p.professor }) : t("agendaAluno.qualquerProfessor")}
                     {p.resposta && p.status === "RECUSADA" ? ` · ${p.resposta}` : ""}
                   </Text>
                 </View>
                 <View style={{ alignItems: "flex-end", gap: 6 }}>
-                  <Selo rotulo={ROTULO_STATUS[p.status]} tom={TOM_STATUS[p.status]} />
+                  <Selo rotulo={t(`statusPedido.${p.status}`)} tom={TOM_STATUS[p.status]} />
                   {p.status === "PENDENTE" ? (
                     desistindo === p.id ? (
                       <ActivityIndicator size="small" color={colors.primary} />
                     ) : (
                       <TouchableOpacity onPress={() => desistir(p.id)} hitSlop={8}>
-                        <Text style={styles.desistir}>Desistir</Text>
+                        <Text style={styles.desistir}>{t("agendaAluno.desistir")}</Text>
                       </TouchableOpacity>
                     )
                   ) : null}
@@ -132,13 +135,13 @@ export default function StudentAgendaScreen() {
           </View>
         ) : null}
 
-        <Text style={styles.subtitulo}>Suas próximas aulas</Text>
+        <Text style={styles.subtitulo}>{t("agendaAluno.proximas")}</Text>
         {carregando && !dados ? (
           <Carregando />
         ) : erro && !dados ? (
           <Erro mensagem={erro} onTentar={recarregar} />
         ) : grupos.length === 0 ? (
-          <Vazio titulo="Nenhuma aula agendada" texto="Suas próximas aulas aparecerão aqui quando houver um agendamento." />
+          <Vazio titulo={t("agendaAluno.vazioTitulo")} texto={t("agendaAluno.vazioTexto")} />
         ) : (
           grupos.map((g) => (
             <View key={g.chave}>

@@ -6,6 +6,7 @@ import { Feather } from "@expo/vector-icons";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useTranslation } from "react-i18next";
 
 const hiddenTabOptions = {
   tabBarItemStyle: { display: "none" as const },
@@ -17,6 +18,7 @@ const hiddenTabOptions = {
 export default function SecretaryLayout() {
   const { signed, user, loading } = useAuth();
   const { colors } = useTheme();
+  const { t } = useTranslation();
 
   if (loading) {
     return (
@@ -67,7 +69,7 @@ export default function SecretaryLayout() {
       <Tabs.Screen
         name="dashboard"
         options={{
-          title: "Início",
+          title: t("tabs.inicio"),
           tabBarIcon: ({ color, size }) => (
             <Feather name="pie-chart" size={size} color={String(color)} />
           ),
@@ -77,7 +79,7 @@ export default function SecretaryLayout() {
       <Tabs.Screen
         name="agenda"
         options={{
-          title: "Agenda",
+          title: t("tabs.agenda"),
           tabBarIcon: ({ color, size }) => (
             <Feather name="calendar" size={size} color={String(color)} />
           ),
@@ -87,7 +89,7 @@ export default function SecretaryLayout() {
       <Tabs.Screen
         name="alunos"
         options={{
-          title: "Alunos",
+          title: t("tabs.alunos"),
           tabBarIcon: ({ color, size }) => (
             <Feather name="users" size={size} color={String(color)} />
           ),
@@ -97,7 +99,7 @@ export default function SecretaryLayout() {
       <Tabs.Screen
         name="mais"
         options={{
-          title: "Mais",
+          title: t("tabs.mais"),
           tabBarIcon: ({ color, size }) => (
             <Feather name="menu" size={size} color={String(color)} />
           ),

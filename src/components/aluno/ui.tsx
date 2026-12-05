@@ -11,6 +11,7 @@ import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
+import { useTranslation } from "react-i18next";
 import type { AulaAluno } from "@/services/aluno";
 import {
   descricaoCancelamento,
@@ -32,6 +33,7 @@ export function Cabecalho({
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const { t } = useTranslation();
   return (
     <View
       style={{
@@ -46,7 +48,7 @@ export function Cabecalho({
     >
       <View style={{ width: 40, alignItems: "flex-start" }}>
         {voltar ? (
-          <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Voltar" hitSlop={10}>
+          <TouchableOpacity onPress={() => router.back()} accessibilityLabel={t("comum.voltar")} hitSlop={10}>
             <Feather name="arrow-left" size={21} color="#fff" />
           </TouchableOpacity>
         ) : null}
@@ -68,6 +70,7 @@ export function Carregando() {
 
 export function Erro({ mensagem, onTentar }: { mensagem: string; onTentar: () => void }) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   return (
     <View style={{ minHeight: 260, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 }}>
       <Feather name="wifi-off" size={30} color={colors.textMuted} />
@@ -78,7 +81,7 @@ export function Erro({ mensagem, onTentar }: { mensagem: string; onTentar: () =>
         onPress={onTentar}
         style={{ marginTop: 16, paddingHorizontal: 18, paddingVertical: 11, borderRadius: 11, backgroundColor: colors.primary }}
       >
-        <Text style={{ color: "#fff", fontWeight: "800" }}>Tentar novamente</Text>
+        <Text style={{ color: "#fff", fontWeight: "800" }}>{t("comum.tentarNovamente")}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -172,6 +175,7 @@ export function Selo({ rotulo, tom }: { rotulo: string; tom: TomSelo }) {
 /** Cartão de uma aula, usado na Agenda e no Histórico. */
 export function CartaoAula({ aula, onPress }: { aula: AulaAluno; onPress?: () => void }) {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
   const selo = situacaoDaAula(aula);
   const cancelada = aula.situacao === "CANCELADA";
@@ -188,19 +192,19 @@ export function CartaoAula({ aula, onPress }: { aula: AulaAluno; onPress?: () =>
       </View>
       <View style={styles.info}>
         <View style={styles.titulo}>
-          <Text style={styles.nome}>{aula.especialidade || "Aula"}</Text>
+          <Text style={styles.nome}>{aula.especialidade || t("comum.aula")}</Text>
           <Selo rotulo={selo.rotulo} tom={selo.tom} />
         </View>
         <View style={styles.linha}>
           <Feather name="user" size={14} color={colors.textSecondary} />
-          <Text style={styles.detalhe}>Professor: {aula.professor || "Não informado"}</Text>
+          <Text style={styles.detalhe}>{t("comum.professorRotulo", { nome: aula.professor || t("comum.naoInformado") })}</Text>
         </View>
         <View style={styles.linha}>
           <Feather name="map-pin" size={14} color={colors.textSecondary} />
-          <Text style={styles.detalhe}>Sala: {aula.sala || "Não informada"}</Text>
+          <Text style={styles.detalhe}>{t("comum.salaRotulo", { nome: aula.sala || t("comum.naoInformada") })}</Text>
         </View>
         {cancelada ? <Text style={styles.nota}>{descricaoCancelamento(aula)}</Text> : null}
-        {onPress ? <Text style={styles.ver}>Ver detalhes</Text> : null}
+        {onPress ? <Text style={styles.ver}>{t("comum.verDetalhes")}</Text> : null}
       </View>
     </TouchableOpacity>
   );

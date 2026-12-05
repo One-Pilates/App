@@ -6,6 +6,7 @@ import { NotificacoesProvider } from "@/contexts/NotificacoesContext";
 import { ThemeProvider, useTheme } from "@/contexts/ThemeContext";
 import GlobalAlertModal from "@/components/GlobalAlertModal";
 import { setupGlobalAlertInterceptor } from "@/utils/alertManager";
+import { carregarIdioma } from "@/i18n";
 
 // Ativa a interceptação de alertas nativos globalmente para o padrão OnePilates (branco e laranja)
 setupGlobalAlertInterceptor();
@@ -37,6 +38,7 @@ function ThemedRootApp() {
 export default function RootLayout() {
   useEffect(() => {
     setupGlobalAlertInterceptor();
+    carregarIdioma();
   }, []);
 
   return (

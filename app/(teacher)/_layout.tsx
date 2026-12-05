@@ -3,11 +3,13 @@ import { View, ActivityIndicator, Image, Easing } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 // Fluxo de Professor.
 export default function TeacherLayout() {
   const { signed, user, loading } = useAuth();
   const { colors } = useTheme();
+  const { t } = useTranslation();
 
   if (loading) {
     return (
@@ -48,15 +50,15 @@ export default function TeacherLayout() {
     >
       <Tabs.Screen
         name="dashboard"
-        options={{ title: 'Início', tabBarIcon: ({ color, size }) => <Feather name="pie-chart" size={size} color={String(color)} /> }}
+        options={{ title: t('tabs.inicio'), tabBarIcon: ({ color, size }) => <Feather name="pie-chart" size={size} color={String(color)} /> }}
       />
       <Tabs.Screen
         name="agenda"
-        options={{ title: 'Agenda', tabBarIcon: ({ color, size }) => <Feather name="calendar" size={size} color={String(color)} /> }}
+        options={{ title: t('tabs.agenda'), tabBarIcon: ({ color, size }) => <Feather name="calendar" size={size} color={String(color)} /> }}
       />
       <Tabs.Screen
         name="perfil"
-        options={{ title: 'Perfil', tabBarIcon: ({ color, size }) => <Feather name="user" size={size} color={String(color)} /> }}
+        options={{ title: t('tabs.perfil'), tabBarIcon: ({ color, size }) => <Feather name="user" size={size} color={String(color)} /> }}
       />
       <Tabs.Screen name="notificacoes" options={{ tabBarItemStyle: { display: 'none' }, tabBarButton: () => null }} />
     </Tabs>

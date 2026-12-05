@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { ActivityIndicator, Alert, Image, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useTranslation } from "react-i18next";
 import { escolherImagem, type FonteImagem } from "@/utils/imagens";
 import { anexarArquivo } from "@/utils/utils";
 import { notify } from "@/utils/notify";
@@ -21,16 +22,17 @@ interface Props {
 /** Foto do aluno com botão de câmera: tirar foto, escolher da galeria ou remover. */
 export default function AvatarFoto({ nome, foto, tamanho = 84, enviar, remover, onAlterada }: Props) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const [enviando, setEnviando] = useState(false);
   const [versao, setVersao] = useState(0);
   const url = urlFotoAluno(foto);
 
   async function usar(fonte: FonteImagem) {
     if (!enviar) return;
-    const asset = await escolherImagem(fonte, { quadrada: true, motivo: "trocar a foto" });
+    const asset = await escolherImagem(fonte, { quadrada: true, motivo: t("foto.motivoTrocar") });
     if (!asset) return;
     if (asset.fileSize && asset.fileSize > 10 * 1024 * 1024) {
-      notify.warning("A foto deve ter no máximo 10 MB.");
+      notify.warning(t("foto.max"));
       return;
     }
     setEnviando(true);
@@ -44,9 +46,9 @@ export default function AvatarFoto({ nome, foto, tamanho = 84, enviar, remover, 
       const nova = await enviar(fd);
       setVersao((v) => v + 1);
       onAlterada?.(nova);
-      notify.success("Foto atualizada.");
+      notify.success(t("foto.atualizada"));
     } catch (e) {
-      notify.error(mensagemDeErro(e, "Não foi possível enviar a foto."));
+      notify.error(mensagemDeErro(e, t("foto.erroEnviar")));
     } finally {
       setEnviando(false);
     }
@@ -58,9 +60,9 @@ export default function AvatarFoto({ nome, foto, tamanho = 84, enviar, remover, 
     try {
       await remover();
       onAlterada?.(null);
-      notify.success("Foto removida.");
+      notify.success(t("foto.removida"));
     } catch (e) {
-      notify.error(mensagemDeErro(e, "Não foi possível remover a foto."));
+      notify.error(mensagemDeErro(e, t("foto.erroRemover")));
     } finally {
       setEnviando(false);
     }
@@ -73,14 +75,14 @@ export default function AvatarFoto({ nome, foto, tamanho = 84, enviar, remover, 
       return;
     }
     const opcoes: { text: string; style?: "cancel" | "destructive"; onPress?: () => void }[] = web
-      ? [{ text: "Escolher arquivo", onPress: () => usar("galeria") }]
+      ? [{ text: t("foto.arquivo"), onPress: () => usar("galeria") }]
       : [
-          { text: "Tirar foto", onPress: () => usar("camera") },
-          { text: "Escolher da galeria", onPress: () => usar("galeria") },
+          { text: t("foto.tirar"), onPress: () => usar("camera") },
+          { text: t("foto.galeria"), onPress: () => usar("galeria") },
         ];
-    if (foto && remover) opcoes.push({ text: "Remover foto", style: "destructive", onPress: tirar });
-    opcoes.push({ text: "Cancelar", style: "cancel" });
-    Alert.alert("Foto de perfil", undefined, opcoes);
+    if (foto && remover) opcoes.push({ text: t("foto.remover"), style: "destructive", onPress: tirar });
+    opcoes.push({ text: t("comum.cancelar"), style: "cancel" });
+    Alert.alert(t("foto.titulo"), undefined, opcoes);
   }
 
   const raio = tamanho / 2;
@@ -90,7 +92,7 @@ export default function AvatarFoto({ nome, foto, tamanho = 84, enviar, remover, 
         <Image
           source={{ uri: `${url}?v=${versao}` }}
           style={{ width: tamanho, height: tamanho, borderRadius: raio, backgroundColor: colors.primaryLight }}
-          accessibilityLabel={`Foto de ${nome}`}
+          accessibilityLabel={t("foto.de", { nome })}
         />
       ) : (
         <View style={[styles.iniciais, { width: tamanho, height: tamanho, borderRadius: raio, backgroundColor: colors.primaryLight }]}>
@@ -102,7 +104,7 @@ export default function AvatarFoto({ nome, foto, tamanho = 84, enviar, remover, 
           style={[styles.botao, { backgroundColor: colors.primary, borderColor: colors.background }]}
           onPress={abrirMenu}
           disabled={enviando}
-          accessibilityLabel="Trocar foto"
+          accessibilityLabel={t("foto.trocar")}
         >
           {enviando ? <ActivityIndicator size="small" color="#fff" /> : <Feather name="camera" size={14} color="#fff" />}
         </TouchableOpacity>
