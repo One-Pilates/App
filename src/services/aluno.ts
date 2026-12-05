@@ -50,6 +50,8 @@ export interface DashboardAluno {
   aulasPorEspecialidade: ItemContagem[];
   aulasPorDiaSemana: ItemContagem[];
   proximaAula: AulaAluno | null;
+  /** Hora cheia com mais aulas no período (HH:00). */
+  horarioMaisFrequente?: string | null;
 }
 
 export interface PerfilAluno {

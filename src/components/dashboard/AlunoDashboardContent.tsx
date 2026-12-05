@@ -4,6 +4,23 @@ import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
 import type { DashboardAluno } from "@/services/aluno";
 import { Card, ChipsPeriodo, Selo } from "@/components/aluno/ui";
 import { formatarHora, rotuloDia, situacaoDaAula, textoSaldo } from "@/utils/studentUtils";
+import { WeeklyBarChart } from "@/components/dashboard/WeeklyBarChart";
+
+/** Ordem fixa de segunda a domingo, com o nome que o backend usa (pt-BR). */
+const DIAS_SEMANA = [
+  { nome: "segunda-feira", curto: "Seg" },
+  { nome: "terça-feira", curto: "Ter" },
+  { nome: "quarta-feira", curto: "Qua" },
+  { nome: "quinta-feira", curto: "Qui" },
+  { nome: "sexta-feira", curto: "Sex" },
+  { nome: "sábado", curto: "Sáb" },
+  { nome: "domingo", curto: "Dom" },
+];
+
+function capitalizar(texto: string | null | undefined) {
+  if (!texto) return "—";
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
 
 export const PERIODOS_ALUNO = [
   { valor: 7, rotulo: "7 dias" },
@@ -42,6 +59,8 @@ export default function AlunoDashboardContent({
   const pacotesComSaldo = (dados.pacotes || []).filter((p) => p.saldo !== 0);
   const excedido = (dados.saldoTotal ?? 0) < 0;
   const maximo = Math.max(...(dados.aulasPorEspecialidade || []).map((i) => i.quantidade), 1);
+  const porDia = new Map((dados.aulasPorDiaSemana || []).map((d) => [d.nome.toLowerCase(), d.quantidade]));
+  const semana = DIAS_SEMANA.map((d) => porDia.get(d.nome) ?? 0);
 
   const proxima = dados.proximaAula ? (
     <Card>
@@ -122,7 +141,20 @@ export default function AlunoDashboardContent({
         <Kpi valor={dados.aulasAgendadas} rotulo="Agendadas" styles={styles} />
         <Kpi valor={dados.aulasCanceladas} rotulo="Canceladas" styles={styles} />
         <Kpi valor={dados.aulasPerdidas} rotulo="Descontadas" dica="canceladas com menos de 24h" styles={styles} />
+        <Kpi valor={capitalizar(dados.diaSemanaMaisFrequente)} rotulo="Dia mais agendado" texto styles={styles} />
+        <Kpi valor={dados.horarioMaisFrequente || "—"} rotulo="Horário mais agendado" texto styles={styles} />
       </View>
+
+      <Card>
+        <Text style={styles.cardTitulo}>Aulas por dia da semana</Text>
+        <Text style={[styles.aviso, { marginTop: 2, marginBottom: 8 }]}>
+          {voce ? "Suas aulas" : "Aulas do aluno"} no período, de segunda a domingo
+        </Text>
+        <WeeklyBarChart
+          data={{ labels: DIAS_SEMANA.map((d) => d.curto), datasets: [{ data: semana }] }}
+          height={170}
+        />
+      </Card>
 
       {dados.aulasRealizadas > 0 ? (
         <Card>
@@ -154,16 +186,21 @@ function Kpi({
   valor,
   rotulo,
   dica,
+  texto = false,
   styles,
 }: {
-  valor: number;
+  valor: number | string;
   rotulo: string;
   dica?: string;
+  /** Valor em texto (dia, horário): fonte menor para caber no card. */
+  texto?: boolean;
   styles: ReturnType<typeof getStyles>;
 }) {
   return (
     <View style={styles.kpi}>
-      <Text style={styles.kpiValor}>{valor}</Text>
+      <Text style={[styles.kpiValor, texto && styles.kpiValorTexto]} numberOfLines={1}>
+        {valor}
+      </Text>
       <Text style={styles.kpiRotulo}>{rotulo}</Text>
       {dica ? <Text style={styles.kpiDica}>{dica}</Text> : null}
     </View>
@@ -203,6 +240,7 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
       backgroundColor: colors.surfaceCard,
     },
     kpiValor: { color: colors.primary, fontSize: 26, fontWeight: "800" },
+    kpiValorTexto: { fontSize: 19, lineHeight: 31 },
     kpiRotulo: { color: colors.text, fontSize: 12.5, fontWeight: "700", marginTop: 2 },
     kpiDica: { color: colors.textMuted, fontSize: 11, marginTop: 2 },
     cardTitulo: { color: colors.text, fontSize: 15, fontWeight: "800" },
