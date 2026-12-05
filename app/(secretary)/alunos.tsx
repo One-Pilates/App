@@ -92,7 +92,7 @@ export default function AlunosScreen() {
 
           size: PAGE_SIZE,
 
-          sort: "id,asc",
+          sort: "nome,asc",
         };
 
         if (nome.trim()) params.nome = nome.trim();
