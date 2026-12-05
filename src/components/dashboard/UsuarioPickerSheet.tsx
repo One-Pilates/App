@@ -29,6 +29,8 @@ interface Props {
   selecionadoId: number | null;
   onSelecionar: (usuario: UsuarioResumo) => void;
   onFechar: () => void;
+  /** Mostra no topo uma opção para limpar a escolha (ex.: "Todos os alunos"). */
+  opcaoTodos?: { rotulo: string; onEscolher: () => void };
 }
 
 const TAMANHO = 30;
@@ -53,6 +55,7 @@ export default function UsuarioPickerSheet({
   selecionadoId,
   onSelecionar,
   onFechar,
+  opcaoTodos,
 }: Props) {
   const { colors, isDark } = useTheme();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
@@ -124,6 +127,20 @@ export default function UsuarioPickerSheet({
             keyExtractor={(u) => String(u.id)}
             keyboardShouldPersistTaps="handled"
             style={styles.lista}
+            ListHeaderComponent={
+              opcaoTodos && !busca.trim() ? (
+                <TouchableOpacity
+                  style={[styles.item, selecionadoId == null && styles.itemAtivo]}
+                  onPress={() => {
+                    opcaoTodos.onEscolher();
+                    onFechar();
+                  }}
+                >
+                  <Text style={styles.itemNome} numberOfLines={1}>{opcaoTodos.rotulo}</Text>
+                  {selecionadoId == null && <Feather name="check" size={18} color={colors.primary} />}
+                </TouchableOpacity>
+              ) : undefined
+            }
             ListEmptyComponent={
               carregando ? undefined : (
                 <Text style={styles.vazio}>{erro || "Nenhum resultado."}</Text>

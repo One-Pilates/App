@@ -259,6 +259,19 @@ export default function AlunosScreen() {
           <View style={styles.actions}>
             <TouchableOpacity
               style={styles.actionBtn}
+              accessibilityLabel={`Ver agenda de ${item.nome}`}
+              onPress={() =>
+                router.push({
+                  pathname: "/(secretary)/agenda",
+                  params: { idAluno: String(item.id), nomeAluno: item.nome },
+                })
+              }
+            >
+              <Feather name="calendar" size={16} color={colors.primary} />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.actionBtn}
               onPress={() =>
                 router.push({
                   pathname: "/(secretary)/aluno/editar/[id]",

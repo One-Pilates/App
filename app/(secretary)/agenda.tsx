@@ -38,6 +38,8 @@ import DefinirAusenciaSheet from "@/components/agenda/DefinirAusenciaSheet";
 
 import AssistenteIASheet from "@/components/agenda/AssistenteIASheet";
 
+import UsuarioPickerSheet from "@/components/dashboard/UsuarioPickerSheet";
+
 import { Agendamento, Ausencia } from "@/types/agenda";
 
 import { formatarDataExtensa } from "@/utils/utils";
@@ -99,6 +101,8 @@ export default function AgendaSecretariaScreen() {
   const params = useLocalSearchParams<{
     idProfessor?: string;
     idSala?: string;
+    idAluno?: string;
+    nomeAluno?: string;
   }>();
 
   const {
@@ -145,8 +149,19 @@ export default function AgendaSecretariaScreen() {
 
   const [iaAberta, setIaAberta] = useState(false);
 
-  const [filtroAberto, setFiltroAberto] = useState<"sala" | "professor" | null>(
-    null,
+  const [filtroAberto, setFiltroAberto] = useState<
+    "sala" | "professor" | "aluno" | null
+  >(null);
+
+  // Filtro por aluno: feito no app sobre as aulas carregadas (cada aula traz a lista de alunos).
+  const [alunoFiltro, setAlunoFiltro] = useState<{ id: number; nome: string } | null>(null);
+
+  const agendamentosFiltrados = useMemo(
+    () =>
+      alunoFiltro
+        ? agendamentos.filter((a) => a.alunos?.some((al) => al.id === alunoFiltro.id))
+        : agendamentos,
+    [agendamentos, alunoFiltro],
   );
 
   const navigation = useNavigation();
@@ -213,7 +228,7 @@ export default function AgendaSecretariaScreen() {
     mesAtual,
 
     totalAulas,
-  } = useAgendaDias(agendamentos, ausencias);
+  } = useAgendaDias(agendamentosFiltrados, alunoFiltro ? [] : ausencias);
 
   // Recarrega ao voltar para a tela (ex.: após criar uma aula).
 
@@ -240,6 +255,15 @@ export default function AgendaSecretariaScreen() {
   useEffect(() => {
     if (params.idSala) setIdSala(String(params.idSala));
   }, [params.idSala, setIdSala]);
+
+  // "Agenda" no card do aluno: abre a agenda com todas as salas e professores, só com as aulas dele.
+  useEffect(() => {
+    const id = Number(params.idAluno);
+    if (!params.idAluno || !Number.isFinite(id)) return;
+    setAlunoFiltro({ id, nome: String(params.nomeAluno || `Aluno #${id}`) });
+    setIdSala("");
+    setIdProfessor("0");
+  }, [params.idAluno, params.nomeAluno, setIdSala, setIdProfessor]);
 
   const nomeSalaSelecionada = salas.find((s) => String(s.id) === idSala)?.nome;
 
@@ -332,6 +356,39 @@ export default function AgendaSecretariaScreen() {
               size={14}
               color={idProfessor !== "0" ? colors.primary : colors.textMuted}
             />
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.filtroAlunoLinha}>
+          <TouchableOpacity
+            style={[styles.chip, !!alunoFiltro && styles.chipAtivo]}
+            onPress={() => setFiltroAberto("aluno")}
+            accessibilityLabel="Filtrar por aluno"
+          >
+            <Feather
+              name="users"
+              size={13}
+              color={alunoFiltro ? colors.primary : colors.textSecondary}
+            />
+
+            <Text
+              style={[styles.chipText, !!alunoFiltro && styles.chipTextAtivo]}
+              numberOfLines={1}
+            >
+              {alunoFiltro ? `Agenda de ${alunoFiltro.nome}` : "Todos os alunos"}
+            </Text>
+
+            {alunoFiltro ? (
+              <TouchableOpacity
+                onPress={() => setAlunoFiltro(null)}
+                hitSlop={8}
+                accessibilityLabel="Limpar filtro de aluno"
+              >
+                <Feather name="x" size={14} color={colors.primary} />
+              </TouchableOpacity>
+            ) : (
+              <Feather name="chevron-down" size={14} color={colors.textMuted} />
+            )}
           </TouchableOpacity>
         </View>
 
@@ -491,6 +548,15 @@ export default function AgendaSecretariaScreen() {
         onFechar={() => setFiltroAberto(null)}
       />
 
+      <UsuarioPickerSheet
+        visible={filtroAberto === "aluno"}
+        perfil="aluno"
+        selecionadoId={alunoFiltro?.id ?? null}
+        onSelecionar={(u) => setAlunoFiltro({ id: u.id, nome: u.nome })}
+        onFechar={() => setFiltroAberto(null)}
+        opcaoTodos={{ rotulo: "Todos os alunos", onEscolher: () => setAlunoFiltro(null) }}
+      />
+
       <AulaSheet
         visible={!!aulaSelecionada && !editandoAula}
         agendamento={aulaSelecionada}
@@ -593,7 +659,9 @@ const getStyles = (colors: ThemeColors) =>
 
     monthButtonText: { color: colors.primary, fontWeight: "bold", fontSize: 13.5 },
 
-    filtros: { flexDirection: "row", gap: 10, marginBottom: 14 },
+    filtros: { flexDirection: "row", gap: 10, marginBottom: 10 },
+
+    filtroAlunoLinha: { flexDirection: "row", marginBottom: 14 },
 
     chip: {
       flex: 1,
