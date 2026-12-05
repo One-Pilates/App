@@ -17,6 +17,7 @@ import { formatarTelefone } from '@/utils/utils';
 import { useTheme, ThemeColors } from '@/contexts/ThemeContext';
 import { useAuth } from '@/contexts/AuthContext';
 import SaudeAlunoSecao from '@/components/saude/SaudeAlunoSecao';
+import CreditosAlunoSecao from '@/components/creditos/CreditosAlunoSecao';
 
 type Tipo = 'aluno' | 'professor' | 'secretaria';
 
@@ -89,6 +90,7 @@ export default function PerfilView() {
   const tipo = (tipoParam as Tipo) || 'aluno';
   const { user } = useAuth();
   const ehAdmin = (user?.role || '').toUpperCase() === 'ADMINISTRADOR';
+  const podeEditarCreditos = ehAdmin || (user?.role || '').toUpperCase() === 'SECRETARIA';
 
   const [dados, setDados] = useState<DadosUser | null>(null);
   const [loading, setLoading] = useState(true);
@@ -314,6 +316,11 @@ export default function PerfilView() {
           {dados.observacao || 'Nenhuma observação registrada.'}
         </Text>
       </View>
+
+      {/* Créditos de aula por modalidade (admin e secretária) */}
+      {tipo === 'aluno' && dados.id && podeEditarCreditos ? (
+        <CreditosAlunoSecao alunoId={Number(dados.id)} />
+      ) : null}
 
       {/* Diagnósticos e evidências salvas (aluno) */}
       {tipo === 'aluno' && dados.id ? (

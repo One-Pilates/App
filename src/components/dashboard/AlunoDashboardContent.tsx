@@ -19,6 +19,8 @@ interface Props {
   onAbrirAula?: (agendamentoId: number) => void;
   /** "voce" no portal do aluno; "aluno" quando a gestão vê o dashboard dele. */
   pessoa?: "voce" | "aluno";
+  /** Abre a aba Créditos (portal do aluno). */
+  onVerCreditos?: () => void;
 }
 
 /**
@@ -31,6 +33,7 @@ export default function AlunoDashboardContent({
   onChangeDias,
   onAbrirAula,
   pessoa = "voce",
+  onVerCreditos,
 }: Props) {
   const { colors, isDark } = useTheme();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
@@ -59,7 +62,14 @@ export default function AlunoDashboardContent({
   return (
     <>
       <Card style={{ marginTop: 20 }}>
-        <Text style={styles.rotuloPequeno}>Aulas no pacote</Text>
+        <View style={styles.linhaEntre}>
+          <Text style={styles.rotuloPequeno}>Créditos restantes</Text>
+          {onVerCreditos ? (
+            <TouchableOpacity onPress={onVerCreditos} hitSlop={8} accessibilityRole="link">
+              <Text style={styles.link}>Ver detalhes</Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
         <Text style={[styles.saldo, excedido && { color: colors.danger }]}>{dados.saldoTotal}</Text>
         {excedido ? (
           <Text style={[styles.aviso, { color: colors.danger }]}>
@@ -74,16 +84,17 @@ export default function AlunoDashboardContent({
               <View key={p.especialidadeId} style={styles.pacoteLinha}>
                 <Text style={styles.pacoteNome}>{p.especialidade}</Text>
                 <Text style={[styles.pacoteSaldo, p.saldo < 0 && { color: colors.danger }]}>
-                  {textoSaldo(p.saldo)}
+                  {p.saldo < 0 ? textoSaldo(p.saldo) : `${p.saldo} ${p.saldo === 1 ? "crédito" : "créditos"}`}
                 </Text>
               </View>
             ))}
           </View>
         ) : (
           <Text style={styles.aviso}>
-            {voce ? "Você ainda não tem aulas no pacote." : "O aluno não tem aulas no pacote."}
+            {voce ? "Você ainda não tem créditos de aula." : "O aluno não tem créditos de aula."}
           </Text>
         )}
+        <Text style={styles.dicaModalidade}>Cada crédito vale só para a própria modalidade.</Text>
       </Card>
 
       <Text style={styles.secao}>Próxima aula</Text>
@@ -161,6 +172,8 @@ function Kpi({
 
 const getStyles = (colors: ThemeColors, isDark: boolean) =>
   StyleSheet.create({
+    link: { color: colors.primary, fontSize: 12.5, fontWeight: "800" },
+    dicaModalidade: { color: colors.textMuted, fontSize: 11.5, marginTop: 8 },
     rotuloPequeno: { color: colors.textSecondary, fontSize: 12.5, fontWeight: "600" },
     saldo: { color: colors.primary, fontSize: 44, fontWeight: "800", marginTop: 2 },
     aviso: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, marginTop: 6 },

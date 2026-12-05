@@ -46,7 +46,8 @@ export default function StudentLayout() {
     >
       <Tabs.Screen name="inicio" options={{ title: "Início", tabBarIcon: ({ color, size }) => <Feather name="pie-chart" size={size} color={String(color)} /> }} />
       <Tabs.Screen name="agenda" options={{ title: "Agenda", tabBarIcon: ({ color, size }) => <Feather name="calendar" size={size} color={String(color)} /> }} />
-      <Tabs.Screen name="historico" options={{ title: "Histórico", tabBarIcon: ({ color, size }) => <Feather name="clock" size={size} color={String(color)} /> }} />
+      <Tabs.Screen name="creditos" options={{ title: "Créditos", tabBarIcon: ({ color, size }) => <Feather name="credit-card" size={size} color={String(color)} /> }} />
+      <Tabs.Screen name="historico"options={{ title: "Histórico", tabBarIcon: ({ color, size }) => <Feather name="clock" size={size} color={String(color)} /> }} />
       <Tabs.Screen name="mais" options={{ title: "Mais", tabBarIcon: ({ color, size }) => <Feather name="menu" size={size} color={String(color)} /> }} />
       <Tabs.Screen name="perfil" options={hiddenTabOptions} />
       <Tabs.Screen name="notificacoes" options={hiddenTabOptions} />

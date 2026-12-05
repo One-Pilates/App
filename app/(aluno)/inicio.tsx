@@ -63,6 +63,7 @@ export default function StudentHomeScreen() {
               dados={dados}
               dias={dias}
               onChangeDias={setDias}
+              onVerCreditos={() => router.push("/(aluno)/creditos" as RelativePathString)}
               onAbrirAula={(id) =>
                 router.push({
                   pathname: "/(aluno)/agenda/detalhes/[id]" as RelativePathString,
