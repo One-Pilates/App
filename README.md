@@ -20,6 +20,11 @@ Aplicativo móvel do estúdio One Pilates, oferecendo uma interface moderna e in
 - Integração com a API do sistema One Pilates
 - Gerenciamento de sessão de usuário (Context API)
 - Navegação fluida entre telas
+- Pesquisa de evidências clínicas com IA no modal da aula (professor e administrador)
+- Diagnósticos e evidências salvas no perfil do aluno (saúde do aluno)
+- Dashboards por perfil: professor com abas "Meu dashboard" e "Base de evidências"; gestão com visões Geral, Professor, Aluno e Evidências (somente leitura); aluno com o próprio painel
+
+Os requisitos dessas funcionalidades estão em `../docs/03-levantamento-app-mobile-onepilates.md`.
 
 ## Requisitos
 - Node.js 18+

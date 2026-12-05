@@ -2,7 +2,7 @@
 
 > Documento de acompanhamento da migração do app web (React + Vite) para o mobile (Expo + expo-router).
 
-> Última atualização: 2026-09-28.
+> Última atualização: 2026-12-05 (sprint 03).
 
 Legenda:
 
@@ -113,6 +113,20 @@ Legenda:
 | Upload de foto | ✅ | `expo-image-picker` (perfil) |
 
 | Máscaras / validações | ✅ | `utils.ts` (telefone, CEP, e-mail, especialidades) |
+
+---
+
+## 4.1 Sprint 03 (paridade com a Web)
+
+| Funcionalidade | Status | Onde |
+|---|---|---|
+| Pesquisa de evidências com IA (`POST /api/ia/evidencias`) | ✅ | `components/evidencias/EvidenciasSheet.tsx`, botão no `AulaSheet` |
+| Diagnósticos do aluno (CRUD) | ✅ | `components/saude/SaudeAlunoSecao.tsx` no `perfilView` |
+| Evidências salvas no perfil (admin e professor) | ✅ | `services/saude.ts`, `SaudeAlunoSecao` |
+| Dashboard do professor nas rotas novas, com abas | ✅ | `(teacher)/dashboard.tsx`, `TeacherDashboardContent` |
+| Dashboard da gestão com seletor de visão e filtro de usuário | ✅ | `(secretary)/dashboard.tsx`, `UsuarioPickerSheet` |
+| Aba Base de evidências (KPIs do ETL) | 🟡 | `PainelEvidencias` (placeholder até a NF-02) |
+| `npm audit fix` sem `--force` | 🟡 | 7 alertas restantes dependem de upgrade major do Expo |
 
 ---
 
