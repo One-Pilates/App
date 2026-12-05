@@ -25,7 +25,7 @@ import StepIndicator from "@/components/form/StepIndicator";
 
 import * as ImagePicker from "expo-image-picker";
 
-import DateTimePicker from "@react-native-community/datetimepicker";
+import DateTimePicker from "@/components/DateTimePickerCompat";
 
 import api from "@/services/api";
 

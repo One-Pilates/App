@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Platform, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import DateTimePicker from "@react-native-community/datetimepicker";
+import DateTimePicker from "@/components/DateTimePickerCompat";
 import { Feather } from "@expo/vector-icons";
 import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
 import { useCarregar } from "@/hooks/useCarregar";

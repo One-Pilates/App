@@ -22,7 +22,7 @@ import { useRouter } from "expo-router";
 import { useTheme, ThemeColors } from "@/contexts/ThemeContext";
 import StepIndicator from "@/components/form/StepIndicator";
 
-import DateTimePicker from "@react-native-community/datetimepicker";
+import DateTimePicker from "@/components/DateTimePickerCompat";
 
 import api from "@/services/api";
 

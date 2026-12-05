@@ -14,7 +14,7 @@ import {
 import { Feather } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import DateTimePicker from "@react-native-community/datetimepicker";
+import DateTimePicker from "@/components/DateTimePickerCompat";
 import api from "@/services/api";
 import { notify } from "@/utils/notify";
 import {
