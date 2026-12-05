@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useTranslation } from "react-i18next";
 
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 const hiddenTabOptions = {
   tabBarItemStyle: { display: "none" as const },
   tabBarButton: () => null,
@@ -16,6 +17,8 @@ const hiddenTabOptions = {
 // Fluxo de Secretaria/Administrador (tabs principais + telas internas ocultas).
 
 export default function SecretaryLayout() {
+  // Barra de navegação do Android: as abas ficam acima dela.
+  const insets = useSafeAreaInsets();
   const { signed, user, loading } = useAuth();
   const { colors } = useTheme();
   const { t } = useTranslation();
@@ -59,8 +62,8 @@ export default function SecretaryLayout() {
           backgroundColor: colors.tabBg,
           borderTopWidth: 1,
           borderTopColor: colors.tabBorder,
-          height: 60,
-          paddingBottom: 8,
+          height: 60 + insets.bottom,
+          paddingBottom: 8 + insets.bottom,
           paddingTop: 8,
         },
         tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
