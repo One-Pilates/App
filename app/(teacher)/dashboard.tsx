@@ -179,7 +179,6 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
       fontSize: 12,
       fontWeight: '700',
       color: colors.primary,
-      textTransform: 'capitalize',
       marginBottom: 4,
       letterSpacing: 0.3,
     },

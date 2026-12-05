@@ -237,11 +237,8 @@ export default function DashboardScreen() {
         </View>
 
         {/* Seletor de visão (NF-03) */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.visaoRow}
-        >
+        {/* As quatro abas dividem a largura da tela, para nenhuma ficar cortada na borda. */}
+        <View style={styles.visaoRow}>
           {VISOES().map((v) => {
             const ativa = v.valor === visao;
             return (
@@ -253,11 +250,18 @@ export default function DashboardScreen() {
                 accessibilityRole="tab"
                 accessibilityState={{ selected: ativa }}
               >
-                <Text style={[styles.chipText, ativa && styles.chipTextActive]}>{v.rotulo}</Text>
+                <Text
+                  style={[styles.chipText, ativa && styles.chipTextActive]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  {v.rotulo}
+                </Text>
               </TouchableOpacity>
             );
           })}
-        </ScrollView>
+        </View>
 
         {(visao === 'professor' || visao === 'aluno') && (
           <TouchableOpacity
@@ -278,7 +282,7 @@ export default function DashboardScreen() {
             <Feather name="eye" size={16} color={colors.primary} />
             <Text style={styles.faixaTexto}>
               {tr("x.voce_esta_vendo_o_dashboard_de")} <Text style={styles.faixaNome}>{alvo.nome}</Text> (
-              {visao === 'professor' ? 'professor' : 'aluno'}). Somente leitura.
+              {visao === 'professor' ? tr("x.professor").toLowerCase() : tr("x.aluno").toLowerCase()}). {tr("x.somente_leitura")}
             </Text>
             <TouchableOpacity onPress={() => setVisao('geral')} hitSlop={8}>
               <Text style={styles.faixaVoltar}>{tr("x.voltar_a_visao_geral")}</Text>
@@ -482,7 +486,6 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
       fontSize: 12,
       fontWeight: '700',
       color: colors.primary,
-      textTransform: 'capitalize',
       marginBottom: 4,
       letterSpacing: 0.3,
     },
@@ -510,9 +513,11 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
     },
 
     // Seletor de visão e filtro de usuário (NF-03)
-    visaoRow: { gap: 8, paddingBottom: 12 },
+    visaoRow: { flexDirection: 'row', gap: 6, paddingBottom: 12 },
     visaoChip: {
-      paddingHorizontal: 16,
+      flex: 1,
+      alignItems: 'center',
+      paddingHorizontal: 6,
       paddingVertical: 8,
       borderRadius: 20,
       backgroundColor: colors.surfaceCard,

@@ -1043,7 +1043,8 @@ const textos = {
     "erro_abrir_anexo": "No se pudo abrir el adjunto.",
     "erro_remover_anexo": "No se pudo quitar el adjunto.",
     "so_equipe_ve_anexo": "Solo el equipo que atiende al alumno lo ve.",
-    "outros": "Otros"
+    "outros": "Otros",
+    "somente_leitura": "Solo lectura."
   },
   "regiao": {
     "COLUNA_CERVICAL": "Columna cervical",
