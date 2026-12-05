@@ -275,6 +275,40 @@ const textos = {
   "perfilEquipe": {
     "alterarSenha": "Cambiar contraseña",
     "sair": "Cerrar sesión"
+  },
+  "login": {
+    "atencao": "Atención",
+    "digiteEmail": "Por favor, escribe tu correo.",
+    "digiteSenha": "Por favor, escribe tu contraseña.",
+    "erroEntrar": "Error al entrar",
+    "credenciais": "Correo o contraseña incorrectos. Revisa tus datos.",
+    "bemVindoAo": "Bienvenido a",
+    "slogan": "\"Porque tu cuerpo es único.\"",
+    "subtitulo": "Tu aliado para reservar y controlar las clases del estudio.",
+    "jaTenhoConta": "Ya tengo una cuenta",
+    "comoFunciona": "¿Cómo funciona el acceso?",
+    "bemVindoVolta": "¡Bienvenido de nuevo!",
+    "entreComDados": "Ingresa tus datos para continuar en OnePilates",
+    "email": "Correo",
+    "emailPh": "Escribe tu correo",
+    "senha": "Contraseña",
+    "senhaPh": "Escribe tu contraseña",
+    "lembrar": "Recordar contraseña",
+    "esqueceu": "¿Olvidaste la contraseña?",
+    "entrar": "Entrar",
+    "semAcesso": "¿Todavía no tienes acceso?",
+    "saibaComo": "Mira cómo funciona",
+    "acessoEquipe": "Acceso del equipo",
+    "contasGestao": "Las cuentas las crea la gestión del estudio",
+    "professores": "Profesores(as)",
+    "professoresDesc": "Registrados por la recepción del estudio",
+    "secretaria": "Recepción",
+    "secretariaDesc": "Registrada por la administración",
+    "alunos": "Alumnos(as)",
+    "alunosDesc": "Registrados por recepción. Usa el correo registrado y la contraseña enviada por correo",
+    "senhaTemp": "Contraseña temporal",
+    "senhaTempDesc": "Enviada para tu primer inicio de sesión. Al entrar, definirás tu contraseña.",
+    "entendido": "Entendido"
   }
 };
 

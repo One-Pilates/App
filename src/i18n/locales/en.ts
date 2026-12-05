@@ -275,6 +275,40 @@ const textos = {
   "perfilEquipe": {
     "alterarSenha": "Change password",
     "sair": "Sign out"
+  },
+  "login": {
+    "atencao": "Heads up",
+    "digiteEmail": "Please enter your email.",
+    "digiteSenha": "Please enter your password.",
+    "erroEntrar": "Sign-in failed",
+    "credenciais": "Wrong email or password. Please check your details.",
+    "bemVindoAo": "Welcome to",
+    "slogan": "\"Because your body is unique.\"",
+    "subtitulo": "Your partner for booking and tracking studio classes.",
+    "jaTenhoConta": "I have an account",
+    "comoFunciona": "How does access work?",
+    "bemVindoVolta": "Welcome back!",
+    "entreComDados": "Sign in to continue to OnePilates",
+    "email": "Email",
+    "emailPh": "Enter your email",
+    "senha": "Password",
+    "senhaPh": "Enter your password",
+    "lembrar": "Remember password",
+    "esqueceu": "Forgot password?",
+    "entrar": "Sign in",
+    "semAcesso": "Don't have access yet?",
+    "saibaComo": "See how it works",
+    "acessoEquipe": "How access works",
+    "contasGestao": "Accounts are created by the studio management",
+    "professores": "Instructors",
+    "professoresDesc": "Registered by the studio front desk",
+    "secretaria": "Front desk",
+    "secretariaDesc": "Registered by the administration",
+    "alunos": "Students",
+    "alunosDesc": "Registered by the front desk. Use your registered email and the password sent to you by email",
+    "senhaTemp": "Temporary password",
+    "senhaTempDesc": "Sent for your first login. When you sign in, you'll set your own password.",
+    "entendido": "Got it"
   }
 };
 

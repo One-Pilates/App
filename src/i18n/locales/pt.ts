@@ -275,6 +275,40 @@ const textos = {
   "perfilEquipe": {
     "alterarSenha": "Alterar Senha",
     "sair": "Sair da Conta"
+  },
+  "login": {
+    "atencao": "Atenção",
+    "digiteEmail": "Por favor, digite seu e-mail.",
+    "digiteSenha": "Por favor, digite sua senha.",
+    "erroEntrar": "Erro ao entrar",
+    "credenciais": "E-mail ou senha incorretos. Verifique suas credenciais.",
+    "bemVindoAo": "Bem-vindo ao",
+    "slogan": "\"Porque seu corpo é único.\"",
+    "subtitulo": "Seu parceiro no agendamento e controle de aulas do estúdio.",
+    "jaTenhoConta": "Já tenho uma conta",
+    "comoFunciona": "Como funciona o acesso?",
+    "bemVindoVolta": "Bem-vindo de volta!",
+    "entreComDados": "Entre com seus dados para continuar no OnePilates",
+    "email": "E-mail",
+    "emailPh": "Digite seu e-mail",
+    "senha": "Senha",
+    "senhaPh": "Digite sua senha",
+    "lembrar": "Lembrar senha",
+    "esqueceu": "Esqueceu a senha?",
+    "entrar": "Entrar",
+    "semAcesso": "Ainda não tem acesso?",
+    "saibaComo": "Saiba como funciona",
+    "acessoEquipe": "Acesso da Equipe",
+    "contasGestao": "Contas criadas diretamente pela gestão do estúdio",
+    "professores": "Professores(as)",
+    "professoresDesc": "Cadastrados no sistema pela secretaria do estúdio",
+    "secretaria": "Secretaria",
+    "secretariaDesc": "Cadastrada no sistema pela administração geral",
+    "alunos": "Alunos(as)",
+    "alunosDesc": "Cadastrados pela secretaria. Use o e-mail cadastrado e a senha enviada por e-mail",
+    "senhaTemp": "Senha temporária",
+    "senhaTempDesc": "Enviada para seu primeiro login. Ao entrar, você definirá sua senha definitiva.",
+    "entendido": "Entendido"
   }
 };
 

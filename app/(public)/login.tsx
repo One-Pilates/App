@@ -17,6 +17,8 @@ import {
   TouchableWithoutFeedback,
   StatusBar as RNStatusBar,
 } from "react-native";
+import { useTranslation } from "react-i18next";
+import SeletorIdioma from "@/components/SeletorIdioma";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -36,6 +38,7 @@ const HEADER_SAFE_TOP = Platform.OS === "ios" ? 58 : ANDROID_STATUS_BAR + 22;
 export default function LoginScreen() {
   const { login } = useAuth();
   const router = useRouter();
+  const { t } = useTranslation();
 
   // Modo da tela: 'welcome' (1ª tela) ou 'login' (2ª tela)
   const [screenMode, setScreenMode] = useState<"welcome" | "login">("welcome");
@@ -174,12 +177,12 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     if (!email.trim()) {
-      Alert.alert("Atenção", "Por favor, digite seu e-mail.");
+      Alert.alert(t("login.atencao"), t("login.digiteEmail"));
       return;
     }
 
     if (!password) {
-      Alert.alert("Atenção", "Por favor, digite sua senha.");
+      Alert.alert(t("login.atencao"), t("login.digiteSenha"));
       return;
     }
 
@@ -200,8 +203,8 @@ export default function LoginScreen() {
 
     if (!result.success) {
       Alert.alert(
-        "Erro ao entrar",
-        result.message || "E-mail ou senha incorretos. Verifique suas credenciais."
+        t("login.erroEntrar"),
+        result.message || t("login.credenciais")
       );
       return;
     }
@@ -263,15 +266,15 @@ export default function LoginScreen() {
               {/* Conteúdo Inferior e Botões */}
               <View style={styles.welcomeFooterArea}>
                 <Text style={styles.welcomeTitle}>
-                  Bem-vindo ao{"\n"}
+                  {t("login.bemVindoAo")}{"\n"}
                   <Text style={styles.welcomeTitleHighlight}>OnePilates</Text>
                 </Text>
 
                 {/* Slogan e Descrição Personalizados */}
                 <View style={styles.taglineContainer}>
-                  <Text style={styles.welcomeSlogan}>"Porque seu corpo é único."</Text>
+                  <Text style={styles.welcomeSlogan}>{t("login.slogan")}</Text>
                   <Text style={styles.welcomeSubtitle}>
-                    Seu parceiro no agendamento e controle de aulas do estúdio.
+                    {t("login.subtitulo")}
                   </Text>
                 </View>
 
@@ -284,7 +287,7 @@ export default function LoginScreen() {
 
                 {/* Botão Primário Profissional */}
                 <PrimaryButton
-                  title="Já tenho uma conta"
+                  title={t("login.jaTenhoConta")}
                   onPress={goToLogin}
                   style={styles.actionBtnMargin}
                 />
@@ -296,9 +299,12 @@ export default function LoginScreen() {
                   style={styles.ghostSecondaryButton}
                 >
                   <Text style={styles.ghostSecondaryText}>
-                    Como funciona o acesso?
+                    {t("login.comoFunciona")}
                   </Text>
                 </TouchableOpacity>
+                <View style={{ marginTop: 14 }}>
+                  <SeletorIdioma compacto />
+                </View>
               </View>
             </Animated.View>
           )}
@@ -346,9 +352,9 @@ export default function LoginScreen() {
               >
                 {/* Títulos do Formulário */}
                 <View style={styles.loginTitlesBox}>
-                  <Text style={styles.loginTitle}>Bem-vindo de volta!</Text>
+                  <Text style={styles.loginTitle}>{t("login.bemVindoVolta")}</Text>
                   <Text style={styles.loginSubtitle}>
-                    Entre com seus dados para continuar no OnePilates
+                    {t("login.entreComDados")}
                   </Text>
                 </View>
 
@@ -356,7 +362,7 @@ export default function LoginScreen() {
                 <View style={styles.formContainer}>
                   {/* Campo E-mail com clique na caixa inteira */}
                   <View style={styles.inputGroup}>
-                    <Text style={styles.fieldLabel}>E-mail</Text>
+                    <Text style={styles.fieldLabel}>{t("login.email")}</Text>
                     <TouchableOpacity
                       activeOpacity={1}
                       onPress={() => emailInputRef.current?.focus()}
@@ -374,7 +380,7 @@ export default function LoginScreen() {
                       <TextInput
                         ref={emailInputRef}
                         style={styles.textInput}
-                        placeholder="Digite seu e-mail"
+                        placeholder={t("login.emailPh")}
                         placeholderTextColor="#52525b"
                         keyboardType="email-address"
                         autoCapitalize="none"
@@ -391,7 +397,7 @@ export default function LoginScreen() {
 
                   {/* Campo Senha com clique na caixa inteira */}
                   <View style={styles.inputGroup}>
-                    <Text style={styles.fieldLabel}>Senha</Text>
+                    <Text style={styles.fieldLabel}>{t("login.senha")}</Text>
                     <TouchableOpacity
                       activeOpacity={1}
                       onPress={() => passwordInputRef.current?.focus()}
@@ -409,7 +415,7 @@ export default function LoginScreen() {
                       <TextInput
                         ref={passwordInputRef}
                         style={styles.textInput}
-                        placeholder="Digite sua senha"
+                        placeholder={t("login.senhaPh")}
                         placeholderTextColor="#52525b"
                         secureTextEntry={!showPassword}
                         autoCapitalize="none"
@@ -452,7 +458,7 @@ export default function LoginScreen() {
                           <Feather name="check" size={12} color="#ffffff" />
                         )}
                       </View>
-                      <Text style={styles.rememberLabel}>Lembrar senha</Text>
+                      <Text style={styles.rememberLabel}>{t("login.lembrar")}</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
@@ -460,14 +466,14 @@ export default function LoginScreen() {
                       activeOpacity={0.7}
                     >
                       <Text style={styles.forgotPasswordText}>
-                        Esqueceu a senha?
+                        {t("login.esqueceu")}
                       </Text>
                     </TouchableOpacity>
                   </View>
 
                   {/* Botão de Entrar Profissional */}
                   <PrimaryButton
-                    title="Entrar"
+                    title={t("login.entrar")}
                     onPress={handleLogin}
                     loading={isLoading}
                     style={styles.actionBtnMargin}
@@ -476,12 +482,12 @@ export default function LoginScreen() {
                   {/* Link: Ainda não tem acesso? */}
                   <View style={styles.bottomAccessSection}>
                     <Text style={styles.accessPromptText}>
-                      Ainda não tem acesso?{" "}
+                      {t("login.semAcesso")}{" "}
                       <Text
                         style={styles.accessPromptHighlight}
                         onPress={() => setIsHelpModalVisible(true)}
                       >
-                        Saiba como funciona
+                        {t("login.saibaComo")}
                       </Text>
                     </Text>
                   </View>
@@ -513,9 +519,9 @@ export default function LoginScreen() {
             {/* Cabeçalho */}
             <View style={styles.sheetHeader}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.sheetTitle}>Acesso da Equipe</Text>
+                <Text style={styles.sheetTitle}>{t("login.acessoEquipe")}</Text>
                 <Text style={styles.sheetSubtitle}>
-                  Contas criadas diretamente pela gestão do estúdio
+                  {t("login.contasGestao")}
                 </Text>
               </View>
 
@@ -536,9 +542,9 @@ export default function LoginScreen() {
                   <Feather name="user-check" size={18} color="#f77433" />
                 </View>
                 <View style={styles.roleTextContainer}>
-                  <Text style={styles.roleName}>Professores(as)</Text>
+                  <Text style={styles.roleName}>{t("login.professores")}</Text>
                   <Text style={styles.roleDescription}>
-                    Cadastrados no sistema pela secretaria do estúdio
+                    {t("login.professoresDesc")}
                   </Text>
                 </View>
               </View>
@@ -548,9 +554,9 @@ export default function LoginScreen() {
                   <Feather name="shield" size={18} color="#f77433" />
                 </View>
                 <View style={styles.roleTextContainer}>
-                  <Text style={styles.roleName}>Secretaria</Text>
+                  <Text style={styles.roleName}>{t("login.secretaria")}</Text>
                   <Text style={styles.roleDescription}>
-                    Cadastrada no sistema pela administração geral
+                    {t("login.secretariaDesc")}
                   </Text>
                 </View>
               </View>
@@ -560,9 +566,9 @@ export default function LoginScreen() {
                   <Feather name="users" size={18} color="#f77433" />
                 </View>
                 <View style={styles.roleTextContainer}>
-                  <Text style={styles.roleName}>Alunos(as)</Text>
+                  <Text style={styles.roleName}>{t("login.alunos")}</Text>
                   <Text style={styles.roleDescription}>
-                    Cadastrados pela secretaria. Use o e-mail cadastrado e a senha enviada por e-mail
+                    {t("login.alunosDesc")}
                   </Text>
                 </View>
               </View>
@@ -572,9 +578,9 @@ export default function LoginScreen() {
                   <Feather name="key" size={18} color="#f77433" />
                 </View>
                 <View style={styles.roleTextContainer}>
-                  <Text style={styles.roleName}>Senha temporária</Text>
+                  <Text style={styles.roleName}>{t("login.senhaTemp")}</Text>
                   <Text style={styles.roleDescription}>
-                    Enviada para seu primeiro login. Ao entrar, você definirá sua senha definitiva.
+                    {t("login.senhaTempDesc")}
                   </Text>
                 </View>
               </View>
@@ -586,7 +592,7 @@ export default function LoginScreen() {
               style={styles.sheetConfirmButton}
               activeOpacity={0.88}
             >
-              <Text style={styles.sheetConfirmButtonText}>Entendido</Text>
+              <Text style={styles.sheetConfirmButtonText}>{t("login.entendido")}</Text>
             </TouchableOpacity>
           </View>
         </View>
