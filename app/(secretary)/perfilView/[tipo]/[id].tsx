@@ -15,6 +15,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import api from '@/services/api';
 import { formatarTelefone } from '@/utils/utils';
 import { useTheme, ThemeColors } from '@/contexts/ThemeContext';
+import { useAuth } from '@/contexts/AuthContext';
+import SaudeAlunoSecao from '@/components/saude/SaudeAlunoSecao';
 
 type Tipo = 'aluno' | 'professor' | 'secretaria';
 
@@ -85,6 +87,8 @@ export default function PerfilView() {
 
   const { tipo: tipoParam, id } = useLocalSearchParams<{ tipo: string; id: string }>();
   const tipo = (tipoParam as Tipo) || 'aluno';
+  const { user } = useAuth();
+  const ehAdmin = (user?.role || '').toUpperCase() === 'ADMINISTRADOR';
 
   const [dados, setDados] = useState<DadosUser | null>(null);
   const [loading, setLoading] = useState(true);
@@ -310,6 +314,11 @@ export default function PerfilView() {
           {dados.observacao || 'Nenhuma observação registrada.'}
         </Text>
       </View>
+
+      {/* Diagnósticos e evidências salvas (aluno) */}
+      {tipo === 'aluno' && dados.id ? (
+        <SaudeAlunoSecao alunoId={Number(dados.id)} podeVerEvidencias={ehAdmin} />
+      ) : null}
 
       {/* Especialidades (professor) */}
       {tipo === 'professor' && (dados.especialidades?.length ?? 0) > 0 && (
