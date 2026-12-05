@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useTheme, ThemeColors } from '@/contexts/ThemeContext';
 import { useTranslation } from 'react-i18next';
 import SeletorIdioma from '@/components/SeletorIdioma';
+import SeletorTema from '@/components/SeletorTema';
 
 import AcoesTopo from "@/components/AcoesTopo";
 interface MenuItem {
@@ -87,6 +88,7 @@ export default function MaisScreen() {
             </TouchableOpacity>
           ))}
         </View>
+        <SeletorTema />
         <SeletorIdioma />
       </ScrollView>
 

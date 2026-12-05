@@ -35,6 +35,7 @@ import {
 import { notify } from "@/utils/notify";
 import { escolherImagem, perguntarFonteImagem } from "@/utils/imagens";
 import SeletorIdioma from "@/components/SeletorIdioma";
+import SeletorTema from "@/components/SeletorTema";
 import i18n, { tr, useIdioma } from "@/i18n";
 
 interface EnderecoForm {
@@ -895,27 +896,6 @@ export default function ProfileScreen() {
           <Text style={styles.cardTitle}>{tr("x.preferencias")}</Text>
         </View>
 
-        {/* Modo Escuro */}
-        <View style={[styles.switchRow, { marginBottom: 12 }]}>
-          <View style={styles.switchTextWrap}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 2 }}>
-              <Feather name={isDark ? "moon" : "sun"} size={16} color={colors.primary} />
-              <Text style={styles.switchTitle}>{tr("x.modo_escuro")}</Text>
-            </View>
-
-            <Text style={styles.switchSubtitle}>
-              {isDark ? tr("x.tema_escuro_ativo_em_todo_o") : tr("x.ative_o_tema_escuro_em_todo")}
-            </Text>
-          </View>
-
-          <Switch
-            value={isDark}
-            onValueChange={toggleTheme}
-            trackColor={{ false: "#cbd5e1", true: "#f77433" }}
-            thumbColor="#fff"
-          />
-        </View>
-
         {/* Notificações */}
         <View style={styles.switchRow}>
           <View style={styles.switchTextWrap}>
@@ -1020,6 +1000,7 @@ export default function ProfileScreen() {
         <Text style={styles.changePasswordText}>{i18n.t("perfilEquipe.alterarSenha")}</Text>
       </TouchableOpacity>
 
+      <SeletorTema />
       <SeletorIdioma />
 
       <TouchableOpacity style={styles.logoutButton} onPress={logout}>
