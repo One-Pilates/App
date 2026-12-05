@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import BotaoCalendario from "@/components/BotaoCalendario";
 import { useLocalSearchParams, useRouter, type RelativePathString } from "expo-router";
 import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
 import { useCarregar } from "@/hooks/useCarregar";
@@ -119,6 +120,15 @@ export default function LessonDetailsScreen() {
 
         {agendada ? (
           <>
+            <BotaoCalendario
+              evento={{
+                titulo: `${aula.especialidade || "Aula"} · OnePilates`,
+                inicio: aula.dataHora,
+                duracaoMinutos: aula.duracaoMinutos,
+                local: aula.sala ? `OnePilates · ${aula.sala}` : "OnePilates",
+                notas: aula.professor ? `Professor(a): ${aula.professor}` : null,
+              }}
+            />
             {aula.presencaConfirmada ? (
               <View style={styles.confirmada} accessibilityRole="text">
                 <Feather name="check-circle" size={18} color={isDark ? "#6ee7b7" : "#047857"} />

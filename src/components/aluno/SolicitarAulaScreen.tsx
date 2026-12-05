@@ -13,6 +13,7 @@ import {
   View,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import BotaoCalendario from "@/components/BotaoCalendario";
 import { useRouter } from "expo-router";
 import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
 import { useCarregar } from "@/hooks/useCarregar";
@@ -333,6 +334,18 @@ function ConfirmarSheet({
                 {resultado.tipo === "AGENDADA" ? "Aula agendada" : "Pedido enviado"}
               </Text>
               <Text style={styles.sheetTexto}>{resultado.mensagem}</Text>
+              {resultado.tipo === "AGENDADA" ? (
+                <View style={{ alignSelf: "stretch", marginTop: 16, marginBottom: -14 }}>
+                  <BotaoCalendario
+                    evento={{
+                      titulo: `${especialidade.especialidade} · OnePilates`,
+                      inicio: horario.dataHora,
+                      local: horario.sala ? `OnePilates · ${horario.sala}` : "OnePilates",
+                      notas: horario.professor ? `Professor(a): ${horario.professor}` : null,
+                    }}
+                  />
+                </View>
+              ) : null}
               <TouchableOpacity style={styles.botao} onPress={onConcluir}>
                 <Text style={styles.botaoTexto}>Ver minha agenda</Text>
               </TouchableOpacity>

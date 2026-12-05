@@ -27,12 +27,31 @@
       "expo-font",
       "expo-router",
       "@react-native-community/datetimepicker",
-      "expo-audio",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "O OnePilates usa o microfone para você falar com a oneIA."
+        }
+      ],
       "expo-asset",
       [
         "expo-notifications",
         {
           "color": "#E8590C"
+        }
+      ],
+      "expo-localization",
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "O OnePilates usa o calendário para salvar suas aulas com lembrete."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O OnePilates usa suas fotos para a foto de perfil e para anexar exames.",
+          "cameraPermission": "O OnePilates usa a câmera para tirar a foto de perfil e fotografar exames."
         }
       ]
     ],
