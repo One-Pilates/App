@@ -11,7 +11,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 
-import { Calendar, LocaleConfig } from "react-native-calendars";
+import { Calendar } from "react-native-calendars";
+import "@/i18n/calendario";
 
 import { useFocusEffect, useLocalSearchParams, useRouter, useNavigation } from "expo-router";
 
@@ -49,58 +50,13 @@ import { notify } from "@/utils/notify";
 
 import { formatarDataExtensa, diaDeDataHora } from "@/utils/utils";
 
-LocaleConfig.locales["pt-br"] = {
-  monthNames: [
-    "Janeiro",
-    "Fevereiro",
-    "Março",
-    "Abril",
-    "Maio",
-    "Junho",
-    "Julho",
-    "Agosto",
-    "Setembro",
-    "Outubro",
-    "Novembro",
-    "Dezembro",
-  ],
-
-  monthNamesShort: [
-    "Jan",
-    "Fev",
-    "Mar",
-    "Abr",
-    "Mai",
-    "Jun",
-    "Jul",
-    "Ago",
-    "Set",
-    "Out",
-    "Nov",
-    "Dez",
-  ],
-
-  dayNames: [
-    "Domingo",
-    "Segunda",
-    "Terça",
-    "Quarta",
-    "Quinta",
-    "Sexta",
-    "Sábado",
-  ],
-
-  dayNamesShort: ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"],
-
-  today: "Hoje",
-};
-
-LocaleConfig.defaultLocale = "pt-br";
+import { tr, useIdioma } from "@/i18n";
 
 export default function AgendaSecretariaScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const idioma = useIdioma();
   const styles = useMemo(() => getStyles(colors), [colors]);
 
   const params = useLocalSearchParams<{
@@ -272,7 +228,7 @@ export default function AgendaSecretariaScreen() {
         selecionarDia(diaDeDataHora(data.dataHora));
         setAulaSelecionada(data);
       } catch {
-        notify.error("Essa aula não existe mais ou foi cancelada.");
+        notify.error(tr("x.essa_aula_nao_existe_mais_ou"));
       }
     },
     [selecionarDia],
@@ -326,13 +282,13 @@ export default function AgendaSecretariaScreen() {
   )?.nome;
 
   const opcoesSala: Opcao[] = [
-    { label: "Todas as salas", value: "" },
+    { label: tr("x.todas_as_salas"), value: "" },
 
     ...salas.map((s) => ({ label: s.nome, value: String(s.id) })),
   ];
 
   const opcoesProfessor: Opcao[] = [
-    { label: "Todos os professores", value: "0" },
+    { label: tr("x.todos_os_professores"), value: "0" },
 
     ...professores.map((p) => ({ label: p.nome, value: String(p.id) })),
   ];
@@ -342,8 +298,8 @@ export default function AgendaSecretariaScreen() {
       <View style={[styles.header, { paddingTop: insets.top > 0 ? insets.top + 6 : 14 }]}>
         <View style={styles.headerTop}>
           <View>
-            <Text style={styles.title}>Agenda</Text>
-            <Text style={styles.subtitle}>Grade de aulas e horários</Text>
+            <Text style={styles.title}>{tr("x.agenda")}</Text>
+            <Text style={styles.subtitle}>{tr("x.grade_de_aulas_e_horarios")}</Text>
           </View>
 
           <TouchableOpacity
@@ -375,7 +331,7 @@ export default function AgendaSecretariaScreen() {
               style={[styles.chipText, !!idSala && styles.chipTextAtivo]}
               numberOfLines={1}
             >
-              {nomeSalaSelecionada || "Todas as salas"}
+              {nomeSalaSelecionada || tr("x.todas_as_salas")}
             </Text>
 
             <Feather
@@ -402,7 +358,7 @@ export default function AgendaSecretariaScreen() {
               ]}
               numberOfLines={1}
             >
-              {nomeProfessorSelecionado || "Todos"}
+              {nomeProfessorSelecionado || tr("x.todos")}
             </Text>
 
             <Feather
@@ -417,7 +373,7 @@ export default function AgendaSecretariaScreen() {
           <TouchableOpacity
             style={[styles.chip, !!alunoFiltro && styles.chipAtivo]}
             onPress={() => setFiltroAberto("aluno")}
-            accessibilityLabel="Filtrar por aluno"
+            accessibilityLabel={tr("x.filtrar_por_aluno")}
           >
             <Feather
               name="users"
@@ -429,14 +385,14 @@ export default function AgendaSecretariaScreen() {
               style={[styles.chipText, !!alunoFiltro && styles.chipTextAtivo]}
               numberOfLines={1}
             >
-              {alunoFiltro ? `Agenda de ${alunoFiltro.nome}` : "Todos os alunos"}
+              {alunoFiltro ? tr("x.agenda_de", { v0: alunoFiltro.nome }) : tr("x.todos_os_alunos")}
             </Text>
 
             {alunoFiltro ? (
               <TouchableOpacity
                 onPress={() => setAlunoFiltro(null)}
                 hitSlop={8}
-                accessibilityLabel="Limpar filtro de aluno"
+                accessibilityLabel={tr("x.limpar_filtro_de_aluno")}
               >
                 <Feather name="x" size={14} color={colors.primary} />
               </TouchableOpacity>
@@ -451,13 +407,13 @@ export default function AgendaSecretariaScreen() {
             style={styles.pendencias}
             activeOpacity={0.85}
             onPress={() => setPendenciasAbertas(true)}
-            accessibilityLabel="Ver aulas sem professor"
+            accessibilityLabel={tr("x.ver_aulas_sem_professor")}
           >
             <Feather name="alert-triangle" size={15} color={colors.warning} />
             <Text style={styles.pendenciasTexto} numberOfLines={1}>
               {pendencias.length === 1
-                ? "1 aula aguardando substituto"
-                : `${pendencias.length} aulas aguardando substituto`}
+                ? tr("x.1_aula_aguardando_substituto")
+                : tr("x.aulas_aguardando_substituto", { v0: pendencias.length })}
             </Text>
             <Feather name="chevron-right" size={16} color={colors.warning} />
           </TouchableOpacity>
@@ -468,11 +424,11 @@ export default function AgendaSecretariaScreen() {
             style={styles.pedidos}
             activeOpacity={0.85}
             onPress={() => setPedidosAbertos(true)}
-            accessibilityLabel="Ver pedidos de aula dos alunos"
+            accessibilityLabel={tr("x.ver_pedidos_de_aula_dos_alunos")}
           >
             <Feather name="inbox" size={15} color={colors.primary} />
             <Text style={styles.pedidosTexto} numberOfLines={1}>
-              {pedidos.length === 1 ? "1 pedido de aula aguardando" : `${pedidos.length} pedidos de aula aguardando`}
+              {pedidos.length === 1 ? tr("x.1_pedido_de_aula_aguardando") : tr("x.pedidos_de_aula_aguardando", { v0: pedidos.length })}
             </Text>
             <Feather name="chevron-right" size={16} color={colors.primary} />
           </TouchableOpacity>
@@ -480,6 +436,7 @@ export default function AgendaSecretariaScreen() {
 
         {mesAberto ? (
           <Calendar
+            key={idioma}
             current={diaSelecionado}
             markedDates={markedDates}
             markingType="multi-dot"
@@ -525,7 +482,7 @@ export default function AgendaSecretariaScreen() {
 
         <View style={styles.countBadge}>
           <Text style={styles.countBadgeText}>
-            {totalAulas} {totalAulas === 1 ? "sessão" : "sessões"}
+            {totalAulas} {totalAulas === 1 ? tr("x.sessao") : tr("x.sessoes")}
           </Text>
         </View>
       </View>
@@ -541,7 +498,7 @@ export default function AgendaSecretariaScreen() {
           <Text style={styles.vazioTexto}>{erro}</Text>
 
           <TouchableOpacity style={styles.retryBtn} onPress={recarregar}>
-            <Text style={styles.retryText}>Tentar novamente</Text>
+            <Text style={styles.retryText}>{tr("x.tentar_novamente")}</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -568,9 +525,9 @@ export default function AgendaSecretariaScreen() {
               <View style={styles.emptyIconCircle}>
                 <Feather name="calendar" size={30} color={colors.primary} />
               </View>
-              <Text style={styles.emptyTitle}>Dia Livre de Aulas</Text>
+              <Text style={styles.emptyTitle}>{tr("x.dia_livre_de_aulas")}</Text>
               <Text style={styles.emptySubtitle}>
-                Não há sessões agendadas para esta data.
+                {tr("x.nao_ha_sessoes_agendadas_para_esta")}
               </Text>
               <TouchableOpacity
                 style={styles.emptyActionBtn}
@@ -578,7 +535,7 @@ export default function AgendaSecretariaScreen() {
                 activeOpacity={0.8}
               >
                 <Feather name="plus" size={15} color="#fff" />
-                <Text style={styles.emptyActionText}>Agendar Aula</Text>
+                <Text style={styles.emptyActionText}>{tr("x.agendar_aula")}</Text>
               </TouchableOpacity>
             </View>
           }
@@ -591,7 +548,7 @@ export default function AgendaSecretariaScreen() {
           style={styles.fabIa}
           onPress={() => setIaAberta(true)}
           activeOpacity={0.85}
-          accessibilityLabel="OneIA - Assistente de Inteligência Artificial"
+          accessibilityLabel={tr("x.oneia_assistente_de_inteligencia_artificia")}
         >
           <Image
             source={require("../../assets/logo_staroneia.png")}
@@ -604,7 +561,7 @@ export default function AgendaSecretariaScreen() {
           style={styles.fab}
           onPress={() => setAcoesAbertas(true)}
           activeOpacity={0.85}
-          accessibilityLabel="Adicionar Aula"
+          accessibilityLabel={tr("x.adicionar_aula")}
         >
           <Feather name="plus" size={24} color="#fff" />
         </TouchableOpacity>
@@ -618,7 +575,7 @@ export default function AgendaSecretariaScreen() {
 
       <SelectSheet
         visible={filtroAberto === "sala"}
-        titulo="Filtrar por sala"
+        titulo={tr("x.filtrar_por_sala")}
         opcoes={opcoesSala}
         valor={idSala}
         onSelecionar={setIdSala}
@@ -627,7 +584,7 @@ export default function AgendaSecretariaScreen() {
 
       <SelectSheet
         visible={filtroAberto === "professor"}
-        titulo="Filtrar por professor"
+        titulo={tr("x.filtrar_por_professor")}
         opcoes={opcoesProfessor}
         valor={idProfessor}
         onSelecionar={setIdProfessor}
@@ -640,12 +597,12 @@ export default function AgendaSecretariaScreen() {
         selecionadoId={alunoFiltro?.id ?? null}
         onSelecionar={(u) => setAlunoFiltro({ id: u.id, nome: u.nome })}
         onFechar={() => setFiltroAberto(null)}
-        opcaoTodos={{ rotulo: "Todos os alunos", onEscolher: () => setAlunoFiltro(null) }}
+        opcaoTodos={{ rotulo: tr("x.todos_os_alunos"), onEscolher: () => setAlunoFiltro(null) }}
       />
 
       <SelectSheet
         visible={pendenciasAbertas}
-        titulo="Aulas sem professor"
+        titulo={tr("x.aulas_sem_professor")}
         opcoes={pendencias.map((p) => ({
           label: `${dataHoraCurta(p.dataHoraAula)} · ${p.descricaoAula} · ${p.professorAusente} ausente · prazo ${dataHoraCurta(p.prazo)}`,
           value: String(p.agendamentoId),
@@ -709,11 +666,11 @@ export default function AgendaSecretariaScreen() {
 
       <SelectSheet
         visible={acoesAbertas}
-        titulo="O que deseja criar?"
+        titulo={tr("x.o_que_deseja_criar")}
         opcoes={[
-          { label: "Nova aula", value: "aula" },
+          { label: tr("x.nova_aula"), value: "aula" },
 
-          { label: "Definir ausência", value: "ausencia" },
+          { label: tr("x.definir_ausencia"), value: "ausencia" },
         ]}
         valor=""
         onSelecionar={(valor) => {

@@ -29,6 +29,7 @@ import {
   diaDeDataHora,
 } from "@/utils/utils";
 
+import { tr, useIdioma } from "@/i18n";
 interface Props {
   visible: boolean;
   agendamento: Agendamento | null;
@@ -67,6 +68,7 @@ export default function AulaSheet({
   onAlterado,
 }: Props) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   const [aba, setAba] = useState<"informacoes" | "alunos">("informacoes");
@@ -140,10 +142,10 @@ export default function AulaSheet({
         delete next[alunoId];
         return next;
       });
-      notify.success("Observação salva!");
+      notify.success(tr("x.observacao_salva"));
     } catch (error) {
       console.warn("Aviso ao salvar observação:", error);
-      notify.error("Erro ao salvar observação.");
+      notify.error(tr("x.erro_ao_salvar_observacao"));
     } finally {
       setSalvandoObs(null);
     }
@@ -151,22 +153,22 @@ export default function AulaSheet({
 
   function excluirAula() {
     Alert.alert(
-      "Deletar aula?",
-      "Tem certeza que deseja deletar esta aula? Esta ação não pode ser desfeita.",
+      tr("x.deletar_aula"),
+      tr("x.tem_certeza_que_deseja_deletar_esta"),
       [
-        { text: "Cancelar", style: "cancel" },
+        { text: tr("x.cancelar"), style: "cancel" },
         {
-          text: "Sim, deletar",
+          text: tr("x.sim_deletar"),
           style: "destructive",
           onPress: async () => {
             try {
               await api.delete(`api/agendamentos/${agendamento!.id}`);
-              notify.success("Aula deletada com sucesso.");
+              notify.success(tr("x.aula_deletada_com_sucesso"));
               onFechar();
               onAlterado();
             } catch (error) {
               console.warn("Aviso ao deletar aula:", error);
-              notify.error("Não foi possível deletar a aula. Tente novamente.");
+              notify.error(tr("x.nao_foi_possivel_deletar_a_aula"));
             }
           },
         },
@@ -246,7 +248,7 @@ export default function AulaSheet({
                   },
                 ]}
               >
-                Informações
+                {tr("x.informacoes")}
               </Text>
             </TouchableOpacity>
 
@@ -291,11 +293,11 @@ export default function AulaSheet({
                   styles={styles}
                   colors={colors}
                   icone="user"
-                  rotulo="Professor"
+                  rotulo={tr("x.professor")}
                   valor={
                     agendamento.professorNome ||
                     agendamento.professor ||
-                    "Não informado"
+                    tr("x.nao_informado")
                   }
                 />
 
@@ -303,17 +305,17 @@ export default function AulaSheet({
                   styles={styles}
                   colors={colors}
                   icone="clock"
-                  rotulo="Horário"
-                  valor={`${inicio}h às ${somarHoras(inicio, 1)}h`}
+                  rotulo={tr("x.horario")}
+                  valor={tr("x.h_as_h", { v0: inicio, v1: somarHoras(inicio, 1) })}
                 />
 
                 <Linha
                   styles={styles}
                   colors={colors}
                   icone="map-pin"
-                  rotulo="Sala"
+                  rotulo={tr("x.sala")}
                   valor={
-                    agendamento.salaNome || agendamento.sala || "Não informada"
+                    agendamento.salaNome || agendamento.sala || tr("x.nao_informada")
                   }
                 />
 
@@ -321,7 +323,7 @@ export default function AulaSheet({
                   styles={styles}
                   colors={colors}
                   icone="hash"
-                  rotulo="Especialidade"
+                  rotulo={tr("x.especialidade")}
                   valor={agendamento.especialidade}
                 />
 
@@ -331,7 +333,7 @@ export default function AulaSheet({
                     onPress={onEditar}
                   >
                     <Feather name="edit-2" size={16} color="#fff" />
-                    <Text style={styles.btnEditarTexto}>Editar aula</Text>
+                    <Text style={styles.btnEditarTexto}>{tr("x.editar_aula")}</Text>
                   </TouchableOpacity>
                 )}
 
@@ -340,7 +342,7 @@ export default function AulaSheet({
             ) : alunos.length === 0 ? (
               <View style={styles.vazio}>
                 <Feather name="users" size={28} color={colors.textMuted} />
-                <Text style={styles.vazioTexto}>Nenhum aluno nesta aula.</Text>
+                <Text style={styles.vazioTexto}>{tr("x.nenhum_aluno_nesta_aula")}</Text>
               </View>
             ) : (
               alunos.map((aluno) => {
@@ -388,7 +390,7 @@ export default function AulaSheet({
                             [aluno.id]: !aberto,
                           }));
                         }}
-                        accessibilityLabel={aberto ? `Ocultar informações de ${aluno.nome}` : `Ver informações de ${aluno.nome}`}
+                        accessibilityLabel={aberto ? tr("x.ocultar_informacoes_de", { v0: aluno.nome }) : tr("x.ver_informacoes_de", { v0: aluno.nome })}
                       >
                         <Feather
                           name={aberto ? "eye-off" : "eye"}
@@ -418,7 +420,7 @@ export default function AulaSheet({
                                   [aluno.id]: v,
                                 }))
                               }
-                              placeholder="Observação sobre o aluno..."
+                              placeholder={tr("x.observacao_sobre_o_aluno")}
                               placeholderTextColor={colors.inputPlaceholder}
                               multiline
                               textAlignVertical="top"
@@ -436,7 +438,7 @@ export default function AulaSheet({
                                 }
                               >
                                 <Text style={styles.obsBtnCancelarTexto}>
-                                  Cancelar
+                                  {tr("x.cancelar")}
                                 </Text>
                               </TouchableOpacity>
 
@@ -455,7 +457,7 @@ export default function AulaSheet({
                                   />
                                 ) : (
                                   <Text style={styles.obsBtnSalvarTexto}>
-                                    Salvar
+                                    {tr("x.salvar")}
                                   </Text>
                                 )}
                               </TouchableOpacity>
@@ -464,7 +466,7 @@ export default function AulaSheet({
                         ) : (
                           <View style={styles.obsLeitura}>
                             <Text style={styles.obsTexto}>
-                              {obs || "Sem observações."}
+                              {obs || tr("x.sem_observacoes")}
                             </Text>
 
                             <TouchableOpacity
@@ -489,9 +491,9 @@ export default function AulaSheet({
                           <TouchableOpacity
                             style={styles.btnEvidencias}
                             onPress={() => setPesquisa(aluno)}
-                            accessibilityLabel={`Pesquisar evidências para ${aluno.nome}`}
+                            accessibilityLabel={tr("x.pesquisar_evidencias_para", { v0: aluno.nome })}
                           >
-                            <Text style={styles.btnEvidenciasTexto}>✨ Pesquisar evidências</Text>
+                            <Text style={styles.btnEvidenciasTexto}>{tr("x.pesquisar_evidencias")}</Text>
                           </TouchableOpacity>
                         )}
                       </View>
@@ -573,24 +575,24 @@ function DiagnosticosAluno({
   return (
     <View style={styles.diagBox}>
       <View style={styles.diagTopo}>
-        <Text style={styles.diagRotulo}>Diagnósticos</Text>
+        <Text style={styles.diagRotulo}>{tr("x.diagnosticos")}</Text>
         <TouchableOpacity
           style={[styles.diagNovo, { backgroundColor: cor }]}
           onPress={onNovo}
-          accessibilityLabel="Novo diagnóstico"
+          accessibilityLabel={tr("x.novo_diagnostico")}
         >
           <Feather name="plus" size={13} color="#fff" />
-          <Text style={styles.diagNovoTexto}>Novo</Text>
+          <Text style={styles.diagNovoTexto}>{tr("x.novo")}</Text>
         </TouchableOpacity>
       </View>
       {estado === "carregando" ? (
         <ActivityIndicator size="small" color={cor} style={{ alignSelf: "flex-start" }} />
       ) : estado === "erro" ? (
         <TouchableOpacity onPress={onTentar}>
-          <Text style={styles.diagTexto}>Não foi possível carregar. Toque para tentar de novo.</Text>
+          <Text style={styles.diagTexto}>{tr("x.nao_foi_possivel_carregar_toque_para")}</Text>
         </TouchableOpacity>
       ) : estado.length === 0 ? (
-        <Text style={styles.diagTexto}>Nenhum diagnóstico registrado.</Text>
+        <Text style={styles.diagTexto}>{tr("x.nenhum_diagnostico_registrado")}</Text>
       ) : (
         estado.map((d) => (
           <Text key={d.id} style={styles.diagTexto}>

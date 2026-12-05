@@ -6,6 +6,7 @@ import type { ConflitoAusencia, ProfessorResumo } from "@/types/agenda";
 import { conflitosApi, dataHoraCurta, mensagemErro } from "@/services/conflitos";
 import { notify } from "@/utils/notify";
 
+import { tr, useIdioma } from "@/i18n";
 interface Props {
   conflito: ConflitoAusencia;
   /** Secretaria e admin designam o substituto ou cancelam; o professor só vê o aviso. */
@@ -16,6 +17,7 @@ interface Props {
 /** Alerta da aula sem professor: prazo, substitutos livres com troca em um toque e cancelamento. */
 export default function AlertaAusencia({ conflito, podeGerenciar, onResolvido }: Props) {
   const { colors } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors), [colors]);
   const [substitutos, setSubstitutos] = useState<ProfessorResumo[] | null>(null);
   const [erroLista, setErroLista] = useState(false);
@@ -37,10 +39,10 @@ export default function AlertaAusencia({ conflito, podeGerenciar, onResolvido }:
     setEnviando(p.id);
     try {
       await conflitosApi.substituir(conflito.id, p.id);
-      notify.success(`${p.nome} vai dar a aula. Os alunos foram avisados.`, "Substituto designado");
+      notify.success(tr("x.vai_dar_a_aula_os_alunos", { v0: p.nome }), tr("x.substituto_designado"));
       onResolvido();
     } catch (e) {
-      notify.error(mensagemErro(e, "Não foi possível designar o substituto."));
+      notify.error(mensagemErro(e, tr("x.nao_foi_possivel_designar_o_substituto")));
     } finally {
       setEnviando(null);
     }
@@ -54,10 +56,10 @@ export default function AlertaAusencia({ conflito, podeGerenciar, onResolvido }:
     setEnviando("cancelar");
     try {
       await conflitosApi.cancelar(conflito.id);
-      notify.success("Aula cancelada. Os alunos foram avisados e o crédito voltou ao pacote.", "Aula cancelada");
+      notify.success(tr("x.aula_cancelada_os_alunos_foram_avisados"), tr("x.aula_cancelada"));
       onResolvido();
     } catch (e) {
-      notify.error(mensagemErro(e, "Não foi possível cancelar a aula."));
+      notify.error(mensagemErro(e, tr("x.nao_foi_possivel_cancelar_a_aula")));
     } finally {
       setEnviando(null);
     }
@@ -67,25 +69,25 @@ export default function AlertaAusencia({ conflito, podeGerenciar, onResolvido }:
     <View style={styles.caixa}>
       <View style={styles.topo}>
         <Feather name="alert-triangle" size={16} color={colors.warning} />
-        <Text style={styles.titulo}>Aula sem professor</Text>
+        <Text style={styles.titulo}>{tr("x.aula_sem_professor")}</Text>
       </View>
       <Text style={styles.texto}>
         {conflito.professorAusente} estará ausente neste horário.{" "}
         {podeGerenciar
-          ? `Designe um substituto até ${dataHoraCurta(conflito.prazo)}; sem substituto, a aula é cancelada e o crédito volta aos alunos.`
-          : `A secretaria tem até ${dataHoraCurta(conflito.prazo)} para designar um substituto; sem substituto, a aula é cancelada.`}
+          ? tr("x.designe_um_substituto_ate_sem_substituto", { v0: dataHoraCurta(conflito.prazo) })
+          : tr("x.a_secretaria_tem_ate_para_designar", { v0: dataHoraCurta(conflito.prazo) })}
       </Text>
 
       {podeGerenciar ? (
         <>
-          <Text style={styles.subtitulo}>Professores livres neste horário</Text>
+          <Text style={styles.subtitulo}>{tr("x.professores_livres_neste_horario")}</Text>
           {erroLista ? (
-            <Text style={styles.textoMudo}>Não foi possível carregar os professores.</Text>
+            <Text style={styles.textoMudo}>{tr("x.nao_foi_possivel_carregar_os_professores")}</Text>
           ) : substitutos === null ? (
             <ActivityIndicator color={colors.warning} style={styles.carregando} />
           ) : substitutos.length === 0 ? (
             <Text style={styles.textoMudo}>
-              Nenhum professor da especialidade está livre neste horário. Você pode remarcar a aula em "Editar aula" ou cancelá-la.
+              {tr("x.nenhum_professor_livre_remarque")}
             </Text>
           ) : (
             substitutos.map((p) => (
@@ -104,7 +106,7 @@ export default function AlertaAusencia({ conflito, podeGerenciar, onResolvido }:
                 {enviando === p.id ? (
                   <ActivityIndicator size="small" color={colors.primary} />
                 ) : (
-                  <Text style={styles.designar}>Designar</Text>
+                  <Text style={styles.designar}>{tr("x.designar")}</Text>
                 )}
               </TouchableOpacity>
             ))
@@ -120,7 +122,7 @@ export default function AlertaAusencia({ conflito, podeGerenciar, onResolvido }:
               <ActivityIndicator size="small" color={colors.danger} />
             ) : (
               <Text style={styles.cancelarTexto}>
-                {confirmarCancelamento ? "Toque de novo para confirmar o cancelamento" : "Cancelar a aula agora"}
+                {confirmarCancelamento ? tr("x.toque_de_novo_para_confirmar_o") : tr("x.cancelar_a_aula_agora")}
               </Text>
             )}
           </TouchableOpacity>

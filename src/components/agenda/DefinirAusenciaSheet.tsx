@@ -29,6 +29,7 @@ import {
   HORA_FIM,
 } from "@/utils/utils";
 
+import { tr, useIdioma } from "@/i18n";
 interface Props {
   visible: boolean;
   professores: ProfessorResumo[];
@@ -50,6 +51,7 @@ export default function DefinirAusenciaSheet({
   onCriada,
 }: Props) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   const ehSecretaria = professorFixo === undefined;
@@ -93,24 +95,24 @@ export default function DefinirAusenciaSheet({
   async function salvar() {
     if (ehSecretaria && !professorId) {
       notify.warning(
-        "Por favor selecione um professor.",
-        "Professor obrigatório",
+        tr("x.por_favor_selecione_um_professor"),
+        tr("x.professor_obrigatorio"),
       );
       return;
     }
 
     if (!motivo.trim()) {
       notify.warning(
-        "Por favor informe o motivo da ausência.",
-        "Motivo obrigatório",
+        tr("x.por_favor_informe_o_motivo_da"),
+        tr("x.motivo_obrigatorio"),
       );
       return;
     }
 
     if (!dataInicio || !horaInicio || !dataFim || !horaFim) {
       notify.warning(
-        "Preencha data e hora de início e fim.",
-        "Datas inválidas",
+        tr("x.preencha_data_e_hora_de_inicio"),
+        tr("x.datas_invalidas"),
       );
       return;
     }
@@ -120,8 +122,8 @@ export default function DefinirAusenciaSheet({
 
     if (dataHoraParaData(fimStr) <= dataHoraParaData(inicioStr)) {
       notify.warning(
-        "O fim da ausência deve ser depois do início.",
-        "Período inválido",
+        tr("x.o_fim_da_ausencia_deve_ser"),
+        tr("x.periodo_invalido"),
       );
       return;
     }
@@ -147,8 +149,8 @@ export default function DefinirAusenciaSheet({
         if (sobrepoe) {
           setSalvando(false);
           notify.warning(
-            "Já existe uma ausência registrada que sobrepõe esse período. Ajuste as datas.",
-            "Conflito de ausência",
+            tr("x.ja_existe_uma_ausencia_registrada_que"),
+            tr("x.conflito_de_ausencia"),
           );
           return;
         }
@@ -156,14 +158,14 @@ export default function DefinirAusenciaSheet({
         console.warn("Não foi possível verificar ausências existentes:", err);
       }
 
-      Alert.alert("Tem certeza?", "Deseja realmente definir essa ausência?", [
+      Alert.alert(tr("x.tem_certeza"), tr("x.deseja_realmente_definir_essa_ausencia"), [
         {
-          text: "Cancelar",
+          text: tr("x.cancelar"),
           style: "cancel",
           onPress: () => setSalvando(false),
         },
         {
-          text: "Sim, confirmar",
+          text: tr("x.sim_confirmar"),
           onPress: async () => {
             try {
               await api.post("api/ausencias", {
@@ -175,7 +177,7 @@ export default function DefinirAusenciaSheet({
                 motivo,
               });
 
-              notify.success("Ausência definida com sucesso!");
+              notify.success(tr("x.ausencia_definida_com_sucesso"));
               onFechar();
               onCriada(professorId);
             } catch (error: any) {
@@ -185,7 +187,7 @@ export default function DefinirAusenciaSheet({
                 (typeof data === "string"
                   ? data
                   : data?.message || data?.erro) ||
-                  "Erro ao salvar ausência. Verifique os dados e tente novamente.",
+                  tr("x.erro_ao_salvar_ausencia_verifique_os"),
               );
             } finally {
               setSalvando(false);
@@ -195,7 +197,7 @@ export default function DefinirAusenciaSheet({
       ]);
     } catch (error) {
       console.warn("Aviso ao definir ausência:", error);
-      notify.error("Erro ao salvar ausência. Tente novamente.");
+      notify.error(tr("x.erro_ao_salvar_ausencia_tente_novamente"));
       setSalvando(false);
     }
   }
@@ -233,7 +235,7 @@ export default function DefinirAusenciaSheet({
           <View style={styles.handle} />
 
           <View style={styles.header}>
-            <Text style={styles.titulo}>Definir ausência</Text>
+            <Text style={styles.titulo}>{tr("x.definir_ausencia")}</Text>
 
             <TouchableOpacity style={styles.iconBtn} onPress={onFechar}>
               <Feather name="x" size={20} color={colors.textSecondary} />
@@ -244,7 +246,7 @@ export default function DefinirAusenciaSheet({
             {ehSecretaria && (
               <View style={styles.campo}>
                 <Text style={styles.label}>
-                  Professor<Text style={styles.obrigatorio}> *</Text>
+                  {tr("x.professor")}<Text style={styles.obrigatorio}> *</Text>
                 </Text>
 
                 <TouchableOpacity
@@ -259,7 +261,7 @@ export default function DefinirAusenciaSheet({
                       !professorId && styles.placeholder,
                     ]}
                   >
-                    {nomeProfessor || "Selecione um professor"}
+                    {nomeProfessor || tr("x.selecione_um_professor")}
                   </Text>
 
                   <Feather name="chevron-down" size={17} color={colors.textSecondary} />
@@ -270,7 +272,7 @@ export default function DefinirAusenciaSheet({
             <View style={styles.linha}>
               <View style={styles.flex1}>
                 <Text style={styles.label}>
-                  Data de início<Text style={styles.obrigatorio}> *</Text>
+                  {tr("x.data_de_inicio")}<Text style={styles.obrigatorio}> *</Text>
                 </Text>
 
                 {Platform.OS === "web" ? (
@@ -280,7 +282,7 @@ export default function DefinirAusenciaSheet({
                       valor={dataInicio}
                       onMudar={(iso) => escolherData("inicio", iso)}
                       cor={colors.inputText}
-                      rotulo="Data de início"
+                      rotulo={tr("x.data_de_inicio")}
                     />
                   </View>
                 ) : (
@@ -296,14 +298,14 @@ export default function DefinirAusenciaSheet({
                       !dataInicio && styles.placeholder,
                     ]}
                   >
-                    {formatarDataBr(dataInicio) || "dd/mm/aaaa"}
+                    {formatarDataBr(dataInicio) || tr("x.formato_data")}
                   </Text>
                 </TouchableOpacity>
                 )}
               </View>
 
               <View style={styles.horaBox}>
-                <Text style={styles.label}>Hora</Text>
+                <Text style={styles.label}>{tr("x.hora")}</Text>
 
                 <TouchableOpacity
                   style={styles.campoBotao}
@@ -324,7 +326,7 @@ export default function DefinirAusenciaSheet({
             <View style={styles.linha}>
               <View style={styles.flex1}>
                 <Text style={styles.label}>
-                  Data de fim<Text style={styles.obrigatorio}> *</Text>
+                  {tr("x.data_de_fim")}<Text style={styles.obrigatorio}> *</Text>
                 </Text>
 
                 {Platform.OS === "web" ? (
@@ -335,7 +337,7 @@ export default function DefinirAusenciaSheet({
                       minimo={dataInicio}
                       onMudar={(iso) => escolherData("fim", iso)}
                       cor={colors.inputText}
-                      rotulo="Data de fim"
+                      rotulo={tr("x.data_de_fim")}
                     />
                   </View>
                 ) : (
@@ -348,14 +350,14 @@ export default function DefinirAusenciaSheet({
                   <Text
                     style={[styles.campoValor, !dataFim && styles.placeholder]}
                   >
-                    {formatarDataBr(dataFim) || "dd/mm/aaaa"}
+                    {formatarDataBr(dataFim) || tr("x.formato_data")}
                   </Text>
                 </TouchableOpacity>
                 )}
               </View>
 
               <View style={styles.horaBox}>
-                <Text style={styles.label}>Hora</Text>
+                <Text style={styles.label}>{tr("x.hora")}</Text>
 
                 <TouchableOpacity
                   style={styles.campoBotao}
@@ -371,19 +373,19 @@ export default function DefinirAusenciaSheet({
             </View>
 
             <Text style={styles.aviso}>
-              Ausências podem ser definidas entre 07:00 e 22:00.
+              {tr("x.ausencias_podem_ser_definidas_entre_07")}
             </Text>
 
             <View style={styles.campo}>
               <Text style={styles.label}>
-                Motivo<Text style={styles.obrigatorio}> *</Text>
+                {tr("x.motivo")}<Text style={styles.obrigatorio}> *</Text>
               </Text>
 
               <TextInput
                 style={styles.textarea}
                 value={motivo}
                 onChangeText={setMotivo}
-                placeholder="Descreva o motivo da ausência..."
+                placeholder={tr("x.descreva_o_motivo_da_ausencia")}
                 placeholderTextColor={colors.inputPlaceholder}
                 multiline
                 textAlignVertical="top"
@@ -400,7 +402,7 @@ export default function DefinirAusenciaSheet({
               ) : (
                 <>
                   <Feather name="check" size={17} color="#fff" />
-                  <Text style={styles.btnSalvarTexto}>Definir ausência</Text>
+                  <Text style={styles.btnSalvarTexto}>{tr("x.definir_ausencia")}</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -429,7 +431,7 @@ export default function DefinirAusenciaSheet({
 
       <SelectSheet
         visible={campoAberto === "professor"}
-        titulo="Professor"
+        titulo={tr("x.professor")}
         opcoes={opcoesProfessor}
         valor={professorId}
         onSelecionar={setProfessorId}
@@ -438,7 +440,7 @@ export default function DefinirAusenciaSheet({
 
       <SelectSheet
         visible={campoAberto === "horaInicio"}
-        titulo="Hora de início"
+        titulo={tr("x.hora_de_inicio")}
         opcoes={opcoesHorario}
         valor={horaInicio}
         onSelecionar={setHoraInicio}
@@ -447,7 +449,7 @@ export default function DefinirAusenciaSheet({
 
       <SelectSheet
         visible={campoAberto === "horaFim"}
-        titulo="Hora de fim"
+        titulo={tr("x.hora_de_fim")}
         opcoes={opcoesHorario}
         valor={horaFim}
         onSelecionar={setHoraFim}

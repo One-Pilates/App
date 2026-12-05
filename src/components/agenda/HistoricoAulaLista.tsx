@@ -5,6 +5,7 @@ import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
 import type { HistoricoAula } from "@/types/agenda";
 import { conflitosApi } from "@/services/conflitos";
 
+import { tr, useIdioma } from "@/i18n";
 const ICONES: Record<HistoricoAula["acao"], keyof typeof Feather.glyphMap> = {
   CONFLITO_AUSENCIA: "alert-triangle",
   PROFESSOR_TROCADO: "repeat",
@@ -20,6 +21,7 @@ function quando(iso: string) {
 /** Quem trocou o professor, cancelou ou resolveu o alerta da aula, e por quê. Some quando não há registro. */
 export default function HistoricoAulaLista({ agendamentoId, versao }: { agendamentoId: number; versao?: unknown }) {
   const { colors } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors), [colors]);
   const [itens, setItens] = useState<HistoricoAula[]>([]);
 
@@ -38,7 +40,7 @@ export default function HistoricoAulaLista({ agendamentoId, versao }: { agendame
 
   return (
     <View style={styles.caixa}>
-      <Text style={styles.titulo}>Histórico da aula</Text>
+      <Text style={styles.titulo}>{tr("x.historico_da_aula")}</Text>
       {itens.map((h) => (
         <View key={h.id} style={styles.item}>
           <Feather name={ICONES[h.acao] ?? "info"} size={14} color={colors.textSecondary} style={styles.icone} />

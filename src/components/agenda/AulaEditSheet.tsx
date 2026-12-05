@@ -26,6 +26,7 @@ import {
   horariosDisponiveis,
 } from "@/utils/utils";
 
+import { tr, useIdioma } from "@/i18n";
 interface Props {
   visible: boolean;
   agendamento: Agendamento | null;
@@ -57,6 +58,7 @@ export default function AulaEditSheet({
   onSalvo,
 }: Props) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   const [professores, setProfessores] = useState<ProfessorResumo[]>([]);
@@ -135,7 +137,7 @@ export default function AulaEditSheet({
       .catch((err) => {
         console.warn("Aviso ao carregar dados da edição:", err);
         notify.error(
-          "Erro ao carregar dados. Algumas opções podem estar indisponíveis.",
+          tr("x.erro_ao_carregar_dados_algumas_opcoes"),
         );
       })
       .finally(() => setCarregando(false));
@@ -162,14 +164,14 @@ export default function AulaEditSheet({
       };
 
       await api.patch(`api/agendamentos/${agendamento!.id}`, payload);
-      notify.success("Aula atualizada com sucesso!");
+      notify.success(tr("x.aula_atualizada_com_sucesso"));
       onSalvo();
     } catch (error: any) {
       console.warn("Aviso ao salvar aula:", error?.response?.data);
       const data = error?.response?.data;
       notify.error(
         (typeof data === "string" ? data : data?.message || data?.erro) ||
-          "Erro ao salvar alterações.",
+          tr("x.erro_ao_salvar_alteracoes"),
       );
     } finally {
       setSalvando(false);
@@ -223,7 +225,7 @@ export default function AulaEditSheet({
           <View style={styles.handle} />
 
           <View style={styles.header}>
-            <Text style={styles.titulo}>Editar aula</Text>
+            <Text style={styles.titulo}>{tr("x.editar_aula")}</Text>
 
             <TouchableOpacity style={styles.iconBtn} onPress={onFechar}>
               <Feather name="x" size={20} color={colors.textSecondary} />
@@ -239,21 +241,21 @@ export default function AulaEditSheet({
               <CampoSelecaoItem
                 styles={styles}
                 colors={colors}
-                rotulo="Horário"
+                rotulo={tr("x.horario")}
                 icone="clock"
-                valor={horario ? `${horario}h` : "Selecione"}
+                valor={horario ? `${horario}h` : tr("x.selecione")}
                 onPress={() => setCampoAberto("horario")}
               />
 
               <CampoSelecaoItem
                 styles={styles}
                 colors={colors}
-                rotulo="Especialidade"
+                rotulo={tr("x.especialidade")}
                 icone="hash"
                 valor={nomeDe(
                   opcoesEspecialidade,
                   especialidadeId,
-                  "Selecione",
+                  tr("x.selecione"),
                 )}
                 onPress={() => setCampoAberto("especialidade")}
               />
@@ -261,18 +263,18 @@ export default function AulaEditSheet({
               <CampoSelecaoItem
                 styles={styles}
                 colors={colors}
-                rotulo="Sala"
+                rotulo={tr("x.sala")}
                 icone="map-pin"
-                valor={nomeDe(opcoesSala, salaId, "Selecione")}
+                valor={nomeDe(opcoesSala, salaId, tr("x.selecione"))}
                 onPress={() => setCampoAberto("sala")}
               />
 
               <CampoSelecaoItem
                 styles={styles}
                 colors={colors}
-                rotulo="Professor"
+                rotulo={tr("x.professor")}
                 icone="user"
-                valor={nomeDe(opcoesProfessor, professorId, "Selecione")}
+                valor={nomeDe(opcoesProfessor, professorId, tr("x.selecione"))}
                 onPress={() => setCampoAberto("professor")}
               />
 
@@ -284,18 +286,18 @@ export default function AulaEditSheet({
                   onPress={() => setCampoAberto("aluno")}
                 >
                   <Feather name="user-plus" size={14} color={colors.primary} />
-                  <Text style={styles.btnAdicionarTexto}>Adicionar</Text>
+                  <Text style={styles.btnAdicionarTexto}>{tr("x.adicionar")}</Text>
                 </TouchableOpacity>
               </View>
 
               {alunos.length === 0 ? (
-                <Text style={styles.semAlunos}>Nenhum aluno na aula.</Text>
+                <Text style={styles.semAlunos}>{tr("x.nenhum_aluno_na_aula")}</Text>
               ) : (
                 alunos.map((aluno) => (
                   <View key={aluno.id} style={styles.alunoChip}>
                     <Text style={styles.alunoNome} numberOfLines={1}>
                       {aluno.nome}
-                      {aluno.alunoComLimitacoesFisicas ? " · PCD" : ""}
+                      {aluno.alunoComLimitacoesFisicas ? tr("x.pcd") : ""}
                     </Text>
 
                     <TouchableOpacity
@@ -317,7 +319,7 @@ export default function AulaEditSheet({
                   <View style={styles.avisoPacoteTitulo}>
                     <Feather name="alert-triangle" size={16} color={isDark ? "#fcd34d" : "#92400e"} />
                     <Text style={styles.avisoPacoteTituloTexto}>
-                      Aluno sem aulas disponíveis no pacote
+                      {tr("x.aluno_sem_aulas_disponiveis_no_pacote")}
                     </Text>
                   </View>
                   {avisosPacote.map((a) => (
@@ -326,7 +328,7 @@ export default function AulaEditSheet({
                     </Text>
                   ))}
                   <Text style={styles.avisoPacoteRodape}>
-                    Você ainda pode salvar: a aula fica além do pacote até a secretaria ajustar o saldo.
+                    {tr("x.voce_ainda_pode_salvar_a_aula")}
                   </Text>
                 </View>
               )}
@@ -341,7 +343,7 @@ export default function AulaEditSheet({
                 ) : (
                   <>
                     <Feather name="save" size={17} color="#fff" />
-                    <Text style={styles.btnSalvarTexto}>Salvar alterações</Text>
+                    <Text style={styles.btnSalvarTexto}>{tr("x.salvar_alteracoes")}</Text>
                   </>
                 )}
               </TouchableOpacity>
@@ -352,7 +354,7 @@ export default function AulaEditSheet({
 
       <SelectSheet
         visible={campoAberto === "horario"}
-        titulo="Horário"
+        titulo={tr("x.horario")}
         opcoes={opcoesHorario}
         valor={horario}
         onSelecionar={setHorario}
@@ -361,7 +363,7 @@ export default function AulaEditSheet({
 
       <SelectSheet
         visible={campoAberto === "especialidade"}
-        titulo="Especialidade"
+        titulo={tr("x.especialidade")}
         opcoes={opcoesEspecialidade}
         valor={especialidadeId}
         onSelecionar={setEspecialidadeId}
@@ -370,7 +372,7 @@ export default function AulaEditSheet({
 
       <SelectSheet
         visible={campoAberto === "sala"}
-        titulo="Sala"
+        titulo={tr("x.sala")}
         opcoes={opcoesSala}
         valor={salaId}
         onSelecionar={setSalaId}
@@ -379,7 +381,7 @@ export default function AulaEditSheet({
 
       <SelectSheet
         visible={campoAberto === "professor"}
-        titulo="Professor"
+        titulo={tr("x.professor")}
         opcoes={opcoesProfessor}
         valor={professorId}
         onSelecionar={setProfessorId}
@@ -388,7 +390,7 @@ export default function AulaEditSheet({
 
       <SelectSheet
         visible={campoAberto === "aluno"}
-        titulo="Adicionar aluno"
+        titulo={tr("x.adicionar_aluno")}
         opcoes={opcoesAluno}
         valor=""
         onSelecionar={(valor) => {

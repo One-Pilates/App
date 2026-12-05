@@ -22,6 +22,7 @@ import {
   saudeApi,
 } from "@/services/saude";
 
+import { tr, useIdioma } from "@/i18n";
 interface Props {
   alunoId: number;
   /** A lista de evidências salvas só é liberada pelo backend para administrador e professor. */
@@ -35,6 +36,7 @@ interface Props {
  */
 export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   const [diagnosticos, setDiagnosticos] = useState<Diagnostico[]>([]);
@@ -56,7 +58,7 @@ export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
       setDiagnosticos(diags || []);
       setEvidencias(evs || []);
     } catch {
-      setErro("Não foi possível carregar os dados de saúde do aluno.");
+      setErro(tr("x.nao_foi_possivel_carregar_os_dados_4"));
     } finally {
       setCarregando(false);
     }
@@ -84,23 +86,23 @@ export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
       await saudeApi.atualizarDiagnostico(alunoId, d.id, { ativo: d.ativo === false });
       carregar();
     } catch {
-      notify.error("Não foi possível alterar o diagnóstico.");
+      notify.error(tr("x.nao_foi_possivel_alterar_o_diagnostico"));
     }
   }
 
   function excluir(d: Diagnostico) {
-    Alert.alert("Excluir diagnóstico?", `"${d.condicao}" será removido da ficha do aluno.`, [
-      { text: "Cancelar", style: "cancel" },
+    Alert.alert(tr("x.excluir_diagnostico"), tr("x.sera_removido_da_ficha_do_aluno", { v0: d.condicao }), [
+      { text: tr("x.cancelar"), style: "cancel" },
       {
-        text: "Excluir",
+        text: tr("x.excluir"),
         style: "destructive",
         onPress: async () => {
           try {
             await saudeApi.excluirDiagnostico(alunoId, d.id);
-            notify.success("Diagnóstico excluído.");
+            notify.success(tr("x.diagnostico_excluido"));
             carregar();
           } catch {
-            notify.error("Não foi possível excluir o diagnóstico.");
+            notify.error(tr("x.nao_foi_possivel_excluir_o_diagnostico"));
           }
         },
       },
@@ -108,17 +110,17 @@ export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
   }
 
   function removerEvidencia(e: EvidenciaSalva) {
-    Alert.alert("Remover estudo salvo?", "O estudo deixa de aparecer na ficha do aluno.", [
-      { text: "Cancelar", style: "cancel" },
+    Alert.alert(tr("x.remover_estudo_salvo"), "O estudo deixa de aparecer na ficha do aluno.", [
+      { text: tr("x.cancelar"), style: "cancel" },
       {
-        text: "Remover",
+        text: tr("x.remover"),
         style: "destructive",
         onPress: async () => {
           try {
             await saudeApi.removerEvidencia(alunoId, e.id);
             carregar();
           } catch {
-            notify.error("Não foi possível remover o estudo.");
+            notify.error(tr("x.nao_foi_possivel_remover_o_estudo"));
           }
         },
       },
@@ -127,7 +129,7 @@ export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
 
   function abrirLink(link: string) {
     if (!linkPermitido(link)) return;
-    Linking.openURL(link).catch(() => notify.error("Não foi possível abrir o link."));
+    Linking.openURL(link).catch(() => notify.error(tr("x.nao_foi_possivel_abrir_o_link")));
   }
 
   function renderDiagnostico(d: Diagnostico) {
@@ -140,21 +142,21 @@ export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
           <Text style={[styles.itemTitulo, styles.flex1]}>{d.condicao}</Text>
           {inativo && (
             <View style={styles.seloInativo}>
-              <Text style={styles.seloInativoTexto}>Resolvido</Text>
+              <Text style={styles.seloInativoTexto}>{tr("x.resolvido")}</Text>
             </View>
           )}
         </View>
         {!!detalhes && <Text style={styles.itemMeta}>{detalhes}</Text>}
         {!!d.descricao && <Text style={styles.itemTexto}>{d.descricao}</Text>}
-        {!!registro && <Text style={styles.itemRodape}>Registrado por {registro}</Text>}
+        {!!registro && <Text style={styles.itemRodape}>{tr("x.registrado_por")} {registro}</Text>}
         <View style={styles.acoes}>
           <TouchableOpacity style={styles.acao} onPress={() => abrirEdicao(d)}>
             <Feather name="edit-2" size={13} color={colors.primary} />
-            <Text style={styles.acaoTexto}>Editar</Text>
+            <Text style={styles.acaoTexto}>{tr("x.editar")}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.acao} onPress={() => alternarAtivo(d)}>
             <Feather name={inativo ? "rotate-ccw" : "check-circle"} size={13} color={colors.primary} />
-            <Text style={styles.acaoTexto}>{inativo ? "Reativar" : "Marcar resolvido"}</Text>
+            <Text style={styles.acaoTexto}>{inativo ? tr("x.reativar") : tr("x.marcar_resolvido")}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.acaoPerigo} onPress={() => excluir(d)}>
             <Feather name="trash-2" size={13} color={colors.danger} />
@@ -169,10 +171,10 @@ export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
       <View style={styles.card}>
         <View style={styles.cardHeader}>
           <Feather name="clipboard" size={18} color={colors.primary} />
-          <Text style={[styles.cardTitle, styles.flex1]}>Diagnósticos</Text>
-          <TouchableOpacity style={styles.btnNovo} onPress={abrirNovo} accessibilityLabel="Novo diagnóstico">
+          <Text style={[styles.cardTitle, styles.flex1]}>{tr("x.diagnosticos")}</Text>
+          <TouchableOpacity style={styles.btnNovo} onPress={abrirNovo} accessibilityLabel={tr("x.novo_diagnostico")}>
             <Feather name="plus" size={14} color="#fff" />
-            <Text style={styles.btnNovoTexto}>Novo</Text>
+            <Text style={styles.btnNovoTexto}>{tr("x.novo")}</Text>
           </TouchableOpacity>
         </View>
 
@@ -183,11 +185,11 @@ export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
             <Text style={styles.erro}>{erro} Toque para tentar de novo.</Text>
           </TouchableOpacity>
         ) : diagnosticos.length === 0 ? (
-          <Text style={styles.vazio}>Nenhum diagnóstico registrado.</Text>
+          <Text style={styles.vazio}>{tr("x.nenhum_diagnostico_registrado")}</Text>
         ) : (
           <>
             {ativos.map(renderDiagnostico)}
-            {inativos.length > 0 && <Text style={styles.subtitulo}>Histórico</Text>}
+            {inativos.length > 0 && <Text style={styles.subtitulo}>{tr("x.historico")}</Text>}
             {inativos.map(renderDiagnostico)}
           </>
         )}
@@ -197,13 +199,13 @@ export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
         <View style={styles.card}>
           <View style={styles.cardHeader}>
             <Feather name="bookmark" size={18} color={colors.primary} />
-            <Text style={styles.cardTitle}>Evidências salvas</Text>
+            <Text style={styles.cardTitle}>{tr("x.evidencias_salvas")}</Text>
           </View>
           {carregando ? (
             <ActivityIndicator color={colors.primary} style={{ paddingVertical: 12 }} />
           ) : evidencias.length === 0 ? (
             <Text style={styles.vazio}>
-              Nenhum estudo salvo. O professor salva estudos pela pesquisa de evidências, na agenda.
+              {tr("x.nenhum_estudo_salvo_o_professor_salva")}
             </Text>
           ) : (
             evidencias.map((e) => (
@@ -214,7 +216,7 @@ export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
                 </Text>
                 {!!e.nota && <Text style={styles.itemTexto}>{e.nota}</Text>}
                 <Text style={styles.itemRodape}>
-                  Salvo por {[e.salvoPor, dataCurta(e.salvoEm)].filter(Boolean).join(" em ")}
+                  {tr("x.salvo_por")} {[e.salvoPor, dataCurta(e.salvoEm)].filter(Boolean).join(" em ")}
                 </Text>
                 <View style={styles.acoes}>
                   <TouchableOpacity
@@ -224,7 +226,7 @@ export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
                     accessibilityLabel={`Abrir o estudo ${e.titulo}`}
                   >
                     <Feather name="external-link" size={13} color={colors.primary} />
-                    <Text style={styles.acaoTexto}>Abrir estudo</Text>
+                    <Text style={styles.acaoTexto}>{tr("x.abrir_estudo")}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity style={styles.acaoPerigo} onPress={() => removerEvidencia(e)}>
                     <Feather name="trash-2" size={13} color={colors.danger} />

@@ -1,6 +1,7 @@
 import axios from "axios";
 import api from "./api";
 
+import { tr } from "@/i18n";
 /** Pesquisa na base de evidências (NF-01): até 5 estudos da PubMed e sugestões de exercícios. */
 
 export type StatusPesquisaEvidencia = "OK" | "SEM_RESULTADOS" | "SEM_TERMO_CLINICO" | "URGENCIA";
@@ -66,11 +67,11 @@ export async function pesquisarEvidencias(
     const resposta = axios.isAxiosError(err) ? err.response : undefined;
     const erro = new Error(
       status === 403
-        ? "Você não tem acesso aos dados de saúde deste aluno."
+        ? tr("x.voce_nao_tem_acesso_aos_dados")
         : mensagemDoBackend(resposta?.data) ||
             (resposta
-              ? "Não foi possível pesquisar a base de evidências."
-              : "Não foi possível falar com o servidor."),
+              ? tr("x.nao_foi_possivel_pesquisar_a_base")
+              : tr("x.nao_foi_possivel_falar_com_o")),
     ) as Error & { status?: number };
     erro.status = status;
     throw erro;
@@ -85,7 +86,7 @@ export function tomDoStatus(status: StatusPesquisaEvidencia | undefined): "ok" |
 }
 
 export function tituloDoEstudo(estudo: EstudoEvidencia): string {
-  return estudo.tituloArtigo || estudo.tituloEstudo || "Estudo sem título";
+  return estudo.tituloArtigo || estudo.tituloEstudo || tr("x.estudo_sem_titulo");
 }
 
 /** Só links da PubMed ou do ClinicalTrials.gov são abertos (os mesmos que o backend aceita salvar). */

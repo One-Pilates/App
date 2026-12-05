@@ -14,6 +14,7 @@ import { Ausencia } from "@/types/agenda";
 import { useTheme, ThemeColors } from "@/contexts/ThemeContext";
 import { formatarDataBr, horaDeDataHora } from "@/utils/utils";
 
+import { tr, useIdioma } from "@/i18n";
 interface Props {
   visible: boolean;
   ausencia: Ausencia | null;
@@ -30,25 +31,26 @@ export default function AusenciaSheet({
   onExcluida,
 }: Props) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   if (!ausencia) return null;
 
   function excluir() {
-    Alert.alert("Excluir ausência?", "Esta ação não pode ser desfeita.", [
-      { text: "Cancelar", style: "cancel" },
+    Alert.alert(tr("x.excluir_ausencia"), tr("x.esta_acao_nao_pode_ser_desfeita"), [
+      { text: tr("x.cancelar"), style: "cancel" },
       {
-        text: "Sim, excluir",
+        text: tr("x.sim_excluir"),
         style: "destructive",
         onPress: async () => {
           try {
             await api.delete(`api/ausencias/${ausencia!.id}`);
-            notify.success("Ausência excluída com sucesso!");
+            notify.success(tr("x.ausencia_excluida_com_sucesso"));
             onFechar();
             onExcluida();
           } catch (error) {
             console.warn("Aviso ao excluir ausência:", error);
-            notify.error("Erro ao excluir ausência. Tente novamente.");
+            notify.error(tr("x.erro_ao_excluir_ausencia_tente_novamente"));
           }
         },
       },
@@ -79,7 +81,7 @@ export default function AusenciaSheet({
                 <Feather name="slash" size={18} color={colors.textSecondary} />
               </View>
 
-              <Text style={styles.titulo}>Ausência do professor</Text>
+              <Text style={styles.titulo}>{tr("x.ausencia_do_professor")}</Text>
             </View>
 
             <TouchableOpacity style={styles.iconBtn} onPress={onFechar}>
@@ -89,16 +91,16 @@ export default function AusenciaSheet({
 
           <View style={styles.body}>
             <View style={styles.bloco}>
-              <Text style={styles.rotulo}>Motivo</Text>
+              <Text style={styles.rotulo}>{tr("x.motivo")}</Text>
               <Text style={styles.valor}>
-                {ausencia.motivo || "Não informado"}
+                {ausencia.motivo || tr("x.nao_informado")}
               </Text>
             </View>
 
             <View style={styles.linha}>
               <View style={styles.linhaRotulo}>
                 <Feather name="calendar" size={14} color={colors.textSecondary} />
-                <Text style={styles.rotulo}>Início</Text>
+                <Text style={styles.rotulo}>{tr("x.inicio")}</Text>
               </View>
 
               <Text style={styles.valorLinha}>
@@ -110,7 +112,7 @@ export default function AusenciaSheet({
             <View style={styles.linha}>
               <View style={styles.linhaRotulo}>
                 <Feather name="clock" size={14} color={colors.textSecondary} />
-                <Text style={styles.rotulo}>Fim</Text>
+                <Text style={styles.rotulo}>{tr("x.fim")}</Text>
               </View>
 
               <Text style={styles.valorLinha}>
@@ -122,7 +124,7 @@ export default function AusenciaSheet({
             {podeExcluir && (
               <TouchableOpacity style={styles.btnExcluir} onPress={excluir}>
                 <Feather name="trash-2" size={16} color="#fff" />
-                <Text style={styles.btnExcluirTexto}>Excluir ausência</Text>
+                <Text style={styles.btnExcluirTexto}>{tr("x.excluir_ausencia_2")}</Text>
               </TouchableOpacity>
             )}
           </View>

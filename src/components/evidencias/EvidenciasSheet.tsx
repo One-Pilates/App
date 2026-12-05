@@ -26,6 +26,7 @@ import {
 } from "@/services/evidencias";
 import { Diagnostico, nomeRegiao, saudeApi } from "@/services/saude";
 
+import { tr, useIdioma } from "@/i18n";
 const MAX_REFINAMENTOS = 3;
 
 interface Props {
@@ -51,6 +52,7 @@ export default function EvidenciasSheet({
   onFechar,
 }: Props) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   const [resultado, setResultado] = useState<PesquisaEvidenciaResposta | null>(null);
@@ -77,7 +79,7 @@ export default function EvidenciasSheet({
         setResultado(dados);
       } catch (e) {
         setResultado(null);
-        setErro(e instanceof Error ? e.message : "Não foi possível pesquisar a base de evidências.");
+        setErro(e instanceof Error ? e.message : tr("x.nao_foi_possivel_pesquisar_a_base"));
       } finally {
         setCarregando(false);
       }
@@ -114,9 +116,9 @@ export default function EvidenciasSheet({
     try {
       await saudeApi.salvarEvidencia(alunoId, estudo);
       setSalvos((s) => ({ ...s, [estudo.link]: true }));
-      notify.success("Estudo salvo no perfil do aluno.");
+      notify.success(tr("x.estudo_salvo_no_perfil_do_aluno"));
     } catch {
-      notify.error("Não foi possível salvar o estudo.");
+      notify.error(tr("x.nao_foi_possivel_salvar_o_estudo"));
     } finally {
       setSalvando(null);
     }
@@ -124,7 +126,7 @@ export default function EvidenciasSheet({
 
   function abrir(link: string) {
     if (!linkPermitido(link)) return;
-    Linking.openURL(link).catch(() => notify.error("Não foi possível abrir o link."));
+    Linking.openURL(link).catch(() => notify.error(tr("x.nao_foi_possivel_abrir_o_link")));
   }
 
   const tom = tomDoStatus(resultado?.status);
@@ -154,15 +156,15 @@ export default function EvidenciasSheet({
 
           <View style={styles.header}>
             <View style={styles.flex1}>
-              <Text style={styles.selo}>✨ Pesquisar evidências</Text>
+              <Text style={styles.selo}>{tr("x.pesquisar_evidencias")}</Text>
               <Text style={styles.subtitulo} numberOfLines={1}>
-                Estudos para <Text style={styles.negrito}>{nomeAluno}</Text>
+                {tr("x.estudos_para")} <Text style={styles.negrito}>{nomeAluno}</Text>
               </Text>
             </View>
             <TouchableOpacity
               style={styles.iconBtn}
               onPress={onFechar}
-              accessibilityLabel="Fechar pesquisa de evidências"
+              accessibilityLabel={tr("x.fechar_pesquisa_de_evidencias")}
             >
               <Feather name="x" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
@@ -171,7 +173,7 @@ export default function EvidenciasSheet({
           <ScrollView style={styles.body} keyboardShouldPersistTaps="handled">
             {diagnosticos.length > 0 && (
               <View style={styles.diagnosticos}>
-                <Text style={styles.rotulo}>Diagnósticos considerados</Text>
+                <Text style={styles.rotulo}>{tr("x.diagnosticos_considerados")}</Text>
                 {diagnosticos.map((d) => (
                   <Text key={d.id} style={styles.diagnosticoTexto}>
                     • {d.condicao}
@@ -184,7 +186,7 @@ export default function EvidenciasSheet({
             {carregando && (
               <View style={styles.carregando} accessibilityRole="progressbar">
                 <ActivityIndicator color={colors.primary} />
-                <Text style={styles.carregandoTexto}>Pesquisando na base de evidências…</Text>
+                <Text style={styles.carregandoTexto}>{tr("x.pesquisando_na_base_de_evidencias")}</Text>
               </View>
             )}
 
@@ -198,7 +200,7 @@ export default function EvidenciasSheet({
             {!carregando && !!erro && (
               <TouchableOpacity style={styles.btnTentar} onPress={() => pesquisar(null)}>
                 <Feather name="refresh-cw" size={14} color={colors.primary} />
-                <Text style={styles.btnTentarTexto}>Tentar de novo</Text>
+                <Text style={styles.btnTentarTexto}>{tr("x.tentar_de_novo")}</Text>
               </TouchableOpacity>
             )}
 
@@ -220,7 +222,7 @@ export default function EvidenciasSheet({
 
                 {!!resultado.resumoIA && (
                   <View style={styles.secao}>
-                    <Text style={styles.secaoTitulo}>Resumo</Text>
+                    <Text style={styles.secaoTitulo}>{tr("x.resumo")}</Text>
                     <Text style={styles.paragrafo}>{resultado.resumoIA}</Text>
                   </View>
                 )}
@@ -245,7 +247,7 @@ export default function EvidenciasSheet({
 
                 {(resultado.sugestoesExercicios?.length ?? 0) > 0 && (
                   <View style={styles.secao}>
-                    <Text style={styles.secaoTitulo}>Sugestões de exercícios</Text>
+                    <Text style={styles.secaoTitulo}>{tr("x.sugestoes_de_exercicios")}</Text>
                     {resultado.sugestoesExercicios!.map((s, i) => (
                       <SugestaoCard key={`${s.nome}-${i}`} sugestao={s} styles={styles} />
                     ))}
@@ -261,13 +263,13 @@ export default function EvidenciasSheet({
           <View style={styles.rodape}>
             {refinamentos >= MAX_REFINAMENTOS ? (
               <Text style={styles.limite}>
-                Limite de {MAX_REFINAMENTOS} refinamentos atingido para esta consulta.
+                {tr("x.limite_de")} {MAX_REFINAMENTOS} refinamentos atingido para esta consulta.
               </Text>
             ) : (
               <View style={styles.inputLinha}>
                 <TextInput
                   style={styles.input}
-                  placeholder="Refine a pesquisa (ex.: foco em fortalecimento do core)"
+                  placeholder={tr("x.refine_a_pesquisa_ex_foco_em")}
                   placeholderTextColor={colors.inputPlaceholder}
                   value={complemento}
                   onChangeText={setComplemento}
@@ -279,7 +281,7 @@ export default function EvidenciasSheet({
                   style={[styles.btnBuscar, (!complemento.trim() || carregando) && styles.btnDesabilitado]}
                   onPress={refinar}
                   disabled={!complemento.trim() || carregando}
-                  accessibilityLabel="Pesquisar de novo"
+                  accessibilityLabel={tr("x.pesquisar_de_novo")}
                 >
                   <Feather name="search" size={16} color="#fff" />
                 </TouchableOpacity>
@@ -321,7 +323,7 @@ function EstudoCard({
         <View style={styles.flex1}>
           <Text style={styles.cardTitulo}>{tituloDoEstudo(estudo)}</Text>
           <Text style={styles.cardMeta}>
-            {estudo.tipoReferencia || "Estudo"}
+            {estudo.tipoReferencia || tr("x.estudo")}
             {estudo.ano ? ` · ${estudo.ano}` : ""}
           </Text>
         </View>
@@ -333,7 +335,7 @@ function EstudoCard({
       )}
       {longo && (
         <TouchableOpacity onPress={() => setAberto((v) => !v)}>
-          <Text style={styles.verMais}>{aberto ? "ver menos" : "ver mais"}</Text>
+          <Text style={styles.verMais}>{aberto ? tr("x.ver_menos") : tr("x.ver_mais")}</Text>
         </TouchableOpacity>
       )}
       <View style={styles.cardAcoes}>
@@ -344,7 +346,7 @@ function EstudoCard({
           accessibilityLabel={`Abrir o estudo ${tituloDoEstudo(estudo)}`}
         >
           <Feather name="external-link" size={14} color={colors.primary} />
-          <Text style={styles.btnAcaoTexto}>Abrir estudo</Text>
+          <Text style={styles.btnAcaoTexto}>{tr("x.abrir_estudo")}</Text>
         </TouchableOpacity>
         {onSalvar && (
           <TouchableOpacity
@@ -357,7 +359,7 @@ function EstudoCard({
             ) : (
               <Feather name="bookmark" size={14} color={colors.primary} />
             )}
-            <Text style={styles.btnAcaoTexto}>{salvo ? "Salvo no perfil" : "Salvar no perfil"}</Text>
+            <Text style={styles.btnAcaoTexto}>{salvo ? tr("x.salvo_no_perfil") : tr("x.salvar_no_perfil")}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -379,14 +381,14 @@ function SugestaoCard({
         <Text style={[styles.cardTitulo, styles.flex1]}>{sugestao.nome}</Text>
         <View style={[styles.seloSugestao, apoiada ? styles.seloApoiada : styles.seloGeral]}>
           <Text style={[styles.seloSugestaoTexto, apoiada ? styles.seloApoiadaTexto : styles.seloGeralTexto]}>
-            {apoiada ? `Apoiado no estudo ${sugestao.estudoApoio}` : "Sugestão da IA"}
+            {apoiada ? tr("x.apoiado_no_estudo", { v0: sugestao.estudoApoio }) : tr("x.sugestao_da_ia")}
           </Text>
         </View>
       </View>
       {!!sugestao.descricao && <Text style={styles.paragrafo}>{sugestao.descricao}</Text>}
       {!!sugestao.cuidados && (
         <Text style={styles.cuidados}>
-          <Text style={styles.negrito}>Cuidados: </Text>
+          <Text style={styles.negrito}>{tr("x.cuidados")} </Text>
           {sugestao.cuidados}
         </Text>
       )}

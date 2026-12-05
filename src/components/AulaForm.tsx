@@ -36,11 +36,12 @@ import {
   somarHoras,
 } from "@/utils/utils";
 
-const ETAPAS = [
-  { label: "Data e Hora" },
-  { label: "Turma" },
-  { label: "Alunos" },
-  { label: "Confirmação" },
+import { tr, useIdioma } from "@/i18n";
+const ETAPAS = () => [
+  { label: tr("x.data_e_hora") },
+  { label: tr("x.turma") },
+  { label: tr("x.alunos") },
+  { label: tr("x.confirmacao") },
 ];
 
 type CampoAberto =
@@ -72,6 +73,7 @@ export default function AulaForm({
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   const [etapaAtual, setEtapaAtual] = useState(1);
@@ -138,7 +140,7 @@ export default function AulaForm({
       })
       .catch((error) => {
         console.warn("Aviso ao carregar dados:", error);
-        notify.error("Não foi possível carregar os dados. Tente novamente.");
+        notify.error(tr("x.nao_foi_possivel_carregar_os_dados"));
       });
   }, []);
 
@@ -184,7 +186,7 @@ export default function AulaForm({
     if (!selecionada) return;
 
     if (ehFimDeSemana(selecionada)) {
-      notify.warning("Aulas não podem ser agendadas aos sábados e domingos.");
+      notify.warning(tr("x.aulas_nao_podem_ser_agendadas_aos"));
       return;
     }
 
@@ -195,16 +197,16 @@ export default function AulaForm({
   function validarEtapa(): boolean {
     const novos: Erros = {};
     if (etapaAtual === 1) {
-      if (!data) novos.data = "Data é obrigatória";
-      if (!horario) novos.horario = "Horário é obrigatório";
+      if (!data) novos.data = tr("x.data_e_obrigatoria");
+      if (!horario) novos.horario = tr("x.horario_e_obrigatorio");
     }
     if (etapaAtual === 2) {
-      if (!especialidadeId) novos.especialidade = "Especialidade é obrigatória";
-      if (!salaId) novos.sala = "Sala é obrigatória";
-      if (!professorId) novos.professor = "Professor é obrigatório";
+      if (!especialidadeId) novos.especialidade = tr("x.especialidade_e_obrigatoria");
+      if (!salaId) novos.sala = tr("x.sala_e_obrigatoria");
+      if (!professorId) novos.professor = tr("x.professor_e_obrigatorio");
     }
     if (etapaAtual === 3) {
-      if (alunos.length === 0) novos.alunos = "Selecione pelo menos um aluno";
+      if (alunos.length === 0) novos.alunos = tr("x.selecione_pelo_menos_um_aluno");
     }
 
     setErros(novos);
@@ -213,7 +215,7 @@ export default function AulaForm({
 
   function proximaEtapa() {
     if (!validarEtapa()) {
-      notify.warning("Preencha todos os campos obrigatórios.");
+      notify.warning(tr("x.preencha_todos_os_campos_obrigatorios"));
       return;
     }
     if (etapaAtual < 4) setEtapaAtual(etapaAtual + 1);
@@ -237,12 +239,12 @@ export default function AulaForm({
 
   function cancelar() {
     Alert.alert(
-      "Cancelar cadastro?",
+      tr("x.cancelar_cadastro"),
       "Tem certeza? Todos os dados serão perdidos.",
       [
-        { text: "Não, continuar", style: "cancel" },
+        { text: tr("x.nao_continuar"), style: "cancel" },
         {
-          text: "Sim, cancelar",
+          text: tr("x.sim_cancelar"),
           style: "destructive",
           onPress: () => {
             resetar();
@@ -279,7 +281,7 @@ export default function AulaForm({
       if (avisos.length > 0) {
         notify.warning(`Aula criada. ${avisos.join("\n")}`, "Pacote de aulas");
       } else {
-        notify.success("Aula criada com sucesso!");
+        notify.success(tr("x.aula_criada_com_sucesso"));
       }
 
       const destino = {
@@ -305,7 +307,7 @@ export default function AulaForm({
         (typeof resposta === "string"
           ? resposta
           : resposta?.erro || resposta?.message) ||
-          "Erro ao criar aula. Tente novamente.",
+          tr("x.erro_ao_criar_aula_tente_novamente"),
       );
     } finally {
       setCarregando(false);
@@ -357,17 +359,17 @@ export default function AulaForm({
             <Feather name="arrow-left" size={22} color={colors.text} />
           </TouchableOpacity>
 
-          <Text style={styles.title}>Criar aula</Text>
+          <Text style={styles.title}>{tr("x.criar_aula")}</Text>
 
           <View style={styles.stepBadge}>
             <Text style={styles.stepBadgeText}>
-              Etapa {etapaAtual} de {ETAPAS.length}
+              {tr("x.etapa_de", { v0: etapaAtual, v1: ETAPAS().length })}
             </Text>
           </View>
         </View>
 
         <StepIndicator
-          etapas={ETAPAS}
+          etapas={ETAPAS()}
           etapaAtual={etapaAtual}
           onIrParaEtapa={setEtapaAtual}
         />
@@ -384,12 +386,12 @@ export default function AulaForm({
             styles={styles}
             colors={colors}
             icone="calendar"
-            titulo="Quando será a aula?"
-            subtitulo="Selecione a data e o horário de início"
+            titulo={tr("x.quando_sera_a_aula")}
+            subtitulo={tr("x.selecione_a_data_e_o_horario")}
           >
             <View style={styles.campo}>
               <Text style={styles.label}>
-                Data<Text style={styles.obrigatorio}> *</Text>
+                {tr("x.data")}<Text style={styles.obrigatorio}> *</Text>
               </Text>
 
               <TouchableOpacity
@@ -400,7 +402,7 @@ export default function AulaForm({
                 <Feather name="calendar" size={17} color={colors.textSecondary} />
 
                 <Text style={[styles.campoValor, !data && styles.placeholder]}>
-                  {data ? formatarDataExtensa(data) : "Selecione a data"}
+                  {data ? formatarDataExtensa(data) : tr("x.selecione_a_data")}
                 </Text>
               </TouchableOpacity>
 
@@ -410,16 +412,16 @@ export default function AulaForm({
             </View>
 
             <CampoSelecao
-              label="Horário"
+              label={tr("x.horario")}
               icone="clock"
               obrigatorio
               valor={horario ? `${horario}h` : ""}
-              placeholder="Selecione um horário"
+              placeholder={tr("x.selecione_um_horario")}
               erro={erros.horario}
               dica={
                 horario
-                  ? `Duração de 1 hora — término às ${somarHoras(horario, 1)}h`
-                  : "As aulas duram 1 hora"
+                  ? tr("x.duracao_de_1_hora_termino_as", { v0: somarHoras(horario, 1) })
+                  : tr("x.as_aulas_duram_1_hora")
               }
               onPress={() => setCampoAberto("horario")}
             />
@@ -431,52 +433,52 @@ export default function AulaForm({
             styles={styles}
             colors={colors}
             icone="users"
-            titulo="Qual é a turma?"
-            subtitulo="Defina especialidade, sala e professor responsável"
+            titulo={tr("x.qual_e_a_turma")}
+            subtitulo={tr("x.defina_especialidade_sala_e_professor_resp")}
           >
             <CampoSelecao
-              label="Especialidade"
+              label={tr("x.especialidade")}
               icone="hash"
               obrigatorio
               valor={nomeDe(opcoesEspecialidade, especialidadeId)}
-              placeholder="Selecione uma especialidade"
+              placeholder={tr("x.selecione_uma_especialidade")}
               erro={erros.especialidade}
               onPress={() => setCampoAberto("especialidade")}
             />
 
             <CampoSelecao
-              label="Sala"
+              label={tr("x.sala")}
               icone="map-pin"
               obrigatorio
               valor={nomeDe(opcoesSala, salaId)}
               placeholder={
                 especialidadeId
-                  ? "Selecione uma sala"
-                  : "Selecione a especialidade primeiro"
+                  ? tr("x.selecione_uma_sala")
+                  : tr("x.selecione_a_especialidade_primeiro")
               }
               desabilitado={!especialidadeId}
               erro={erros.sala}
               dica={
                 !especialidadeId
-                  ? "Selecione a especialidade primeiro"
+                  ? tr("x.selecione_a_especialidade_primeiro")
                   : undefined
               }
               onPress={() => setCampoAberto("sala")}
             />
 
             <CampoSelecao
-              label="Professor"
+              label={tr("x.professor")}
               icone="user"
               obrigatorio
               valor={nomeDe(opcoesProfessor, professorId)}
               placeholder={
-                salaId ? "Selecione um professor" : "Selecione a sala primeiro"
+                salaId ? tr("x.selecione_um_professor") : tr("x.selecione_a_sala_primeiro")
               }
               desabilitado={!especialidadeId || !salaId}
               erro={erros.professor}
               dica={
                 especialidadeId && !salaId
-                  ? "Selecione a sala primeiro"
+                  ? tr("x.selecione_a_sala_primeiro")
                   : undefined
               }
               onPress={() => setCampoAberto("professor")}
@@ -489,8 +491,8 @@ export default function AulaForm({
             styles={styles}
             colors={colors}
             icone="user-plus"
-            titulo="Quais alunos participarão?"
-            subtitulo="Selecione os alunos da turma"
+            titulo={tr("x.quais_alunos_participarao")}
+            subtitulo={tr("x.selecione_os_alunos_da_turma")}
           >
             <TouchableOpacity
               style={styles.btnAdicionar}
@@ -498,7 +500,7 @@ export default function AulaForm({
               activeOpacity={0.8}
             >
               <Feather name="user-plus" size={16} color={colors.primary} />
-              <Text style={styles.btnAdicionarTexto}>Adicionar aluno</Text>
+              <Text style={styles.btnAdicionarTexto}>{tr("x.adicionar_aluno")}</Text>
             </TouchableOpacity>
 
             {erros.alunos ? (
@@ -506,7 +508,7 @@ export default function AulaForm({
             ) : null}
 
             <View style={styles.alunosHeader}>
-              <Text style={styles.label}>Alunos selecionados</Text>
+              <Text style={styles.label}>{tr("x.alunos_selecionados")}</Text>
 
               {alunos.length > 0 && (
                 <View style={styles.contador}>
@@ -517,14 +519,14 @@ export default function AulaForm({
 
             {alunos.length === 0 ? (
               <Text style={styles.semAlunos}>
-                Nenhum aluno adicionado ainda
+                {tr("x.nenhum_aluno_adicionado_ainda")}
               </Text>
             ) : (
               alunos.map((aluno) => (
                 <View key={aluno.id} style={styles.alunoChip}>
                   <Text style={styles.alunoNome} numberOfLines={1}>
                     {aluno.nome}
-                    {aluno.alunoComLimitacoesFisicas ? " · PCD" : ""}
+                    {aluno.alunoComLimitacoesFisicas ? tr("x.pcd") : ""}
                   </Text>
 
                   <TouchableOpacity
@@ -546,8 +548,8 @@ export default function AulaForm({
             styles={styles}
             colors={colors}
             icone="check-circle"
-            titulo="Confirme os dados"
-            subtitulo="Revise as informações antes de criar a aula"
+            titulo={tr("x.confirme_os_dados")}
+            subtitulo={tr("x.revise_as_informacoes_antes_de_criar")}
           >
             <View style={styles.resumo}>
               <Text style={styles.resumoTitulo}>
@@ -562,25 +564,25 @@ export default function AulaForm({
               </Text>
             </View>
 
-            <Secao styles={styles} colors={colors} titulo="Data e Hora" onEditar={() => setEtapaAtual(1)}>
-              <Linha styles={styles} rotulo="Data" valor={formatarDataExtensa(data)} />
+            <Secao styles={styles} colors={colors} titulo={tr("x.data_e_hora")} onEditar={() => setEtapaAtual(1)}>
+              <Linha styles={styles} rotulo={tr("x.data")} valor={formatarDataExtensa(data)} />
               <Linha
                 styles={styles}
-                rotulo="Horário"
-                valor={`${horario}h às ${somarHoras(horario, 1)}h`}
+                rotulo={tr("x.horario")}
+                valor={tr("x.h_as_h", { v0: horario, v1: somarHoras(horario, 1) })}
               />
             </Secao>
 
-            <Secao styles={styles} colors={colors} titulo="Turma" onEditar={() => setEtapaAtual(2)}>
+            <Secao styles={styles} colors={colors} titulo={tr("x.turma")} onEditar={() => setEtapaAtual(2)}>
               <Linha
                 styles={styles}
-                rotulo="Especialidade"
+                rotulo={tr("x.especialidade")}
                 valor={nomeDe(opcoesEspecialidade, especialidadeId)}
               />
-              <Linha styles={styles} rotulo="Sala" valor={nomeDe(opcoesSala, salaId)} />
+              <Linha styles={styles} rotulo={tr("x.sala")} valor={nomeDe(opcoesSala, salaId)} />
               <Linha
                 styles={styles}
-                rotulo="Professor"
+                rotulo={tr("x.professor")}
                 valor={nomeDe(opcoesProfessor, professorId)}
               />
             </Secao>
@@ -608,7 +610,7 @@ export default function AulaForm({
             <View style={styles.avisoPacoteTitulo}>
               <Feather name="alert-triangle" size={16} color={isDark ? "#fcd34d" : "#92400e"} />
               <Text style={styles.avisoPacoteTituloTexto}>
-                Aluno sem aulas disponíveis no pacote
+                {tr("x.aluno_sem_aulas_disponiveis_no_pacote")}
               </Text>
             </View>
             {avisosPacote.map((a) => (
@@ -617,7 +619,7 @@ export default function AulaForm({
               </Text>
             ))}
             <Text style={styles.avisoPacoteRodape}>
-              Você ainda pode agendar: a aula fica além do pacote até a secretaria ajustar o saldo.
+              {tr("x.voce_ainda_pode_agendar_a_aula")}
             </Text>
           </View>
         )}
@@ -630,13 +632,13 @@ export default function AulaForm({
               disabled={carregando}
             >
               <Feather name="arrow-left" size={16} color={colors.textSecondary} />
-              <Text style={styles.btnVoltarTexto}>Voltar</Text>
+              <Text style={styles.btnVoltarTexto}>{tr("x.voltar")}</Text>
             </TouchableOpacity>
           )}
 
           {etapaAtual < 4 ? (
             <TouchableOpacity style={styles.btnProximo} onPress={proximaEtapa}>
-              <Text style={styles.btnProximoTexto}>Próximo</Text>
+              <Text style={styles.btnProximoTexto}>{tr("x.proximo")}</Text>
               <Feather name="arrow-right" size={16} color="#fff" />
             </TouchableOpacity>
           ) : (
@@ -650,7 +652,7 @@ export default function AulaForm({
               ) : (
                 <>
                   <Feather name="check" size={17} color="#fff" />
-                  <Text style={styles.btnCriarTexto}>Confirmar e criar</Text>
+                  <Text style={styles.btnCriarTexto}>{tr("x.confirmar_e_criar")}</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -670,7 +672,7 @@ export default function AulaForm({
 
       <SelectSheet
         visible={campoAberto === "horario"}
-        titulo="Horário"
+        titulo={tr("x.horario")}
         opcoes={opcoesHorario}
         valor={horario}
         onSelecionar={setHorario}
@@ -679,7 +681,7 @@ export default function AulaForm({
 
       <SelectSheet
         visible={campoAberto === "especialidade"}
-        titulo="Especialidade"
+        titulo={tr("x.especialidade")}
         opcoes={opcoesEspecialidade}
         valor={especialidadeId}
         onSelecionar={setEspecialidadeId}
@@ -688,7 +690,7 @@ export default function AulaForm({
 
       <SelectSheet
         visible={campoAberto === "sala"}
-        titulo="Sala"
+        titulo={tr("x.sala")}
         opcoes={opcoesSala}
         valor={salaId}
         onSelecionar={setSalaId}
@@ -697,7 +699,7 @@ export default function AulaForm({
 
       <SelectSheet
         visible={campoAberto === "professor"}
-        titulo="Professor"
+        titulo={tr("x.professor")}
         opcoes={opcoesProfessor}
         valor={professorId}
         onSelecionar={setProfessorId}
@@ -706,7 +708,7 @@ export default function AulaForm({
 
       <SelectSheet
         visible={campoAberto === "aluno"}
-        titulo="Adicionar aluno"
+        titulo={tr("x.adicionar_aluno")}
         opcoes={opcoesAluno}
         valor=""
         onSelecionar={(valor) => {
@@ -764,9 +766,9 @@ function ModalConflitos({
             </View>
 
             <View style={styles.flex1}>
-              <Text style={styles.modalTitulo}>Conflito de agendamento</Text>
+              <Text style={styles.modalTitulo}>{tr("x.conflito_de_agendamento")}</Text>
               <Text style={styles.modalSubtitulo}>
-                Foram encontrados conflitos. Deseja continuar mesmo assim?
+                {tr("x.foram_encontrados_conflitos_deseja_continu")}
               </Text>
             </View>
           </View>
@@ -785,7 +787,7 @@ function ModalConflitos({
               style={styles.modalBtnCancelar}
               onPress={onCancelar}
             >
-              <Text style={styles.modalBtnCancelarTexto}>Cancelar</Text>
+              <Text style={styles.modalBtnCancelarTexto}>{tr("x.cancelar")}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -794,7 +796,7 @@ function ModalConflitos({
               disabled={carregando}
             >
               <Text style={styles.modalBtnConfirmarTexto}>
-                Criar mesmo assim
+                {tr("x.criar_mesmo_assim")}
               </Text>
             </TouchableOpacity>
           </View>
@@ -857,7 +859,7 @@ function Secao({
 
         <TouchableOpacity style={styles.btnEditarMini} onPress={onEditar}>
           <Feather name="edit-2" size={12} color={colors.primary} />
-          <Text style={styles.btnEditarMiniTexto}>Editar</Text>
+          <Text style={styles.btnEditarMiniTexto}>{tr("x.editar")}</Text>
         </TouchableOpacity>
       </View>
 

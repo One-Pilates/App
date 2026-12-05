@@ -1,14 +1,29 @@
 import axios from 'axios';
 import api from './api';
+import { idiomaAtual, localeAtual, tr } from '@/i18n';
 import type { DashboardAluno } from './aluno';
 
 export const DASHBOARD_PERIODS = [
-  { value: 7, label: '7 dias' },
-  { value: 30, label: '30 dias' },
-  { value: 90, label: '90 dias' },
+  { value: 7, get label() { return tr('x.n_dias', { v0: 7 }); } },
+  { value: 30, get label() { return tr('x.n_dias', { v0: 30 }); } },
+  { value: 90, get label() { return tr('x.n_dias', { v0: 90 }); } },
 ] as const;
 
+/** Chaves internas dos dias (não exibir: use rotuloDiaCurto). */
 export const WEEKDAY_SHORT_LABELS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'] as const;
+
+const IDX_CURTO: Record<string, number> = { Dom: 0, Seg: 1, Ter: 2, Qua: 3, Qui: 4, Sex: 5, 'Sáb': 6 };
+
+function diaDaSemana(idx: number, formato: 'short' | 'long'): string {
+  // 07/01/2024 foi domingo
+  const t = new Date(2024, 0, 7 + idx).toLocaleDateString(localeAtual(), { weekday: formato });
+  return t.charAt(0).toUpperCase() + t.slice(1).replace(/\.$/, '');
+}
+
+/** Rótulos dos dias para os gráficos, no idioma atual. */
+export function rotulosDiasCurtos(): string[] {
+  return WEEKDAY_SHORT_LABELS.map((_, i) => diaDaSemana(i, 'short'));
+}
 
 export type TeacherDashboardResponse = {
   kpisProfessorDTO?: {
@@ -130,7 +145,9 @@ export function weekdayToShort(diaSemana: string | null | undefined): string | u
 }
 
 export function weekdayToLongPt(diaSemana: string | null | undefined): string {
-  return TO_LONG_PT[normalizeKey(diaSemana)] || '';
+  const curto = TO_SHORT[normalizeKey(diaSemana)];
+  if (!curto) return '';
+  return idiomaAtual() === 'pt' ? TO_LONG_PT[normalizeKey(diaSemana)] : diaDaSemana(IDX_CURTO[curto], 'long');
 }
 
 export function weeklySeries(dias: DiaItem[]): number[] {
@@ -148,15 +165,15 @@ export function weeklySeries(dias: DiaItem[]): number[] {
 export function dashboardErrorMessage(error: unknown, fallback: string): string {
   if (axios.isAxiosError(error)) {
     if (!error.response) {
-      return 'Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.';
+      return tr("x.nao_foi_possivel_conectar_ao_servidor_3");
     }
     const status = error.response.status;
     const data = error.response.data as { message?: string; erro?: string; error?: string } | string;
     const msg =
       typeof data === 'string' ? data : data?.message || data?.erro || data?.error;
-    if (status === 401) return 'Sessão expirada. Faça login novamente.';
-    if (status === 403) return 'Você não tem permissão para visualizar estes dados.';
-    if (status === 404) return 'Não foi possível localizar os dados do dashboard.';
+    if (status === 401) return tr("x.sessao_expirada_faca_login_novamente");
+    if (status === 403) return tr("x.voce_nao_tem_permissao_para_visualizar");
+    if (status === 404) return tr("x.nao_foi_possivel_localizar_os_dados");
     if (msg && msg.length < 240) return msg;
   }
   return fallback;

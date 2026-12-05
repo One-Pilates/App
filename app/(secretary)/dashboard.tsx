@@ -20,6 +20,7 @@ import { notify } from '@/utils/notify';
 import {
   DASHBOARD_PERIODS,
   WEEKDAY_SHORT_LABELS,
+  rotulosDiasCurtos,
   dashboardErrorMessage,
   getSecretaryDashboard,
   mapSecretaryDashboard,
@@ -34,14 +35,15 @@ import { Carregando, Erro } from '@/components/aluno/ui';
 import { useCarregar } from '@/hooks/useCarregar';
 import { paraISODate, somarDias } from '@/utils/studentUtils';
 
+import { tr, useIdioma, localeAtual } from "@/i18n";
 /** Visões do dashboard da gestão (NF-03): ninguém edita layout, só troca a visão e o usuário. */
 type Visao = 'geral' | 'professor' | 'aluno' | 'evidencias';
 
-const VISOES: { valor: Visao; rotulo: string }[] = [
-  { valor: 'geral', rotulo: 'Geral' },
-  { valor: 'professor', rotulo: 'Professor' },
-  { valor: 'aluno', rotulo: 'Aluno' },
-  { valor: 'evidencias', rotulo: 'Evidências' },
+const VISOES = (): { valor: Visao; rotulo: string }[] => [
+  { valor: 'geral', rotulo: tr("x.geral") },
+  { valor: 'professor', rotulo: tr("x.professor") },
+  { valor: 'aluno', rotulo: tr("x.aluno") },
+  { valor: 'evidencias', rotulo: tr("x.evidencias") },
 ];
 
 type Kpis = {
@@ -61,6 +63,7 @@ export default function DashboardScreen() {
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
+  const idioma = useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   const primeiroNome = user?.nome ? user.nome.split(' ')[0] : 'Bem-vindo';
@@ -68,16 +71,16 @@ export default function DashboardScreen() {
   const dataExtensa = useMemo(() => {
     try {
       const data = new Date();
-      const formatada = data.toLocaleDateString('pt-BR', {
+      const formatada = data.toLocaleDateString(localeAtual(), {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
       });
       return formatada.charAt(0).toUpperCase() + formatada.slice(1);
     } catch {
-      return 'Visão Geral';
+      return tr("x.visao_geral");
     }
-  }, []);
+  }, [idioma]);
 
   const [period, setPeriod] = useState(30);
   const [kpis, setKpis] = useState<Kpis>(EMPTY_KPIS);
@@ -175,34 +178,34 @@ export default function DashboardScreen() {
   }
 
   const chartData = {
-    labels: [...WEEKDAY_SHORT_LABELS],
+    labels: rotulosDiasCurtos(),
     datasets: [{ data: weekly }],
   };
 
   const cards = [
     {
-      label: 'Sessões',
+      label: tr("x.sessoes_2"),
       value: kpis.sessoes,
       isText: false,
     },
     {
-      label: 'Alunos',
+      label: tr("x.alunos"),
       value: kpis.alunos,
       isText: false,
     },
     {
-      label: 'Dia de pico',
+      label: tr("x.dia_de_pico"),
       value: kpis.diaMaior,
       isText: true,
     },
     {
-      label: 'Mais aulas',
+      label: tr("x.mais_aulas"),
       value: kpis.professorMaior,
       isText: true,
     },
   ];
 
-  const periodText = `últimos ${period} dias`;
+  const periodText = tr("x.ultimos_dias", { v0: period });
 
   return (
     <View style={styles.container}>
@@ -230,7 +233,7 @@ export default function DashboardScreen() {
         {/* Saudação e Data */}
         <View style={styles.greetingHeader}>
           <Text style={styles.dateText}>{dataExtensa}</Text>
-          <Text style={styles.greetingTitle}>Olá, {primeiroNome}</Text>
+          <Text style={styles.greetingTitle}>{tr("x.ola")} {primeiroNome}</Text>
         </View>
 
         {/* Seletor de visão (NF-03) */}
@@ -239,7 +242,7 @@ export default function DashboardScreen() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.visaoRow}
         >
-          {VISOES.map((v) => {
+          {VISOES().map((v) => {
             const ativa = v.valor === visao;
             return (
               <TouchableOpacity
@@ -264,7 +267,7 @@ export default function DashboardScreen() {
           >
             <Feather name={visao === 'professor' ? 'user' : 'users'} size={16} color={colors.primary} />
             <Text style={[styles.usuarioCampoTexto, !alvo && styles.usuarioCampoPlaceholder]} numberOfLines={1}>
-              {alvo?.nome || (visao === 'professor' ? 'Escolher professor' : 'Escolher aluno')}
+              {alvo?.nome || (visao === 'professor' ? tr("x.escolher_professor") : tr("x.escolher_aluno"))}
             </Text>
             <Feather name="chevron-down" size={18} color={colors.textMuted} />
           </TouchableOpacity>
@@ -274,11 +277,11 @@ export default function DashboardScreen() {
           <View style={styles.faixa}>
             <Feather name="eye" size={16} color={colors.primary} />
             <Text style={styles.faixaTexto}>
-              Você está vendo o dashboard de <Text style={styles.faixaNome}>{alvo.nome}</Text> (
+              {tr("x.voce_esta_vendo_o_dashboard_de")} <Text style={styles.faixaNome}>{alvo.nome}</Text> (
               {visao === 'professor' ? 'professor' : 'aluno'}). Somente leitura.
             </Text>
             <TouchableOpacity onPress={() => setVisao('geral')} hitSlop={8}>
-              <Text style={styles.faixaVoltar}>Voltar à visão geral</Text>
+              <Text style={styles.faixaVoltar}>{tr("x.voltar_a_visao_geral")}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -286,7 +289,7 @@ export default function DashboardScreen() {
         {(visao === 'geral' || (visao === 'professor' && alvo)) && (
           <>
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Métricas do Período</Text>
+              <Text style={styles.sectionTitle}>{tr("x.metricas_do_periodo")}</Text>
             </View>
 
             {/* Filtro de período */}
@@ -316,7 +319,7 @@ export default function DashboardScreen() {
             professorId={alvos.professor.id}
             period={period}
             refreshKey={refreshKey}
-            semDadosTexto={`${alvos.professor.nome} não possui aulas registradas nos ${periodText}.`}
+            semDadosTexto={tr("x.nao_possui_aulas_registradas_nos", { v0: alvos.professor.nome, v1: periodText })}
             onLoadingChange={setLoadingProfessor}
           />
         )}
@@ -342,7 +345,7 @@ export default function DashboardScreen() {
           <View style={styles.errorBox}>
             <Feather name="alert-triangle" size={20} color={colors.danger} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.noDataTitle}>Não foi possível carregar os dados</Text>
+              <Text style={styles.noDataTitle}>{tr("x.nao_foi_possivel_carregar_os_dados_3")}</Text>
               <Text style={styles.noDataText}>{error}</Text>
             </View>
           </View>
@@ -352,9 +355,9 @@ export default function DashboardScreen() {
           <View style={styles.noData}>
             <Feather name="info" size={20} color={colors.warning} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.noDataTitle}>Sem registros no período</Text>
+              <Text style={styles.noDataTitle}>{tr("x.sem_registros_no_periodo")}</Text>
               <Text style={styles.noDataText}>
-                Não há aulas registradas nos {periodText}.
+                {tr("x.nao_ha_aulas_registradas_nos")} {periodText}.
               </Text>
             </View>
           </View>
@@ -384,24 +387,24 @@ export default function DashboardScreen() {
 
         {/* Frequência por dia da semana */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Frequência por Dia da Semana</Text>
-          <Text style={styles.sectionSubtitle}>Distribuição de sessões de segunda a sexta</Text>
+          <Text style={styles.sectionTitle}>{tr("x.frequencia_por_dia_da_semana")}</Text>
+          <Text style={styles.sectionSubtitle}>{tr("x.distribuicao_de_sessoes_de_segunda_a")}</Text>
         </View>
         <View style={styles.chartCard}>
           <WeeklyBarChart data={chartData} height={190} />
           <View style={styles.chartFooter}>
             <Feather name="bar-chart-2" size={14} color={colors.textMuted} />
-            <Text style={styles.chartSubtitle}>Agendamentos ({periodText})</Text>
+            <Text style={styles.chartSubtitle}>{tr("x.agendamentos_periodo", { v0: periodText })}</Text>
           </View>
         </View>
 
         {/* Porcentagem de aulas por professor */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Porcentagem de aulas por professor</Text>
+          <Text style={styles.sectionTitle}>{tr("x.porcentagem_de_aulas_por_professor")}</Text>
         </View>
         <View style={[styles.chartCard, { alignItems: 'stretch' }]}>
           {pie.length === 0 ? (
-            <Text style={styles.chartSubtitle}>Sem dados para exibir.</Text>
+            <Text style={styles.chartSubtitle}>{tr("x.sem_dados_para_exibir")}</Text>
           ) : (
             pie.map((p, i) => (
               <View key={p.name} style={styles.profRow}>

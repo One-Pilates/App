@@ -7,12 +7,14 @@ import { mensagemDeErro } from "@/services/aluno";
 import { creditosApi, type CreditoModalidade } from "@/services/creditos";
 import CreditoCard from "@/components/creditos/CreditoCard";
 
+import { tr, useIdioma } from "@/i18n";
 /**
  * Créditos de aula do aluno no perfil (admin e secretária): ver por modalidade e ajustar o saldo com - / +
  * ou digitando o número. O crédito só vale para a própria modalidade.
  */
 export default function CreditosAlunoSecao({ alunoId }: { alunoId: number }) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   const [lista, setLista] = useState<CreditoModalidade[]>([]);
@@ -56,7 +58,7 @@ export default function CreditosAlunoSecao({ alunoId }: { alunoId: number }) {
     const texto = valorEditado(c).trim();
     const aulas = Number(texto);
     if (!/^\d+$/.test(texto) || !Number.isInteger(aulas)) {
-      notify.error("Informe um número inteiro de créditos (zero ou mais).");
+      notify.error(tr("x.informe_um_numero_inteiro_de_creditos"));
       return;
     }
     setSalvando(c.especialidadeId);
@@ -67,7 +69,7 @@ export default function CreditosAlunoSecao({ alunoId }: { alunoId: number }) {
         const { [c.especialidadeId]: _, ...resto } = s;
         return resto;
       });
-      notify.success(`${c.especialidade}: ${aulas} ${aulas === 1 ? "crédito" : "créditos"}.`);
+      notify.success(`${c.especialidade}: ${aulas} ${aulas === 1 ? tr("x.credito") : tr("x.creditos")}.`);
     } catch (e) {
       notify.error(mensagemDeErro(e, "Não foi possível salvar os créditos."));
     } finally {
@@ -79,10 +81,10 @@ export default function CreditosAlunoSecao({ alunoId }: { alunoId: number }) {
     <View style={styles.card}>
       <View style={styles.cardHeader}>
         <Feather name="credit-card" size={18} color={colors.primary} />
-        <Text style={styles.cardTitle}>Créditos de aula</Text>
+        <Text style={styles.cardTitle}>{tr("x.creditos_de_aula")}</Text>
       </View>
       <Text style={styles.dica}>
-        Cada crédito vale só para a sua modalidade. Ajuste o saldo com − e + ou digite o número e toque em Salvar.
+        {tr("x.cada_credito_vale_so_para_a")}
       </Text>
 
       {carregando ? (
@@ -91,7 +93,7 @@ export default function CreditosAlunoSecao({ alunoId }: { alunoId: number }) {
         <View style={{ gap: 8 }}>
           <Text style={styles.erro}>{erro}</Text>
           <TouchableOpacity onPress={carregar}>
-            <Text style={styles.link}>Tentar de novo</Text>
+            <Text style={styles.link}>{tr("x.tentar_de_novo")}</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -102,11 +104,11 @@ export default function CreditosAlunoSecao({ alunoId }: { alunoId: number }) {
             return (
               <CreditoCard key={c.especialidadeId} credito={c}>
                 <View style={styles.editor}>
-                  <Text style={styles.editorRotulo}>Saldo</Text>
+                  <Text style={styles.editorRotulo}>{tr("x.saldo")}</Text>
                   <TouchableOpacity
                     style={styles.passo}
                     onPress={() => mudar(c, -1)}
-                    accessibilityLabel={`Tirar um crédito de ${c.especialidade}`}
+                    accessibilityLabel={tr("x.tirar_um_credito_de", { v0: c.especialidade })}
                     disabled={ocupado}
                   >
                     <Feather name="minus" size={16} color={colors.text} />
@@ -119,13 +121,13 @@ export default function CreditosAlunoSecao({ alunoId }: { alunoId: number }) {
                     }
                     keyboardType="number-pad"
                     maxLength={4}
-                    accessibilityLabel={`Créditos de ${c.especialidade}`}
+                    accessibilityLabel={tr("x.creditos_de", { v0: c.especialidade })}
                     editable={!ocupado}
                   />
                   <TouchableOpacity
                     style={styles.passo}
                     onPress={() => mudar(c, 1)}
-                    accessibilityLabel={`Adicionar um crédito de ${c.especialidade}`}
+                    accessibilityLabel={tr("x.adicionar_um_credito_de", { v0: c.especialidade })}
                     disabled={ocupado}
                   >
                     <Feather name="plus" size={16} color={colors.text} />
@@ -138,7 +140,7 @@ export default function CreditosAlunoSecao({ alunoId }: { alunoId: number }) {
                     {ocupado ? (
                       <ActivityIndicator size="small" color="#fff" />
                     ) : (
-                      <Text style={styles.salvarTexto}>Salvar</Text>
+                      <Text style={styles.salvarTexto}>{tr("x.salvar")}</Text>
                     )}
                   </TouchableOpacity>
                 </View>
@@ -150,7 +152,7 @@ export default function CreditosAlunoSecao({ alunoId }: { alunoId: number }) {
             <TouchableOpacity style={styles.mostrar} onPress={() => setMostrarTodas((v) => !v)}>
               <Feather name={mostrarTodas ? "chevron-up" : "plus-circle"} size={15} color={colors.primary} />
               <Text style={styles.link}>
-                {mostrarTodas ? "Mostrar só as modalidades com créditos" : `Dar créditos em outra modalidade (${ocultas})`}
+                {mostrarTodas ? tr("x.mostrar_so_as_modalidades_com_creditos") : tr("x.dar_creditos_em_outra_modalidade", { v0: ocultas })}
               </Text>
             </TouchableOpacity>
           ) : null}

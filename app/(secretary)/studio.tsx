@@ -23,6 +23,7 @@ import { useTheme, ThemeColors } from '@/contexts/ThemeContext';
 import { notify } from '@/utils/notify'; 
 import { getColorForEspecialidade } from '@/utils/utils'; 
 
+import { tr, useIdioma } from "@/i18n";
 interface Especialidade { 
   id: number; 
   nome: string; 
@@ -60,6 +61,7 @@ export default function StudioScreen() {
   const router = useRouter(); 
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
   const [activeTab, setActiveTab] = useState<Tab>('especialidades'); 
 
@@ -117,7 +119,7 @@ export default function StudioScreen() {
 
       console.warn('Aviso ao buscar dados do studio:', error); 
 
-      notify.error('Ocorreu um erro ao carregar os dados.'); 
+      notify.error(tr("x.ocorreu_um_erro_ao_carregar_os")); 
 
     } finally { 
 
@@ -169,7 +171,7 @@ export default function StudioScreen() {
 
     if (!formEsp.trim()) { 
 
-      notify.warning('O nome da especialidade não pode estar vazio.'); 
+      notify.warning(tr("x.o_nome_da_especialidade_nao_pode")); 
 
       return; 
 
@@ -189,7 +191,7 @@ export default function StudioScreen() {
 
         ); 
 
-        notify.success('Especialidade atualizada com sucesso!'); 
+        notify.success(tr("x.especialidade_atualizada_com_sucesso")); 
 
       } else { 
 
@@ -197,7 +199,7 @@ export default function StudioScreen() {
 
         setEspecialidades((prev) => [...prev, response.data]); 
 
-        notify.success('Especialidade criada com sucesso!'); 
+        notify.success(tr("x.especialidade_criada_com_sucesso")); 
 
       } 
 
@@ -207,7 +209,7 @@ export default function StudioScreen() {
 
       console.warn('Aviso ao salvar especialidade:', error); 
 
-      notify.error('Ocorreu um erro ao salvar a especialidade.'); 
+      notify.error(tr("x.ocorreu_um_erro_ao_salvar_a")); 
 
     } finally { 
 
@@ -221,13 +223,13 @@ export default function StudioScreen() {
 
   function deleteEsp(esp: Especialidade) { 
 
-    Alert.alert('Excluir especialidade', `Deseja excluir "${esp.nome}"? Essa ação não pode ser desfeita.`, [ 
+    Alert.alert(tr("x.excluir_especialidade"), tr("x.deseja_excluir_essa_acao_nao_pode", { v0: esp.nome }), [ 
 
-      { text: 'Cancelar', style: 'cancel' }, 
+      { text: tr("x.cancelar"), style: 'cancel' }, 
 
       { 
 
-        text: 'Excluir', 
+        text: tr("x.excluir"), 
 
         style: 'destructive', 
 
@@ -239,13 +241,13 @@ export default function StudioScreen() {
 
             setEspecialidades((prev) => prev.filter((e) => e.id !== esp.id)); 
 
-            notify.success('Especialidade deletada com sucesso.'); 
+            notify.success(tr("x.especialidade_deletada_com_sucesso")); 
 
           } catch (error) { 
 
             console.warn('Aviso ao deletar especialidade:', error); 
 
-            notify.error('Ocorreu um erro ao deletar a especialidade.'); 
+            notify.error(tr("x.ocorreu_um_erro_ao_deletar_a")); 
 
           } 
 
@@ -323,7 +325,7 @@ export default function StudioScreen() {
 
     if (!formSala.nome.trim()) { 
 
-      notify.warning('O nome da sala não pode estar vazio.'); 
+      notify.warning(tr("x.o_nome_da_sala_nao_pode")); 
 
       return; 
 
@@ -331,7 +333,7 @@ export default function StudioScreen() {
 
     if (!formSala.quantidadeMaximaAlunos || Number.isNaN(Number(formSala.quantidadeMaximaAlunos))) { 
 
-      notify.warning('A quantidade máxima de alunos deve ser um número válido.'); 
+      notify.warning(tr("x.a_quantidade_maxima_de_alunos_deve")); 
 
       return; 
 
@@ -345,7 +347,7 @@ export default function StudioScreen() {
 
     ) { 
 
-      notify.warning('A quantidade de equipamentos para PCD deve ser um número válido.'); 
+      notify.warning(tr("x.a_quantidade_de_equipamentos_para_pcd")); 
 
       return; 
 
@@ -353,7 +355,7 @@ export default function StudioScreen() {
 
     if (formSala.especialidadesIds.length === 0) { 
 
-      notify.warning('Selecione pelo menos uma especialidade.'); 
+      notify.warning(tr("x.selecione_pelo_menos_uma_especialidade")); 
 
       return; 
 
@@ -385,7 +387,7 @@ export default function StudioScreen() {
 
         setSalas((prev) => prev.map((s) => (s.id === editingSala.id ? { ...s, ...response.data } : s))); 
 
-        notify.success('Sala atualizada com sucesso!'); 
+        notify.success(tr("x.sala_atualizada_com_sucesso")); 
 
       } else { 
 
@@ -393,7 +395,7 @@ export default function StudioScreen() {
 
         setSalas((prev) => [...prev, response.data]); 
 
-        notify.success('Sala criada com sucesso!'); 
+        notify.success(tr("x.sala_criada_com_sucesso")); 
 
       } 
 
@@ -403,7 +405,7 @@ export default function StudioScreen() {
 
       console.warn('Aviso ao salvar sala:', error); 
 
-      notify.error('Ocorreu um erro ao salvar a sala.'); 
+      notify.error(tr("x.ocorreu_um_erro_ao_salvar_a_2")); 
 
     } finally { 
 
@@ -417,13 +419,13 @@ export default function StudioScreen() {
 
   function deleteSala(sala: Sala) { 
 
-    Alert.alert('Excluir sala', `Deseja excluir "${sala.nome}"? Essa ação não pode ser desfeita.`, [ 
+    Alert.alert(tr("x.excluir_sala"), tr("x.deseja_excluir_essa_acao_nao_pode", { v0: sala.nome }), [ 
 
-      { text: 'Cancelar', style: 'cancel' }, 
+      { text: tr("x.cancelar"), style: 'cancel' }, 
 
       { 
 
-        text: 'Excluir', 
+        text: tr("x.excluir"), 
 
         style: 'destructive', 
 
@@ -435,13 +437,13 @@ export default function StudioScreen() {
 
             setSalas((prev) => prev.filter((s) => s.id !== sala.id)); 
 
-            notify.success('Sala deletada com sucesso.'); 
+            notify.success(tr("x.sala_deletada_com_sucesso")); 
 
           } catch (error) { 
 
             console.warn('Aviso ao deletar sala:', error); 
 
-            notify.error('Ocorreu um erro ao deletar a sala.'); 
+            notify.error(tr("x.ocorreu_um_erro_ao_deletar_a_2")); 
 
           } 
 
@@ -464,7 +466,7 @@ export default function StudioScreen() {
         <TouchableOpacity style={styles.backButton} onPress={() => router.back()}> 
           <Feather name="arrow-left" size={22} color={colors.text} /> 
         </TouchableOpacity> 
-        <Text style={styles.pageTitle}>Configurações do Studio</Text> 
+        <Text style={styles.pageTitle}>{tr("x.configuracoes_do_studio")}</Text> 
       </View> 
 
       {/* Tabs */} 
@@ -476,7 +478,7 @@ export default function StudioScreen() {
             onPress={() => setActiveTab(t)} 
           > 
             <Text style={[styles.tabText, activeTab === t && styles.tabTextActive]}> 
-              {t === 'especialidades' ? 'Especialidades' : 'Salas'} 
+              {t === 'especialidades' ? tr("x.especialidades_2") : tr("x.salas")} 
             </Text> 
           </TouchableOpacity> 
         ))} 
@@ -494,7 +496,7 @@ export default function StudioScreen() {
 
             <Text style={styles.sectionTitle}> 
 
-              {activeTab === 'especialidades' ? 'Especialidades' : 'Salas'} Cadastradas 
+              {activeTab === 'especialidades' ? tr("x.especialidades_cadastradas") : tr("x.salas_cadastradas")} 
 
             </Text> 
 
@@ -510,7 +512,7 @@ export default function StudioScreen() {
 
               <Text style={styles.addButtonText}> 
 
-                {activeTab === 'especialidades' ? 'Nova' : 'Nova Sala'} 
+                {activeTab === 'especialidades' ? tr("x.nova") : tr("x.nova_sala")} 
 
               </Text> 
 
@@ -560,7 +562,7 @@ export default function StudioScreen() {
 
             ) : ( 
 
-              <Text style={styles.empty}>Nenhuma especialidade cadastrada ainda.</Text> 
+              <Text style={styles.empty}>{tr("x.nenhuma_especialidade_cadastrada_ainda")}</Text> 
 
             ) 
 
@@ -616,7 +618,7 @@ export default function StudioScreen() {
 
  
 
-                <Text style={styles.salaEspLabel}>Especialidades</Text> 
+                <Text style={styles.salaEspLabel}>{tr("x.especialidades_2")}</Text> 
 
                 <View style={styles.chipsWrap}> 
 
@@ -642,7 +644,7 @@ export default function StudioScreen() {
 
                   ) : ( 
 
-                    <Text style={styles.noEsp}>Nenhuma especialidade vinculada</Text> 
+                    <Text style={styles.noEsp}>{tr("x.nenhuma_especialidade_vinculada")}</Text> 
 
                   )} 
 
@@ -654,7 +656,7 @@ export default function StudioScreen() {
 
           ) : ( 
 
-            <Text style={styles.empty}>Nenhuma sala cadastrada ainda.</Text> 
+            <Text style={styles.empty}>{tr("x.nenhuma_sala_cadastrada_ainda")}</Text> 
 
           )} 
 
@@ -682,7 +684,7 @@ export default function StudioScreen() {
 
               <Text style={styles.modalTitle}> 
 
-                {editingEsp ? 'Editar Especialidade' : 'Nova Especialidade'} 
+                {editingEsp ? tr("x.editar_especialidade") : tr("x.nova_especialidade")} 
 
               </Text> 
 
@@ -696,7 +698,7 @@ export default function StudioScreen() {
 
  
 
-            <Text style={styles.label}>Nome da Especialidade</Text> 
+            <Text style={styles.label}>{tr("x.nome_da_especialidade")}</Text> 
 
             <TextInput 
 
@@ -706,7 +708,7 @@ export default function StudioScreen() {
 
               onChangeText={setFormEsp} 
 
-              placeholder="Ex: Fisioterapia" 
+              placeholder={tr("x.ex_fisioterapia")} 
 
               placeholderTextColor="#94a3b8" 
 
@@ -718,7 +720,7 @@ export default function StudioScreen() {
 
               <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowEspModal(false)}> 
 
-                <Text style={styles.cancelBtnText}>Cancelar</Text> 
+                <Text style={styles.cancelBtnText}>{tr("x.cancelar")}</Text> 
 
               </TouchableOpacity> 
 
@@ -730,7 +732,7 @@ export default function StudioScreen() {
 
                 ) : ( 
 
-                  <Text style={styles.saveBtnText}>Salvar</Text> 
+                  <Text style={styles.saveBtnText}>{tr("x.salvar")}</Text> 
 
                 )} 
 
@@ -762,7 +764,7 @@ export default function StudioScreen() {
 
             <View style={styles.modalHeader}> 
 
-              <Text style={styles.modalTitle}>{editingSala ? 'Editar Sala' : 'Nova Sala'}</Text> 
+              <Text style={styles.modalTitle}>{editingSala ? tr("x.editar_sala") : tr("x.nova_sala")}</Text> 
 
               <TouchableOpacity onPress={() => setShowSalaModal(false)}> 
 
@@ -776,7 +778,7 @@ export default function StudioScreen() {
 
             <ScrollView showsVerticalScrollIndicator={false}> 
 
-              <Text style={styles.label}>Nome da Sala</Text> 
+              <Text style={styles.label}>{tr("x.nome_da_sala")}</Text> 
 
               <TextInput 
 
@@ -786,7 +788,7 @@ export default function StudioScreen() {
 
                 onChangeText={(v) => setFormSala((p) => ({ ...p, nome: v }))} 
 
-                placeholder="Ex: Sala Reformer" 
+                placeholder={tr("x.ex_sala_reformer")} 
 
                 placeholderTextColor="#94a3b8" 
 
@@ -798,7 +800,7 @@ export default function StudioScreen() {
 
                 <View style={styles.flex1}> 
 
-                  <Text style={styles.label}>Capacidade</Text> 
+                  <Text style={styles.label}>{tr("x.capacidade")}</Text> 
 
                   <TextInput 
 
@@ -824,7 +826,7 @@ export default function StudioScreen() {
 
                 <View style={styles.flex1}> 
 
-                  <Text style={styles.label}>Equip. PCD</Text> 
+                  <Text style={styles.label}>{tr("x.equip_pcd")}</Text> 
 
                   <TextInput 
 
@@ -852,7 +854,7 @@ export default function StudioScreen() {
 
  
 
-              <Text style={styles.label}>Especialidades Permitidas</Text> 
+              <Text style={styles.label}>{tr("x.especialidades_permitidas")}</Text> 
 
               <View style={styles.chipsWrap}> 
 
@@ -896,7 +898,7 @@ export default function StudioScreen() {
 
               <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowSalaModal(false)}> 
 
-                <Text style={styles.cancelBtnText}>Cancelar</Text> 
+                <Text style={styles.cancelBtnText}>{tr("x.cancelar")}</Text> 
 
               </TouchableOpacity> 
 
@@ -908,7 +910,7 @@ export default function StudioScreen() {
 
                 ) : ( 
 
-                  <Text style={styles.saveBtnText}>Salvar</Text> 
+                  <Text style={styles.saveBtnText}>{tr("x.salvar")}</Text> 
 
                 )} 
 

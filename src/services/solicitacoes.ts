@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import api from "./api";
 
 /** Pedido de aula feito pelo aluno no app (`/api/aluno/solicitacoes`) e a fila da secretaria. */
@@ -97,10 +98,11 @@ export const solicitacoesApi = {
     api.post<Solicitacao>(`api/solicitacoes-agendamento/${id}/recusar`, { motivo: motivo || null }).then((r) => r.data),
 };
 
+/** Rótulo de cada status no idioma atual (getters: leem a tradução na hora). */
 export const ROTULO_STATUS: Record<StatusSolicitacao, string> = {
-  PENDENTE: "Aguardando",
-  CONFIRMADA: "Confirmada",
-  RECUSADA: "Recusada",
-  CANCELADA: "Cancelada",
-  EXPIRADA: "Sem resposta",
+  get PENDENTE() { return tr("x.aguardando"); },
+  get CONFIRMADA() { return tr("x.confirmada"); },
+  get RECUSADA() { return tr("x.recusada"); },
+  get CANCELADA() { return tr("x.cancelada"); },
+  get EXPIRADA() { return tr("x.sem_resposta"); },
 };

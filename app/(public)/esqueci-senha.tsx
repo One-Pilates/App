@@ -19,6 +19,7 @@ import api from "@/services/api";
 import AmbientBackground from "@/components/AmbientBackground";
 import PrimaryButton from "@/components/PrimaryButton";
 
+import { tr, useIdioma } from "@/i18n";
 const ANDROID_STATUS_BAR = RNStatusBar.currentHeight || 40;
 const HEADER_SAFE_TOP = Platform.OS === "ios" ? 58 : ANDROID_STATUS_BAR + 22;
 
@@ -32,7 +33,7 @@ export default function EsqueciSenha() {
   const handleEnviar = async () => {
     const emailTrimmed = email.trim();
     if (!emailTrimmed) {
-      Alert.alert("Atenção", "Por favor, insira seu e-mail cadastrado.");
+      Alert.alert(tr("x.atencao"), "Por favor, insira seu e-mail cadastrado.");
       return;
     }
 
@@ -48,9 +49,9 @@ export default function EsqueciSenha() {
         error?.response?.data?.erro || error?.response?.data?.message;
       console.warn("Erro ao enviar código:", backendMsg || error?.message);
       Alert.alert(
-        "Erro",
+        tr("x.erro"),
         backendMsg ||
-          "Não foi possível enviar o código. Verifique se o e-mail está correto e tente novamente."
+          tr("x.nao_foi_possivel_enviar_o_codigo")
       );
     } finally {
       setLoading(false);
@@ -94,17 +95,16 @@ export default function EsqueciSenha() {
             keyboardDismissMode="on-drag"
           >
             <View style={styles.titlesBox}>
-              <Text style={styles.pageTitle}>Esqueceu a senha?</Text>
+              <Text style={styles.pageTitle}>{tr("x.esqueceu_a_senha")}</Text>
               <Text style={styles.pageSubtitle}>
-                Informe seu e-mail cadastrado para receber o código de
-                recuperação de acesso.
+                {tr("x.informe_seu_e_mail_cadastrado_para")}
               </Text>
             </View>
 
             {/* Formulário Flutuante Direto no Fundo */}
             <View style={styles.formContainer}>
               <View style={styles.inputGroup}>
-                <Text style={styles.fieldLabel}>E-mail cadastrado</Text>
+                <Text style={styles.fieldLabel}>{tr("x.e_mail_cadastrado")}</Text>
                 <TouchableOpacity
                   activeOpacity={1}
                   onPress={() => emailInputRef.current?.focus()}
@@ -139,7 +139,7 @@ export default function EsqueciSenha() {
 
               {/* Botão de Enviar Código */}
               <PrimaryButton
-                title="Enviar código"
+                title={tr("x.enviar_codigo")}
                 onPress={handleEnviar}
                 loading={loading}
                 style={styles.actionBtnMargin}
@@ -152,8 +152,8 @@ export default function EsqueciSenha() {
                 activeOpacity={0.75}
               >
                 <Text style={styles.backToLoginText}>
-                  Lembrou a senha?{" "}
-                  <Text style={styles.backToLoginHighlight}>Voltar ao login</Text>
+                  {tr("x.lembrou_a_senha")}{" "}
+                  <Text style={styles.backToLoginHighlight}>{tr("x.voltar_ao_login")}</Text>
                 </Text>
               </TouchableOpacity>
             </View>

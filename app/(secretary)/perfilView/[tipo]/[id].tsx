@@ -12,7 +12,7 @@ import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import api from '@/services/api';
+import api, { urlApi } from "@/services/api";
 import { formatarTelefone } from '@/utils/utils';
 import { useTheme, ThemeColors } from '@/contexts/ThemeContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -21,6 +21,7 @@ import CreditosAlunoSecao from '@/components/creditos/CreditosAlunoSecao';
 import AvatarFoto from '@/components/AvatarFoto';
 import { fotoAlunoApi } from '@/services/aluno';
 
+import { tr, useIdioma } from "@/i18n";
 type Tipo = 'aluno' | 'professor' | 'secretaria';
 
 interface DadosUser {
@@ -87,6 +88,7 @@ export default function PerfilView() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   const { tipo: tipoParam, id } = useLocalSearchParams<{ tipo: string; id: string }>();
@@ -129,21 +131,21 @@ export default function PerfilView() {
 
   const titulo =
     tipo === 'professor'
-      ? 'Perfil do Professor'
+      ? tr("x.perfil_do_professor")
       : tipo === 'secretaria'
-      ? 'Perfil da Secretária'
-      : 'Perfil do Aluno';
+      ? tr("x.perfil_da_secretaria")
+      : tr("x.perfil_do_aluno");
 
   const cargoLabel =
     tipo === 'professor'
-      ? dados?.cargo || 'Professor'
+      ? dados?.cargo || tr("x.professor")
       : tipo === 'secretaria'
-      ? dados?.cargo || 'Secretária'
-      : 'Aluno';
+      ? dados?.cargo || tr("x.secretaria")
+      : tr("x.aluno");
 
   const fotoUri =
     tipo !== 'aluno' && dados?.id
-      ? `${api.defaults.baseURL}/api/imagens/funcionarios/${dados.id}?t=${mountTs}`
+      ? urlApi(`api/imagens/funcionarios/${dados.id}?t=${mountTs}`)
       : null;
 
   if (loading) {
@@ -157,10 +159,10 @@ export default function PerfilView() {
   if (!dados) {
     return (
       <View style={styles.center}>
-        <Text style={styles.notFound}>Perfil não encontrado</Text>
+        <Text style={styles.notFound}>{tr("x.perfil_nao_encontrado")}</Text>
         <TouchableOpacity style={styles.backLink} onPress={() => router.back()}>
           <Feather name="arrow-left" size={18} color="#f77433" />
-          <Text style={styles.backLinkText}>Voltar</Text>
+          <Text style={styles.backLinkText}>{tr("x.voltar")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -182,7 +184,7 @@ export default function PerfilView() {
         </TouchableOpacity>
         <View style={styles.headerTexts}>
           <Text style={styles.pageTitle}>{titulo}</Text>
-          <Text style={styles.pageSubtitle}>Visualização dos dados cadastrados</Text>
+          <Text style={styles.pageSubtitle}>{tr("x.visualizacao_dos_dados_cadastrados")}</Text>
         </View>
       </View>
 
@@ -192,7 +194,7 @@ export default function PerfilView() {
           {tipo === 'aluno' ? (
             <View style={{ marginRight: 16 }}>
               <AvatarFoto
-                nome={dados.nome || 'Aluno'}
+                nome={dados.nome || tr("x.aluno")}
                 foto={dados.foto}
                 tamanho={68}
                 enviar={podeEditarCreditos ? (fd) => fotoAlunoApi.enviar(dados.id, fd) : undefined}
@@ -224,20 +226,20 @@ export default function PerfilView() {
       <View style={styles.card}>
         <View style={styles.cardHeader}>
           <Feather name="user" size={18} color={colors.primary} />
-          <Text style={styles.cardTitle}>Informações Pessoais</Text>
+          <Text style={styles.cardTitle}>{tr("x.informacoes_pessoais")}</Text>
         </View>
-        <Campo icon="user" label="Nome Completo" value={dados.nome} styles={styles} colors={colors} />
+        <Campo icon="user" label={tr("x.nome_completo_2")} value={dados.nome} styles={styles} colors={colors} />
         <Campo icon="mail" label="E-mail" value={dados.email} styles={styles} colors={colors} />
         <Campo
           icon="calendar"
-          label="Data de Nascimento"
+          label={tr("x.data_de_nascimento")}
           value={formatarDataBr(dados.dataNascimento || dados.idade)}
           styles={styles}
           colors={colors}
         />
         <Campo
           icon="phone"
-          label="Telefone"
+          label={tr("x.telefone")}
           value={formatarTelefone(dados.tipoContato || dados.telefone)}
           last
           styles={styles}
@@ -249,10 +251,10 @@ export default function PerfilView() {
       <View style={styles.card}>
         <View style={styles.cardHeader}>
           <Feather name="map-pin" size={18} color={colors.primary} />
-          <Text style={styles.cardTitle}>Endereço</Text>
+          <Text style={styles.cardTitle}>{tr("x.endereco")}</Text>
         </View>
         <Campo
-          label="Logradouro"
+          label={tr("x.logradouro")}
           value={
             endereco.rua
               ? `${endereco.rua}${numeroVisivel ? `, ${numeroVisivel}` : ''}`
@@ -261,9 +263,9 @@ export default function PerfilView() {
           styles={styles}
           colors={colors}
         />
-        <Campo label="Bairro" value={endereco.bairro} styles={styles} colors={colors} />
+        <Campo label={tr("x.bairro")} value={endereco.bairro} styles={styles} colors={colors} />
         <Campo
-          label="Cidade / UF"
+          label={tr("x.cidade_uf")}
           value={
             endereco.cidade
               ? `${endereco.cidade}${endereco.uf ? ` - ${endereco.uf}` : ''}`
@@ -272,7 +274,7 @@ export default function PerfilView() {
           styles={styles}
           colors={colors}
         />
-        <Campo label="Estado" value={endereco.estado} styles={styles} colors={colors} />
+        <Campo label={tr("x.estado")} value={endereco.estado} styles={styles} colors={colors} />
         <Campo label="CEP" value={endereco.cep} last styles={styles} colors={colors} />
       </View>
 
@@ -281,18 +283,18 @@ export default function PerfilView() {
         <View style={styles.cardHeader}>
           <Feather name={tipo !== 'aluno' ? 'bell' : 'activity'} size={18} color={colors.primary} />
           <Text style={styles.cardTitle}>
-            {tipo !== 'aluno' ? 'Preferências de Notificação' : 'Informações de Saúde'}
+            {tipo !== 'aluno' ? tr("x.preferencias_de_notificacao") : tr("x.informacoes_de_saude")}
           </Text>
         </View>
         <View style={styles.statusRow}>
           <View style={styles.statusTextWrap}>
             <Text style={styles.statusTitle}>
-              {tipo !== 'aluno' ? 'Recebe Notificações' : 'Problema de Mobilidade'}
+              {tipo !== 'aluno' ? tr("x.recebe_notificacoes") : tr("x.problema_de_mobilidade")}
             </Text>
             <Text style={styles.statusSubtitle}>
               {tipo !== 'aluno'
-                ? 'Recebe atualizações sobre suas aulas e lembretes'
-                : 'Aluno possui limitações físicas ou de mobilidade'}
+                ? tr("x.recebe_atualizacoes_sobre_suas_aulas_e")
+                : tr("x.aluno_possui_limitacoes_fisicas_ou_de")}
             </Text>
           </View>
           <View
@@ -312,8 +314,8 @@ export default function PerfilView() {
               ]}
             >
               {(tipo !== 'aluno' ? dados.notificacaoAtiva : dados.alunoComLimitacoesFisicas)
-                ? 'Sim'
-                : 'Não'}
+                ? tr("x.sim")
+                : tr("x.nao")}
             </Text>
           </View>
         </View>
@@ -323,11 +325,11 @@ export default function PerfilView() {
       <View style={styles.card}>
         <View style={styles.cardHeader}>
           <Feather name="file-text" size={18} color={colors.primary} />
-          <Text style={styles.cardTitle}>Observações</Text>
+          <Text style={styles.cardTitle}>{tr("x.observacoes")}</Text>
         </View>
 
         <Text style={styles.observacaoText}>
-          {dados.observacao || 'Nenhuma observação registrada.'}
+          {dados.observacao || tr("x.nenhuma_observacao_registrada_2")}
         </Text>
       </View>
 
@@ -346,7 +348,7 @@ export default function PerfilView() {
         <View style={styles.card}>
           <View style={styles.cardHeader}>
             <Feather name="award" size={18} color={colors.primary} />
-            <Text style={styles.cardTitle}>Especialidades</Text>
+            <Text style={styles.cardTitle}>{tr("x.especialidades_2")}</Text>
           </View>
           <View style={styles.chipsWrap}>
             {dados.especialidades?.map((esp) => (

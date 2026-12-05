@@ -3,12 +3,14 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
 import type { CreditoModalidade } from "@/services/creditos";
 
+import { tr, useIdioma } from "@/i18n";
 /**
  * Créditos de uma modalidade: restantes em destaque, barra com a proporção usada / agendada / restante e os
  * três números embaixo. Mostrado na aba Créditos do aluno e no perfil do aluno (gestão).
  */
 export default function CreditoCard({ credito, children }: { credito: CreditoModalidade; children?: React.ReactNode }) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
   const { restantes, utilizados, agendados } = credito;
   const excedido = restantes < 0;
@@ -24,7 +26,7 @@ export default function CreditoCard({ credito, children }: { credito: CreditoMod
         <View style={{ alignItems: "flex-end" }}>
           <Text style={[styles.restantes, excedido && { color: colors.danger }]}>{restantes}</Text>
           <Text style={[styles.restantesRotulo, excedido && { color: colors.danger }]}>
-            {excedido ? "além do pacote" : restantes === 1 ? "restante" : "restantes"}
+            {excedido ? tr("x.alem_do_pacote") : restantes === 1 ? "restante" : "restantes"}
           </Text>
         </View>
       </View>
@@ -40,9 +42,9 @@ export default function CreditoCard({ credito, children }: { credito: CreditoMod
       </View>
 
       <View style={styles.numeros}>
-        <Numero cor={colors.textMuted} valor={utilizados} rotulo="Utilizados" styles={styles} />
-        <Numero cor="#FFA94D" valor={agendados} rotulo="Agendados" styles={styles} />
-        <Numero cor={colors.primary} valor={Math.max(restantes, 0)} rotulo="Disponíveis" styles={styles} />
+        <Numero cor={colors.textMuted} valor={utilizados} rotulo={tr("x.utilizados")} styles={styles} />
+        <Numero cor="#FFA94D" valor={agendados} rotulo={tr("x.agendados")} styles={styles} />
+        <Numero cor={colors.primary} valor={Math.max(restantes, 0)} rotulo={tr("x.disponiveis")} styles={styles} />
       </View>
       {children}
     </View>

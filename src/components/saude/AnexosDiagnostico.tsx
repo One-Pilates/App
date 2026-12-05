@@ -6,13 +6,14 @@ import * as DocumentPicker from "expo-document-picker";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { useTheme, type ThemeColors } from "@/contexts/ThemeContext";
-import api, { normalizeToken } from "@/services/api";
+import api, { normalizeToken, urlApi } from "@/services/api";
 import { mensagemDeErro } from "@/services/aluno";
 import { saudeApi, type AnexoDiagnostico } from "@/services/saude";
 import { escolherImagem, type FonteImagem } from "@/utils/imagens";
 import { anexarArquivo } from "@/utils/utils";
 import { notify } from "@/utils/notify";
 
+import { tr, useIdioma } from "@/i18n";
 const LIMITE_MB = 10;
 
 async function cabecalhoAuth(): Promise<Record<string, string>> {
@@ -31,6 +32,7 @@ function tamanhoLegivel(bytes: number) {
  */
 export default function AnexosDiagnostico({ alunoId, diagnosticoId }: { alunoId: number; diagnosticoId: number }) {
   const { colors } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors), [colors]);
   const [anexos, setAnexos] = useState<AnexoDiagnostico[] | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -52,7 +54,7 @@ export default function AnexosDiagnostico({ alunoId, diagnosticoId }: { alunoId:
 
   async function enviar(arquivo: { uri: string; name: string; type: string; size?: number | null }) {
     if (arquivo.size && arquivo.size > LIMITE_MB * 1024 * 1024) {
-      notify.warning(`O arquivo deve ter no máximo ${LIMITE_MB} MB.`);
+      notify.warning(tr("x.o_arquivo_deve_ter_no_maximo", { v0: LIMITE_MB }));
       return;
     }
     setEnviando(true);
@@ -60,7 +62,7 @@ export default function AnexosDiagnostico({ alunoId, diagnosticoId }: { alunoId:
       const fd = new FormData();
       await anexarArquivo(fd, "arquivo", arquivo);
       await saudeApi.enviarAnexo(alunoId, diagnosticoId, fd);
-      notify.success("Anexo adicionado.");
+      notify.success(tr("x.anexo_adicionado"));
       carregar();
     } catch (e) {
       notify.error(mensagemDeErro(e, "Não foi possível anexar o arquivo."));
@@ -70,7 +72,7 @@ export default function AnexosDiagnostico({ alunoId, diagnosticoId }: { alunoId:
   }
 
   async function porImagem(fonte: FonteImagem) {
-    const asset = await escolherImagem(fonte, { motivo: "anexar o exame" });
+    const asset = await escolherImagem(fonte, { motivo: tr("x.anexar_o_exame") });
     if (!asset) return;
     await enviar({
       uri: asset.uri,
@@ -103,7 +105,7 @@ export default function AnexosDiagnostico({ alunoId, diagnosticoId }: { alunoId:
         return;
       }
       const headers = await cabecalhoAuth();
-      const url = `${api.defaults.baseURL}/${caminho}`;
+      const url = urlApi(`${caminho}`);
       if (a.tipo.startsWith("image/")) {
         setPrevia({ uri: url, headers, nome: a.nome });
         return;
@@ -128,15 +130,15 @@ export default function AnexosDiagnostico({ alunoId, diagnosticoId }: { alunoId:
   }
 
   function remover(a: AnexoDiagnostico) {
-    Alert.alert("Remover anexo?", `"${a.nome}" será apagado do servidor.`, [
-      { text: "Cancelar", style: "cancel" },
+    Alert.alert(tr("x.remover_anexo"), tr("x.sera_apagado_do_servidor", { v0: a.nome }), [
+      { text: tr("x.cancelar"), style: "cancel" },
       {
-        text: "Remover",
+        text: tr("x.remover"),
         style: "destructive",
         onPress: async () => {
           try {
             await saudeApi.excluirAnexo(alunoId, diagnosticoId, a.id);
-            notify.success("Anexo removido.");
+            notify.success(tr("x.anexo_removido"));
             carregar();
           } catch (e) {
             notify.error(mensagemDeErro(e, "Não foi possível remover o anexo."));
@@ -148,25 +150,25 @@ export default function AnexosDiagnostico({ alunoId, diagnosticoId }: { alunoId:
 
   return (
     <View>
-      <Text style={styles.titulo}>Exames e laudos</Text>
-      <Text style={styles.ajuda}>Foto ou PDF, até {LIMITE_MB} MB. Só a equipe que atende o aluno vê.</Text>
+      <Text style={styles.titulo}>{tr("x.exames_e_laudos")}</Text>
+      <Text style={styles.ajuda}>{tr("x.foto_ou_pdf_ate")} {LIMITE_MB} MB. Só a equipe que atende o aluno vê.</Text>
 
       <View style={styles.acoes}>
-        <BotaoAcao icone="camera" texto="Câmera" onPress={() => porImagem("camera")} styles={styles} cor={colors.primary} desativado={enviando} />
-        <BotaoAcao icone="image" texto="Galeria" onPress={() => porImagem("galeria")} styles={styles} cor={colors.primary} desativado={enviando} />
+        <BotaoAcao icone="camera" texto={tr("x.camera")} onPress={() => porImagem("camera")} styles={styles} cor={colors.primary} desativado={enviando} />
+        <BotaoAcao icone="image" texto={tr("x.galeria")} onPress={() => porImagem("galeria")} styles={styles} cor={colors.primary} desativado={enviando} />
         <BotaoAcao icone="file-text" texto="PDF" onPress={porDocumento} styles={styles} cor={colors.primary} desativado={enviando} />
       </View>
       {enviando ? (
         <View style={styles.enviando}>
           <ActivityIndicator color={colors.primary} />
-          <Text style={styles.ajuda}>Enviando…</Text>
+          <Text style={styles.ajuda}>{tr("x.enviando")}</Text>
         </View>
       ) : null}
 
       {anexos === null ? (
         <ActivityIndicator color={colors.primary} style={{ marginVertical: 10 }} />
       ) : anexos.length === 0 ? (
-        <Text style={styles.vazio}>Nenhum exame anexado.</Text>
+        <Text style={styles.vazio}>{tr("x.nenhum_exame_anexado")}</Text>
       ) : (
         anexos.map((a) => (
           <View key={a.id} style={styles.item}>

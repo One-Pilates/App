@@ -20,6 +20,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import api from "@/services/api";
 import { useTheme, ThemeColors } from "@/contexts/ThemeContext";
 
+import { tr, useIdioma } from "@/i18n";
 interface Aluno {
   id: number;
 
@@ -62,6 +63,7 @@ export default function AlunosScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors), [colors]);
 
   const [alunos, setAlunos] = useState<Aluno[]>([]);
@@ -113,7 +115,7 @@ export default function AlunosScreen() {
       } catch (error) {
         console.warn("Aviso ao buscar alunos:", error);
 
-        Alert.alert("Erro", "Não foi possível carregar os alunos.");
+        Alert.alert(tr("x.erro"), "Não foi possível carregar os alunos.");
       } finally {
         setLoading(false);
 
@@ -166,13 +168,13 @@ export default function AlunosScreen() {
 
   const excluirAluno = (aluno: Aluno) => {
     Alert.alert(
-      "Excluir aluno",
-      `Deseja excluir "${aluno.nome}"? Essa ação não pode ser desfeita.`,
+      tr("x.excluir_aluno"),
+      tr("x.deseja_excluir_essa_acao_nao_pode", { v0: aluno.nome }),
       [
-        { text: "Cancelar", style: "cancel" },
+        { text: tr("x.cancelar"), style: "cancel" },
 
         {
-          text: "Excluir",
+          text: tr("x.excluir"),
 
           style: "destructive",
 
@@ -189,7 +191,7 @@ export default function AlunosScreen() {
             } catch (error) {
               console.warn("Aviso ao deletar aluno:", error);
 
-              Alert.alert("Erro", "Não foi possível excluir o aluno.");
+              Alert.alert(tr("x.erro"), "Não foi possível excluir o aluno.");
             }
           },
         },
@@ -225,13 +227,13 @@ export default function AlunosScreen() {
 
             <Text style={styles.studentSub} numberOfLines={1}>
               {item.email}
-              {idade != null ? ` • ${idade} anos` : ""}
+              {idade != null ? ` • ${tr("x.idade_anos", { v0: idade })}` : ""}
             </Text>
 
             {item.alunoComLimitacoesFisicas ? (
               <View style={styles.limitBadge}>
                 <Feather name="alert-triangle" size={11} color={colors.isDark ? "#fbbf24" : "#b45309"} />
-                <Text style={styles.limitBadgeText}>Limitações físicas</Text>
+                <Text style={styles.limitBadgeText}>{tr("x.limitacoes_fisicas")}</Text>
               </View>
             ) : null}
           </View>
@@ -252,14 +254,14 @@ export default function AlunosScreen() {
                   : styles.statusTextInactive,
               ]}
             >
-              {item.status ? "Ativo" : "Inativo"}
+              {item.status ? tr("x.ativo") : tr("x.inativo")}
             </Text>
           </View>
 
           <View style={styles.actions}>
             <TouchableOpacity
               style={styles.actionBtn}
-              accessibilityLabel={`Ver agenda de ${item.nome}`}
+              accessibilityLabel={tr("x.ver_agenda_de", { v0: item.nome })}
               onPress={() =>
                 router.push({
                   pathname: "/(secretary)/agenda",
@@ -303,8 +305,8 @@ export default function AlunosScreen() {
       <View style={[styles.header, { paddingTop: insets.top > 0 ? insets.top + 6 : 14 }]}>
         <View style={styles.headerTop}>
           <View>
-            <Text style={styles.title}>Alunos</Text>
-            <Text style={styles.subtitle}>Gestão de matrículas e cadastros</Text>
+            <Text style={styles.title}>{tr("x.alunos")}</Text>
+            <Text style={styles.subtitle}>{tr("x.gestao_de_matriculas_e_cadastros")}</Text>
           </View>
 
           <TouchableOpacity
@@ -313,7 +315,7 @@ export default function AlunosScreen() {
             activeOpacity={0.8}
           >
             <Feather name="user-plus" size={15} color="#fff" />
-            <Text style={styles.addButtonText}>Novo Aluno</Text>
+            <Text style={styles.addButtonText}>{tr("x.novo_aluno")}</Text>
           </TouchableOpacity>
         </View>
 
@@ -322,7 +324,7 @@ export default function AlunosScreen() {
 
           <TextInput
             style={styles.searchInput}
-            placeholder="Buscar por nome..."
+            placeholder={tr("x.buscar_por_nome")}
             placeholderTextColor={colors.inputPlaceholder}
             value={busca}
             onChangeText={setBusca}
@@ -346,10 +348,10 @@ export default function AlunosScreen() {
                 ]}
               >
                 {f === "todos"
-                  ? "Todos"
+                  ? tr("x.todos")
                   : f === "ativo"
-                    ? "Ativos"
-                    : "Inativos"}
+                    ? tr("x.ativos")
+                    : tr("x.inativos")}
               </Text>
             </TouchableOpacity>
           ))}
@@ -379,11 +381,11 @@ export default function AlunosScreen() {
               <View style={styles.emptyIconCircle}>
                 <Feather name="users" size={28} color={colors.primary} />
               </View>
-              <Text style={styles.emptyTitle}>Nenhum aluno encontrado</Text>
+              <Text style={styles.emptyTitle}>{tr("x.nenhum_aluno_encontrado")}</Text>
               <Text style={styles.emptySubtitle}>
                 {busca.trim()
-                  ? `Nenhum resultado para "${busca}". Verifique o nome ou ajuste os filtros.`
-                  : "Não há alunos cadastrados nesta categoria."}
+                  ? tr("x.nenhum_resultado_para_verifique_o_nome", { v0: busca })
+                  : tr("x.nao_ha_alunos_cadastrados_nesta_categoria")}
               </Text>
             </View>
           }
@@ -394,7 +396,7 @@ export default function AlunosScreen() {
       {!loading && totalRegistros > 0 && (
         <View style={styles.bottomPaginationBar}>
           <Text style={styles.paginationInfo}>
-            {startIndex}–{endIndex} de <Text style={styles.paginationHighlight}>{totalRegistros}</Text> alunos
+            {startIndex}–{endIndex} {tr("x.de_min")} <Text style={styles.paginationHighlight}>{totalRegistros}</Text> {tr("x.alunos_min")}
           </Text>
 
           <View style={styles.paginationControls}>

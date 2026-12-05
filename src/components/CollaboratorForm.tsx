@@ -44,6 +44,7 @@ import {
   anexarArquivo,
 } from "@/utils/utils";
 
+import { tr, useIdioma } from "@/i18n";
 interface Especialidade {
   id: number;
 
@@ -139,6 +140,7 @@ export default function CollaboratorForm({
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   const roleNormalizado = (roleParam || "").toUpperCase();
@@ -149,14 +151,14 @@ export default function CollaboratorForm({
 
   const isProfessor = role === "PROFESSOR";
 
-  const ETAPAS = [
-    { label: "Dados Pessoais" },
+  const ETAPAS = () => [
+    { label: tr("x.dados_pessoais") },
 
-    { label: "Endereço" },
+    { label: tr("x.endereco") },
 
-    { label: "Informações" },
+    { label: tr("x.informacoes") },
 
-    { label: "Confirmação" },
+    { label: tr("x.confirmacao") },
   ];
 
   const [etapaAtual, setEtapaAtual] = useState(1);
@@ -234,7 +236,7 @@ export default function CollaboratorForm({
       .catch((err) => {
         console.warn("Aviso ao buscar especialidades:", err);
 
-        notify.error("Não foi possível carregar as especialidades.");
+        notify.error(tr("x.nao_foi_possivel_carregar_as_especialidade"));
       });
   }, [isProfessor]);
 
@@ -298,7 +300,7 @@ export default function CollaboratorForm({
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (!perm.granted) {
-      notify.warning("Precisamos de acesso à galeria para escolher a foto.");
+      notify.warning(tr("x.precisamos_de_acesso_a_galeria_para"));
 
       return;
     }
@@ -319,7 +321,7 @@ export default function CollaboratorForm({
 
     if (asset.fileSize && asset.fileSize > 10 * 1024 * 1024) {
       notify.warning(
-        "A imagem deve ter no máximo 10MB. Selecione uma imagem menor.",
+        tr("x.a_imagem_deve_ter_no_maximo"),
       );
 
       return;
@@ -351,12 +353,12 @@ export default function CollaboratorForm({
           estado: data.estado || getEstadoNome(data.uf) || "",
         });
       } else {
-        notify.warning("CEP não encontrado. Verifique o CEP digitado.");
+        notify.warning(tr("x.cep_nao_encontrado_verifique_o_cep"));
       }
     } catch (err) {
       console.warn("Aviso ao buscar CEP:", err);
 
-      notify.error("Não foi possível consultar o CEP. Tente novamente.");
+      notify.error(tr("x.nao_foi_possivel_consultar_o_cep"));
     }
   }
 
@@ -381,22 +383,22 @@ export default function CollaboratorForm({
 
     if (etapaAtual === 1) {
       if (!dadosPessoais.nomeCompleto.trim())
-        novosErros.nomeCompleto = "Nome obrigatório";
+        novosErros.nomeCompleto = tr("x.nome_obrigatorio");
 
       if (!dadosPessoais.email.trim()) {
-        novosErros.email = "Email obrigatório";
+        novosErros.email = tr("x.email_obrigatorio");
       } else if (!validarEmail(dadosPessoais.email)) {
-        novosErros.email = "Email inválido";
+        novosErros.email = tr("x.email_invalido");
       }
 
       if (!dadosPessoais.cpf.trim()) {
-        novosErros.cpf = "CPF obrigatório";
+        novosErros.cpf = tr("x.cpf_obrigatorio");
       } else if (!validarCpf(dadosPessoais.cpf)) {
-        novosErros.cpf = "CPF inválido";
+        novosErros.cpf = tr("x.cpf_invalido");
       }
 
       if (!dadosPessoais.dataNascimento) {
-        novosErros.dataNascimento = "Data de nascimento é obrigatória";
+        novosErros.dataNascimento = tr("x.data_de_nascimento_e_obrigatoria");
       } else {
         const hoje = new Date();
 
@@ -406,21 +408,21 @@ export default function CollaboratorForm({
 
         if (nascimento >= hoje) {
           novosErros.dataNascimento =
-            "Data de nascimento não pode ser hoje ou no futuro";
+            tr("x.data_de_nascimento_nao_pode_ser");
         } else {
           const anos =
             (hoje.getTime() - nascimento.getTime()) /
             (1000 * 60 * 60 * 24 * 365.25);
 
           if (anos > 120)
-            novosErros.dataNascimento = "Data de nascimento inválida";
+            novosErros.dataNascimento = tr("x.data_de_nascimento_invalida");
         }
       }
 
       if (!dadosPessoais.telefone.trim()) {
-        novosErros.telefone = "Telefone é obrigatório";
+        novosErros.telefone = tr("x.telefone_e_obrigatorio");
       } else if (somenteDigitos(dadosPessoais.telefone).length < 10) {
-        novosErros.telefone = "Telefone inválido (mínimo 10 dígitos)";
+        novosErros.telefone = tr("x.telefone_invalido_minimo_10_digitos");
       }
     }
 
@@ -428,32 +430,32 @@ export default function CollaboratorForm({
       const cepLimpo = somenteDigitos(endereco.cep);
 
       if (!endereco.cep.trim()) {
-        novosErros.cep = "CEP é obrigatório";
+        novosErros.cep = tr("x.cep_e_obrigatorio");
       } else if (cepLimpo.length !== 8) {
-        novosErros.cep = "CEP inválido (deve ter 8 dígitos)";
+        novosErros.cep = tr("x.cep_invalido_deve_ter_8_digitos");
       }
 
       if (!endereco.logradouro.trim())
-        novosErros.logradouro = "Logradouro obrigatório";
+        novosErros.logradouro = tr("x.logradouro_obrigatorio");
 
       if (!semNumero && !endereco.numero.trim()) {
-        novosErros.numero = "Número obrigatório (ou marque 'Sem número')";
+        novosErros.numero = tr("x.numero_obrigatorio_ou_marque_sem_numero");
       }
 
-      if (!endereco.bairro.trim()) novosErros.bairro = "Bairro obrigatório";
+      if (!endereco.bairro.trim()) novosErros.bairro = tr("x.bairro_obrigatorio");
 
-      if (!endereco.cidade.trim()) novosErros.cidade = "Cidade obrigatória";
+      if (!endereco.cidade.trim()) novosErros.cidade = tr("x.cidade_obrigatoria");
 
-      if (!endereco.estado.trim()) novosErros.estado = "Estado obrigatório";
+      if (!endereco.estado.trim()) novosErros.estado = tr("x.estado_obrigatorio");
 
-      if (!endereco.uf) novosErros.uf = "UF obrigatória";
+      if (!endereco.uf) novosErros.uf = tr("x.uf_obrigatoria");
     }
 
     if (etapaAtual === 3) {
-      if (!informacoes.cargo.trim()) novosErros.cargo = "Cargo obrigatório";
+      if (!informacoes.cargo.trim()) novosErros.cargo = tr("x.cargo_obrigatorio");
 
       if (isProfessor && !informacoes.especialidades?.length) {
-        novosErros.especialidades = "Selecione ao menos uma especialidade";
+        novosErros.especialidades = tr("x.selecione_ao_menos_uma_especialidade");
       }
     }
 
@@ -466,7 +468,7 @@ export default function CollaboratorForm({
     if (validarEtapa()) {
       if (etapaAtual < 4) setEtapaAtual(etapaAtual + 1);
     } else {
-      notify.warning("Preencha todos os campos obrigatórios corretamente.");
+      notify.warning(tr("x.preencha_todos_os_campos_obrigatorios_corr"));
     }
   }
 
@@ -566,29 +568,29 @@ export default function CollaboratorForm({
       }
 
       Alert.alert(
-        "Colaborador cadastrado com sucesso!",
+        tr("x.colaborador_cadastrado_com_sucesso"),
 
         `Nome: ${dadosPessoais.nomeCompleto}\nEmail: ${dadosPessoais.email}\n\n` +
-          `Senha gerada: ${senhaGerada}\nGuarde esta senha para o primeiro acesso.` +
+          tr("x.senha_gerada_nguarde_esta_senha_para", { v0: senhaGerada }) +
           (fotoFalhou
-            ? "\n\nA foto não foi enviada. Adicione-a depois em Meu Perfil ou na edição do colaborador."
+            ? tr("x.n_na_foto_nao_foi_enviada")
             : ""),
 
-        [{ text: "OK, entendi!", onPress: () => router.back() }],
+        [{ text: tr("x.ok_entendi"), onPress: () => router.back() }],
       );
     } catch (error: any) {
       console.warn("Aviso no cadastro:", error);
 
       const status = error.response?.status;
 
-      let mensagem = "Erro ao cadastrar colaborador";
+      let mensagem = tr("x.erro_ao_cadastrar_colaborador");
 
       if (status === 409) {
-        mensagem = "CPF ou Email já cadastrado no sistema.";
+        mensagem = tr("x.cpf_ou_email_ja_cadastrado_no");
       } else if (status === 400) {
-        mensagem = "Dados inválidos. Verifique os campos e tente novamente.";
+        mensagem = tr("x.dados_invalidos_verifique_os_campos_e");
       } else if (status === 401) {
-        mensagem = "Sessão expirada. Faça login novamente.";
+        mensagem = tr("x.sessao_expirada_faca_login_novamente");
       }
 
       notify.error(mensagem);
@@ -604,7 +606,7 @@ export default function CollaboratorForm({
 
       .filter(Boolean)
 
-      .join(", ") || "Nenhuma";
+      .join(", ") || tr("x.nenhuma");
 
   return (
     <KeyboardAvoidingView
@@ -622,18 +624,18 @@ export default function CollaboratorForm({
           </TouchableOpacity>
 
           <Text style={styles.title}>
-            Cadastrar {isProfessor ? "Professor" : "Secretária"}
+            {tr("x.cadastrar")} {isProfessor ? tr("x.professor") : tr("x.secretaria")}
           </Text>
 
           <View style={styles.stepBadge}>
             <Text style={styles.stepBadgeText}>
-              Etapa {etapaAtual} de {ETAPAS.length}
+              {tr("x.etapa_de", { v0: etapaAtual, v1: ETAPAS().length })}
             </Text>
           </View>
         </View>
 
         <StepIndicator
-          etapas={ETAPAS}
+          etapas={ETAPAS()}
           etapaAtual={etapaAtual}
           onIrParaEtapa={irParaEtapa}
         />
@@ -648,8 +650,8 @@ export default function CollaboratorForm({
         {etapaAtual === 1 && (
           <EtapaCard
             icone="user"
-            titulo="Dados Pessoais"
-            subtitulo="Informações básicas do colaborador"
+            titulo={tr("x.dados_pessoais")}
+            subtitulo={tr("x.informacoes_basicas_do_colaborador")}
           >
             <View style={styles.photoSection}>
               <TouchableOpacity
@@ -669,29 +671,29 @@ export default function CollaboratorForm({
 
               <TouchableOpacity onPress={handlePickImage}>
                 <Text style={styles.photoButtonText}>
-                  Selecione a foto de perfil
+                  {tr("x.selecione_a_foto_de_perfil")}
                 </Text>
               </TouchableOpacity>
             </View>
 
             <Campo
-              label="Nome completo"
+              label={tr("x.nome_completo")}
               obrigatorio
               erro={erros.nomeCompleto}
               icone="user"
               value={dadosPessoais.nomeCompleto}
               onChangeText={(v) => atualizarDadosPessoais({ nomeCompleto: v })}
-              placeholder="Digite o nome completo"
+              placeholder={tr("x.digite_o_nome_completo")}
             />
 
             <Campo
-              label="Email"
+              label={tr("x.email")}
               obrigatorio
               erro={erros.email}
               icone="mail"
               value={dadosPessoais.email}
               onChangeText={(v) => atualizarDadosPessoais({ email: v })}
-              placeholder="Digite o e-mail"
+              placeholder={tr("x.digite_o_e_mail")}
               keyboardType="email-address"
               autoCapitalize="none"
             />
@@ -712,7 +714,7 @@ export default function CollaboratorForm({
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>
-                Data de nascimento<Text style={styles.required}> *</Text>
+                {tr("x.data_de_nascimento_2")}<Text style={styles.required}> *</Text>
               </Text>
 
               <TouchableOpacity
@@ -736,7 +738,7 @@ export default function CollaboratorForm({
                     !dadosPessoais.dataNascimento && styles.placeholderText,
                   ]}
                 >
-                  {formatarDataBr(dadosPessoais.dataNascimento) || "dd/mm/aaaa"}
+                  {formatarDataBr(dadosPessoais.dataNascimento) || tr("x.formato_data")}
                 </Text>
               </TouchableOpacity>
 
@@ -757,7 +759,7 @@ export default function CollaboratorForm({
             </View>
 
             <Campo
-              label="Telefone"
+              label={tr("x.telefone")}
               obrigatorio
               erro={erros.telefone}
               icone="phone"
@@ -775,8 +777,8 @@ export default function CollaboratorForm({
         {etapaAtual === 2 && (
           <EtapaCard
             icone="map-pin"
-            titulo="Endereço"
-            subtitulo="Local de residência do colaborador"
+            titulo={tr("x.endereco")}
+            subtitulo={tr("x.local_de_residencia_do_colaborador")}
           >
             <Campo
               label="CEP"
@@ -791,17 +793,17 @@ export default function CollaboratorForm({
             />
 
             <Campo
-              label="Logradouro"
+              label={tr("x.logradouro")}
               obrigatorio
               erro={erros.logradouro}
               icone="map-pin"
               value={endereco.logradouro}
               onChangeText={(v) => atualizarEndereco({ logradouro: v })}
-              placeholder="Rua Antônio Candido de Alvarenga"
+              placeholder={tr("x.rua_antonio_candido_de_alvarenga")}
             />
 
             <Campo
-              label="Número"
+              label={tr("x.numero")}
               obrigatorio={!semNumero}
               erro={erros.numero}
               icone="hash"
@@ -823,37 +825,37 @@ export default function CollaboratorForm({
                 {semNumero && <Feather name="check" size={14} color="#fff" />}
               </View>
 
-              <Text style={styles.checkboxLabel}>Sem número</Text>
+              <Text style={styles.checkboxLabel}>{tr("x.sem_numero")}</Text>
             </TouchableOpacity>
 
             <Campo
-              label="Bairro"
+              label={tr("x.bairro")}
               obrigatorio
               erro={erros.bairro}
               icone="map-pin"
               value={endereco.bairro}
               onChangeText={(v) => atualizarEndereco({ bairro: v })}
-              placeholder="Perus"
+              placeholder={tr("x.perus")}
             />
 
             <Campo
-              label="Cidade"
+              label={tr("x.cidade")}
               obrigatorio
               erro={erros.cidade}
               icone="map-pin"
               value={endereco.cidade}
               onChangeText={(v) => atualizarEndereco({ cidade: v })}
-              placeholder="São Paulo"
+              placeholder={tr("x.sao_paulo")}
             />
 
             <Campo
-              label="Estado"
+              label={tr("x.estado")}
               obrigatorio
               erro={erros.estado}
               icone="map"
               value={endereco.estado}
               onChangeText={(v) => atualizarEndereco({ estado: v })}
-              placeholder="São Paulo"
+              placeholder={tr("x.sao_paulo")}
               editable={false}
             />
 
@@ -877,7 +879,7 @@ export default function CollaboratorForm({
                 <Text
                   style={[styles.input, !endereco.uf && styles.placeholderText]}
                 >
-                  {endereco.uf || "Selecione"}
+                  {endereco.uf || tr("x.selecione")}
                 </Text>
 
                 <Feather name="chevron-down" size={18} color={colors.textMuted} />
@@ -893,28 +895,28 @@ export default function CollaboratorForm({
         {etapaAtual === 3 && (
           <EtapaCard
             icone="briefcase"
-            titulo="Informações Profissionais"
-            subtitulo={`Cargo${isProfessor ? ", especialidades" : ""} e configurações`}
+            titulo={tr("x.informacoes_profissionais")}
+            subtitulo={tr("x.cargo_e_configuracoes", { v0: isProfessor ? tr("x.especialidades") : "" })}
           >
             <Campo
-              label="Cargo"
+              label={tr("x.cargo")}
               obrigatorio
               erro={erros.cargo}
               icone="briefcase"
               value={informacoes.cargo}
               onChangeText={(v) => atualizarInformacoes({ cargo: v })}
-              placeholder="Ex: Fisioterapeuta, Professor de Pilates, Secretária..."
+              placeholder={tr("x.ex_fisioterapeuta_professor_de_pilates_sec")}
             />
 
             {isProfessor && (
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>
-                  Especialidades<Text style={styles.required}> *</Text>
+                  {tr("x.especialidades_2")}<Text style={styles.required}> *</Text>
                 </Text>
 
                 {especialidades.length === 0 ? (
                   <Text style={styles.loadingText}>
-                    Carregando especialidades...
+                    {tr("x.carregando_especialidades")}
                   </Text>
                 ) : (
                   <View style={styles.chipsWrap}>
@@ -955,13 +957,13 @@ export default function CollaboratorForm({
             )}
 
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Observações</Text>
+              <Text style={styles.label}>{tr("x.observacoes")}</Text>
 
               <TextInput
                 style={styles.textarea}
                 value={informacoes.observacoes}
                 onChangeText={(v) => atualizarInformacoes({ observacoes: v })}
-                placeholder="Informações adicionais sobre o colaborador..."
+                placeholder={tr("x.informacoes_adicionais_sobre_o_colaborador")}
                 placeholderTextColor={colors.textMuted}
                 multiline
                 numberOfLines={4}
@@ -971,7 +973,7 @@ export default function CollaboratorForm({
 
             <View style={styles.switchRow}>
               <Text style={styles.switchLabel}>
-                Ativar notificações por e-mail
+                {tr("x.ativar_notificacoes_por_e_mail")}
               </Text>
 
               <Switch
@@ -989,57 +991,57 @@ export default function CollaboratorForm({
         {etapaAtual === 4 && (
           <EtapaCard
             icone="check-circle"
-            titulo="Revisão e Confirmação"
-            subtitulo="Verifique se tudo está correto antes de cadastrar"
+            titulo={tr("x.revisao_e_confirmacao")}
+            subtitulo={tr("x.verifique_se_tudo_esta_correto_antes")}
           >
-            <SecaoRevisao titulo="Dados Pessoais">
-              <LinhaInfo label="Nome" valor={dadosPessoais.nomeCompleto} />
+            <SecaoRevisao titulo={tr("x.dados_pessoais")}>
+              <LinhaInfo label={tr("x.nome")} valor={dadosPessoais.nomeCompleto} />
 
-              <LinhaInfo label="Email" valor={dadosPessoais.email} />
+              <LinhaInfo label={tr("x.email")} valor={dadosPessoais.email} />
 
               <LinhaInfo label="CPF" valor={dadosPessoais.cpf} />
 
               <LinhaInfo
-                label="Data de Nascimento"
+                label={tr("x.data_de_nascimento")}
                 valor={formatarDataBr(dadosPessoais.dataNascimento)}
               />
 
-              <LinhaInfo label="Telefone" valor={dadosPessoais.telefone} />
+              <LinhaInfo label={tr("x.telefone")} valor={dadosPessoais.telefone} />
             </SecaoRevisao>
 
-            <SecaoRevisao titulo="Endereço">
+            <SecaoRevisao titulo={tr("x.endereco")}>
               <LinhaInfo label="CEP" valor={endereco.cep} />
 
-              <LinhaInfo label="Logradouro" valor={endereco.logradouro} />
+              <LinhaInfo label={tr("x.logradouro")} valor={endereco.logradouro} />
 
-              <LinhaInfo label="Número" valor={endereco.numero} />
+              <LinhaInfo label={tr("x.numero")} valor={endereco.numero} />
 
-              <LinhaInfo label="Bairro" valor={endereco.bairro} />
+              <LinhaInfo label={tr("x.bairro")} valor={endereco.bairro} />
 
-              <LinhaInfo label="Cidade" valor={endereco.cidade} />
+              <LinhaInfo label={tr("x.cidade")} valor={endereco.cidade} />
 
-              <LinhaInfo label="Estado" valor={endereco.estado} />
+              <LinhaInfo label={tr("x.estado")} valor={endereco.estado} />
 
               <LinhaInfo label="UF" valor={endereco.uf} />
             </SecaoRevisao>
 
-            <SecaoRevisao titulo="Informações Profissionais">
-              <LinhaInfo label="Cargo" valor={informacoes.cargo} />
+            <SecaoRevisao titulo={tr("x.informacoes_profissionais")}>
+              <LinhaInfo label={tr("x.cargo")} valor={informacoes.cargo} />
 
               {isProfessor && (
-                <LinhaInfo label="Especialidades" valor={nomeEspecialidades} />
+                <LinhaInfo label={tr("x.especialidades_2")} valor={nomeEspecialidades} />
               )}
 
               <LinhaInfo
-                label="Notificações"
+                label={tr("x.notificacoes")}
                 valor={
-                  informacoes.notificacaoAtiva ? "Ativadas" : "Desativadas"
+                  informacoes.notificacaoAtiva ? tr("x.ativadas") : tr("x.desativadas")
                 }
               />
 
               <LinhaInfo
-                label="Observações"
-                valor={informacoes.observacoes || "Nenhuma"}
+                label={tr("x.observacoes")}
+                valor={informacoes.observacoes || tr("x.nenhuma")}
               />
             </SecaoRevisao>
           </EtapaCard>
@@ -1056,13 +1058,13 @@ export default function CollaboratorForm({
             >
               <Feather name="arrow-left" size={16} color={colors.textSecondary} />
 
-              <Text style={styles.btnBackText}>Voltar</Text>
+              <Text style={styles.btnBackText}>{tr("x.voltar")}</Text>
             </TouchableOpacity>
           )}
 
           {etapaAtual < 4 ? (
             <TouchableOpacity style={styles.btnNext} onPress={proximaEtapa}>
-              <Text style={styles.btnNextText}>Próximo</Text>
+              <Text style={styles.btnNextText}>{tr("x.proximo")}</Text>
 
               <Feather name="arrow-right" size={16} color="#fff" />
             </TouchableOpacity>
@@ -1079,7 +1081,7 @@ export default function CollaboratorForm({
                   <Feather name="check" size={18} color="#fff" />
 
                   <Text style={styles.btnFinishText}>
-                    Confirmar e Cadastrar
+                    {tr("x.confirmar_e_cadastrar")}
                   </Text>
                 </>
               )}
@@ -1102,7 +1104,7 @@ export default function CollaboratorForm({
           onPress={() => setShowUfModal(false)}
         >
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Selecione a UF</Text>
+            <Text style={styles.modalTitle}>{tr("x.selecione_a_uf")}</Text>
 
             <FlatList
               data={UFS}
@@ -1156,6 +1158,7 @@ function EtapaCard({
   children: React.ReactNode;
 }) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   return (
@@ -1191,6 +1194,7 @@ function Campo({
   editable?: boolean;
 } & React.ComponentProps<typeof TextInput>) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   return (
@@ -1235,6 +1239,7 @@ function SecaoRevisao({
   children: React.ReactNode;
 }) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   return (
@@ -1247,6 +1252,7 @@ function SecaoRevisao({
 
 function LinhaInfo({ label, valor }: { label: string; valor?: string }) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   return (

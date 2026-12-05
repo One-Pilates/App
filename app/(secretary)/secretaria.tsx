@@ -18,7 +18,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import api from "@/services/api";
+import api, { urlApi } from "@/services/api";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme, ThemeColors } from "@/contexts/ThemeContext";
@@ -27,6 +27,7 @@ import { notify } from "@/utils/notify";
 
 import { formatarTelefone } from "@/utils/utils";
 
+import { tr, useIdioma } from "@/i18n";
 interface Secretaria {
   id: number;
   nome: string;
@@ -42,6 +43,7 @@ export default function GerenciamentoSecretaria() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   const isAdmin = (user?.role || "").toUpperCase() === "ADMINISTRADOR";
@@ -78,7 +80,7 @@ export default function GerenciamentoSecretaria() {
     } catch (error) {
       console.warn("Aviso ao buscar secretarias:", error);
 
-      notify.error("Não foi possível carregar as secretárias.");
+      notify.error(tr("x.nao_foi_possivel_carregar_as_secretarias"));
     } finally {
       setLoading(false);
     }
@@ -116,15 +118,15 @@ export default function GerenciamentoSecretaria() {
 
   function deletarSecretaria(sec: Secretaria) {
     Alert.alert(
-      "Excluir secretária",
+      tr("x.excluir_secretaria"),
 
-      `Deseja excluir "${sec.nome}"? Ela será removida permanentemente. Essa ação não pode ser desfeita.`,
+      tr("x.deseja_excluir_ela_sera_removida_permanent", { v0: sec.nome }),
 
       [
-        { text: "Cancelar", style: "cancel" },
+        { text: tr("x.cancelar"), style: "cancel" },
 
         {
-          text: "Excluir",
+          text: tr("x.excluir"),
 
           style: "destructive",
 
@@ -134,11 +136,11 @@ export default function GerenciamentoSecretaria() {
 
               setSecretarias((prev) => prev.filter((s) => s.id !== sec.id));
 
-              notify.success("Secretária deletada com sucesso.");
+              notify.success(tr("x.secretaria_deletada_com_sucesso"));
             } catch (error) {
               console.warn("Aviso ao deletar secretaria:", error);
 
-              notify.error("Não foi possível deletar a secretária.");
+              notify.error(tr("x.nao_foi_possivel_deletar_a_secretaria"));
             }
           },
         },
@@ -149,13 +151,12 @@ export default function GerenciamentoSecretaria() {
   function alterarStatus(sec: Secretaria) {
     const novoStatus = !sec.status;
 
-    const acao = novoStatus ? "ativar" : "desativar";
 
-    Alert.alert("Alterar status", `Deseja realmente ${acao} esta secretária?`, [
-      { text: "Cancelar", style: "cancel" },
+    Alert.alert(tr("x.alterar_status"), novoStatus ? tr("x.confirma_ativar_secretaria") : tr("x.confirma_desativar_secretaria"), [
+      { text: tr("x.cancelar"), style: "cancel" },
 
       {
-        text: `Sim, ${acao}`,
+        text: novoStatus ? tr("x.sim_ativar") : tr("x.sim_desativar"),
 
         onPress: async () => {
           try {
@@ -170,12 +171,12 @@ export default function GerenciamentoSecretaria() {
             );
 
             notify.success(
-              `Secretária ${novoStatus ? "ativada" : "desativada"} com sucesso.`,
+              novoStatus ? tr("x.secretaria_ativada") : tr("x.secretaria_desativada"),
             );
           } catch (error) {
             console.warn("Aviso ao alterar status:", error);
 
-            notify.error("Não foi possível alterar o status da secretária.");
+            notify.error(tr("x.nao_foi_possivel_alterar_o_status_2"));
           }
         },
       },
@@ -184,7 +185,7 @@ export default function GerenciamentoSecretaria() {
 
   const renderItem = ({ item }: { item: Secretaria }) => {
     const fotoUri = item.foto
-      ? `${api.defaults.baseURL}/api/imagens/funcionarios/${item.id}?t=${mountTs}`
+      ? urlApi(`api/imagens/funcionarios/${item.id}?t=${mountTs}`)
       : null;
 
     return (
@@ -224,7 +225,7 @@ export default function GerenciamentoSecretaria() {
               </Text>
             </TouchableOpacity>
 
-            <Text style={styles.cargo}>{item.cargo || "Secretária"}</Text>
+            <Text style={styles.cargo}>{item.cargo || tr("x.secretaria")}</Text>
 
             <View
               style={[
@@ -240,7 +241,7 @@ export default function GerenciamentoSecretaria() {
                     : styles.statusTextInactive,
                 ]}
               >
-                {item.status ? "Ativo" : "Inativo"}
+                {item.status ? tr("x.ativo") : tr("x.inativo")}
               </Text>
             </View>
           </View>
@@ -250,7 +251,7 @@ export default function GerenciamentoSecretaria() {
           <Feather name="phone" size={14} color={colors.textMuted} />
 
           <Text style={styles.contactText}>
-            {formatarTelefone(item.telefone) || "Sem telefone"}
+            {formatarTelefone(item.telefone) || tr("x.sem_telefone")}
           </Text>
         </View>
 
@@ -301,7 +302,7 @@ export default function GerenciamentoSecretaria() {
             <Feather name="arrow-left" size={22} color={colors.text} />
           </TouchableOpacity>
 
-          <Text style={styles.title}>Secretárias</Text>
+          <Text style={styles.title}>{tr("x.secretarias")}</Text>
 
           {isAdmin && (
             <TouchableOpacity
@@ -323,7 +324,7 @@ export default function GerenciamentoSecretaria() {
 
           <TextInput
             style={styles.searchInput}
-            placeholder="Buscar por nome..."
+            placeholder={tr("x.buscar_por_nome")}
             placeholderTextColor={colors.inputPlaceholder}
             value={busca}
             onChangeText={setBusca}
@@ -347,9 +348,9 @@ export default function GerenciamentoSecretaria() {
               <View style={styles.emptyIconCircle}>
                 <Feather name="users" size={28} color={colors.primary} />
               </View>
-              <Text style={styles.emptyTitle}>Nenhuma secretária encontrada</Text>
+              <Text style={styles.emptyTitle}>{tr("x.nenhuma_secretaria_encontrada")}</Text>
               <Text style={styles.emptySubtitle}>
-                Tente buscar por outro nome ou cadastre uma nova secretária.
+                {tr("x.tente_buscar_por_outro_nome_ou_2")}
               </Text>
             </View>
           }

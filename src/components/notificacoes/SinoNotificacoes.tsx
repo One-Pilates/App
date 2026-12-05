@@ -3,6 +3,7 @@ import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useNotificacoesApp } from "@/contexts/NotificacoesContext";
 
+import { tr, useIdioma } from "@/i18n";
 /** Sininho com o número de notificações não lidas; abre a tela de notificações do perfil logado. */
 export default function SinoNotificacoes({
   cor = "#fff",
@@ -16,7 +17,7 @@ export default function SinoNotificacoes({
   return (
     <TouchableOpacity
       onPress={() => router.push(rotaDaTela)}
-      accessibilityLabel={naoLidas > 0 ? `Notificações: ${naoLidas} não lidas` : "Notificações"}
+      accessibilityLabel={naoLidas > 0 ? tr("x.notificacoes_nao_lidas", { v0: naoLidas }) : tr("x.notificacoes")}
       hitSlop={10}
       style={style}
     >

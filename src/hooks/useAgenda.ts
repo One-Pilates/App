@@ -4,6 +4,7 @@ import api from "@/services/api";
 
 import { Agendamento, Ausencia, ProfessorResumo, Sala } from "@/types/agenda";
 
+import { tr } from "@/i18n";
 function extrairLista<T>(payload: any, chave?: string): T[] {
   if (!payload) return [];
 
@@ -125,13 +126,13 @@ export function useAgenda({
       }
     } catch (error: any) {
       console.warn(
-        "Falha ao buscar agendamentos:",
+        tr("x.falha_ao_buscar_agendamentos"),
         error?.response?.status || error?.code || error?.message,
       );
 
       setAgendamentos((atual) => {
         if (atual.length === 0) {
-          setErro("Não foi possível carregar a agenda. Verifique sua conexão e tente novamente.");
+          setErro(tr("x.nao_foi_possivel_carregar_a_agenda"));
         }
         return atual;
       });

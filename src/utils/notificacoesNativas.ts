@@ -3,6 +3,7 @@ import Constants, { ExecutionEnvironment } from "expo-constants";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 
+import { localeAtual, tr } from "@/i18n";
 /**
  * Notificações nativas do celular (bandeja do sistema).
  * - Locais (agendadas no próprio aparelho): funcionam no Expo Go e no app instalado.
@@ -104,7 +105,7 @@ export async function agendarLembretes48h(aulas: AulaParaLembrete[], agora = Dat
     for (const aula of aulas) {
       const quando = new Date(aula.dataHora).getTime() - ANTECEDENCIA_MS;
       if (!Number.isFinite(quando) || quando <= agora) continue;
-      const hora = new Date(aula.dataHora).toLocaleString("pt-BR", {
+      const hora = new Date(aula.dataHora).toLocaleString(localeAtual(), {
         day: "2-digit",
         month: "2-digit",
         hour: "2-digit",
@@ -113,10 +114,10 @@ export async function agendarLembretes48h(aulas: AulaParaLembrete[], agora = Dat
       await Notifications.scheduleNotificationAsync({
         identifier: `${PREFIXO_LEMBRETE}${aula.agendamentoId}`,
         content: {
-          title: "Confirme sua presença",
+          title: tr("x.confirme_sua_presenca"),
           body:
-            `Sua aula de ${aula.especialidade} é em ${hora}. Confirme a presença no app. ` +
-            "Cancelamentos feitos com pelo menos 24 horas de antecedência não descontam créditos.",
+            tr("x.sua_aula_de_e_em_confirme", { v0: aula.especialidade, v1: hora }) +
+            tr("x.cancelamentos_feitos_com_pelo_menos_24"),
           data: { tipo: "CONFIRMAR_PRESENCA", agendamentoId: aula.agendamentoId },
           sound: "default",
         },

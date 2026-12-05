@@ -20,6 +20,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import AmbientBackground from "@/components/AmbientBackground";
 import PrimaryButton from "@/components/PrimaryButton";
 
+import { tr, useIdioma } from "@/i18n";
 const ANDROID_STATUS_BAR = RNStatusBar.currentHeight || 40;
 const HEADER_SAFE_TOP = Platform.OS === "ios" ? 58 : ANDROID_STATUS_BAR + 22;
 
@@ -60,12 +61,12 @@ export default function RedefinirSenha() {
 
   const handleSubmit = async () => {
     if (!allRulesOk) {
-      Alert.alert("Atenção", "A senha não atende aos requisitos mínimos de segurança.");
+      Alert.alert(tr("x.atencao"), "A senha não atende aos requisitos mínimos de segurança.");
       return;
     }
 
     if (password1 !== password2) {
-      Alert.alert("Atenção", "As duas senhas digitadas devem ser iguais.");
+      Alert.alert(tr("x.atencao"), "As duas senhas digitadas devem ser iguais.");
       return;
     }
 
@@ -76,10 +77,10 @@ export default function RedefinirSenha() {
 
       if (isPrimeiroAcesso && user) {
         await updateUser({ ...user, primeiroAcesso: false });
-        Alert.alert("Sucesso", "Senha definitiva cadastrada com sucesso!");
+        Alert.alert(tr("x.sucesso"), "Senha definitiva cadastrada com sucesso!");
         router.replace("/");
       } else {
-        Alert.alert("Sucesso", "Nova senha cadastrada com sucesso!");
+        Alert.alert(tr("x.sucesso"), "Nova senha cadastrada com sucesso!");
         router.replace("/(public)/login");
       }
     } catch (error: any) {
@@ -87,9 +88,9 @@ export default function RedefinirSenha() {
         error?.response?.data?.erro || error?.response?.data?.message;
       console.warn("Erro ao redefinir senha:", backendMsg || error?.message);
       Alert.alert(
-        "Erro",
+        tr("x.erro"),
         backendMsg ||
-          "Não foi possível atualizar sua senha. Tente novamente."
+          tr("x.nao_foi_possivel_atualizar_sua_senha")
       );
     } finally {
       setLoading(false);
@@ -139,12 +140,12 @@ export default function RedefinirSenha() {
             {/* Títulos da Página */}
             <View style={styles.titlesBox}>
               <Text style={styles.pageTitle}>
-                {isPrimeiroAcesso ? "Primeiro Acesso" : "Criar Nova Senha"}
+                {isPrimeiroAcesso ? tr("x.primeiro_acesso") : tr("x.criar_nova_senha")}
               </Text>
               <Text style={styles.pageSubtitle}>
                 {isPrimeiroAcesso
-                  ? "Defina sua senha definitiva para começar a usar o OnePilates no dia a dia."
-                  : "Crie uma nova senha segura para acessar sua conta."}
+                  ? tr("x.defina_sua_senha_definitiva_para_comecar")
+                  : tr("x.crie_uma_nova_senha_segura_para")}
               </Text>
             </View>
 
@@ -152,7 +153,7 @@ export default function RedefinirSenha() {
             <View style={styles.formContainer}>
               {/* Campo Nova Senha */}
               <View style={styles.inputGroup}>
-                <Text style={styles.fieldLabel}>Nova senha</Text>
+                <Text style={styles.fieldLabel}>{tr("x.nova_senha")}</Text>
                 <TouchableOpacity
                   activeOpacity={1}
                   onPress={() => pass1Ref.current?.focus()}
@@ -170,7 +171,7 @@ export default function RedefinirSenha() {
                   <TextInput
                     ref={pass1Ref}
                     style={styles.textInput}
-                    placeholder="Digite sua nova senha"
+                    placeholder={tr("x.digite_sua_nova_senha")}
                     placeholderTextColor="#52525b"
                     secureTextEntry={!show1}
                     autoCapitalize="none"
@@ -198,7 +199,7 @@ export default function RedefinirSenha() {
 
               {/* Campo Confirmar Nova Senha */}
               <View style={styles.inputGroup}>
-                <Text style={styles.fieldLabel}>Confirmar nova senha</Text>
+                <Text style={styles.fieldLabel}>{tr("x.confirmar_nova_senha")}</Text>
                 <TouchableOpacity
                   activeOpacity={1}
                   onPress={() => pass2Ref.current?.focus()}
@@ -216,7 +217,7 @@ export default function RedefinirSenha() {
                   <TextInput
                     ref={pass2Ref}
                     style={styles.textInput}
-                    placeholder="Repita a nova senha"
+                    placeholder={tr("x.repita_a_nova_senha")}
                     placeholderTextColor="#52525b"
                     secureTextEntry={!show2}
                     autoCapitalize="none"
@@ -244,19 +245,19 @@ export default function RedefinirSenha() {
 
               {/* Requisitos de Senha */}
               <View style={styles.rulesContainer}>
-                <Text style={styles.rulesHeading}>A senha deve conter:</Text>
+                <Text style={styles.rulesHeading}>{tr("x.a_senha_deve_conter")}</Text>
                 <View style={styles.rulesList}>
-                  <RuleItem ok={rules.length} label="Mínimo de 10 caracteres" />
-                  <RuleItem ok={rules.uppercase} label="Uma letra maiúscula" />
-                  <RuleItem ok={rules.lowercase} label="Uma letra minúscula" />
-                  <RuleItem ok={rules.number} label="Pelo menos um número" />
-                  <RuleItem ok={rules.special} label="Um caractere especial (!@#$%^&*)" />
+                  <RuleItem ok={rules.length} label={tr("x.minimo_de_10_caracteres")} />
+                  <RuleItem ok={rules.uppercase} label={tr("x.uma_letra_maiuscula")} />
+                  <RuleItem ok={rules.lowercase} label={tr("x.uma_letra_minuscula")} />
+                  <RuleItem ok={rules.number} label={tr("x.pelo_menos_um_numero")} />
+                  <RuleItem ok={rules.special} label={tr("x.um_caractere_especial")} />
                 </View>
               </View>
 
               {/* Botão de Ação */}
               <PrimaryButton
-                title={isPrimeiroAcesso ? "Definir Senha e Entrar" : "Atualizar Senha"}
+                title={isPrimeiroAcesso ? tr("x.definir_senha_e_entrar") : tr("x.atualizar_senha")}
                 onPress={handleSubmit}
                 loading={loading}
                 style={styles.actionBtnMargin}

@@ -1,5 +1,5 @@
 import i18n from "i18next";
-import { initReactI18next } from "react-i18next";
+import { initReactI18next, useTranslation } from "react-i18next";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getLocales } from "expo-localization";
 import pt from "./locales/pt";
@@ -10,7 +10,7 @@ export type Idioma = "pt" | "en" | "es";
 
 export const IDIOMAS: { codigo: Idioma; nome: string; bandeira: string }[] = [
   { codigo: "pt", nome: "Português (Brasil)", bandeira: "🇧🇷" },
-  { codigo: "en", nome: "English", bandeira: "🇺🇸" },
+  { codigo: "en", nome: "English", bandeira: "🏴󠁧󠁢󠁥󠁮󠁧󠁿" },
   { codigo: "es", nome: "Español", bandeira: "🇪🇸" },
 ];
 
@@ -77,6 +77,16 @@ export function formatarData(d: Date, opcoes: Intl.DateTimeFormatOptions): strin
 
 export function formatarNumero(n: number, opcoes?: Intl.NumberFormatOptions): string {
   return new Intl.NumberFormat(localeAtual(), opcoes).format(n);
+}
+
+/** Tradução fora de hooks (o componente assina a troca com useIdioma). */
+export function tr(chave: string, vars: Record<string, unknown> = {}): string {
+  return String(i18n.t(chave, vars));
+}
+
+/** Faz o componente renderizar de novo quando o idioma muda. */
+export function useIdioma(): string {
+  return useTranslation().i18n.language;
 }
 
 export default i18n;

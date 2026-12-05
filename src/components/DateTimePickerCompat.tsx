@@ -3,6 +3,7 @@ import { Modal, Platform, Pressable, Text, TouchableOpacity, View } from "react-
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useTheme } from "@/contexts/ThemeContext";
 
+import { tr, useIdioma } from "@/i18n";
 /**
  * Troca direta do DateTimePicker (modo data). No celular usa o seletor nativo; no navegador, onde o
  * DateTimePicker não abre, mostra uma janelinha com o calendário do próprio browser (<input type="date">).
@@ -36,6 +37,7 @@ export default function DateTimePickerCompat(props: Props) {
 
 function SeletorDataWeb({ value, minimumDate, maximumDate, onChange, onValueChange, onDismiss }: Props) {
   const { colors } = useTheme();
+  useIdioma();
   const [iso, setIso] = useState(paraIso(value));
 
   useEffect(() => setIso(paraIso(value)), [value]);
@@ -67,7 +69,7 @@ function SeletorDataWeb({ value, minimumDate, maximumDate, onChange, onValueChan
           onPress={() => undefined}
           style={{ width: "100%", maxWidth: 340, borderRadius: 16, padding: 18, backgroundColor: colors.surface }}
         >
-          <Text style={{ fontSize: 16, fontWeight: "800", color: colors.text, marginBottom: 12 }}>Escolha a data</Text>
+          <Text style={{ fontSize: 16, fontWeight: "800", color: colors.text, marginBottom: 12 }}>{tr("x.escolha_a_data")}</Text>
           <View
             style={{
               borderWidth: 1.5,
@@ -84,7 +86,7 @@ function SeletorDataWeb({ value, minimumDate, maximumDate, onChange, onValueChan
               min,
               max,
               autoFocus: true,
-              "aria-label": "Data",
+              "aria-label": tr("x.data"),
               onChange: (e: { target: { value: string } }) => setIso(e.target.value),
               style: {
                 width: "100%",
@@ -99,7 +101,7 @@ function SeletorDataWeb({ value, minimumDate, maximumDate, onChange, onValueChan
           </View>
           <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: 10, marginTop: 16 }}>
             <TouchableOpacity onPress={cancelar} style={{ paddingVertical: 10, paddingHorizontal: 14 }}>
-              <Text style={{ color: colors.textSecondary, fontWeight: "700" }}>Cancelar</Text>
+              <Text style={{ color: colors.textSecondary, fontWeight: "700" }}>{tr("x.cancelar")}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={confirmar}

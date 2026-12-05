@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import api from './api';
 
+import { tr } from "@/i18n";
 export type StatusPassoIA = 'EM_ANDAMENTO' | 'CONCLUIDA' | 'ERRO';
 
 export interface PassoIA {
@@ -75,21 +76,21 @@ function traduzirErroIA(err: any): Error {
   const msgServidor = extrairMensagemErro(err?.response?.data);
   if (status === 401 || status === 403) {
     return new Error(
-      msgServidor || 'Sua sessão pode ter expirado. Faça login novamente para continuar.',
+      msgServidor || tr("x.sua_sessao_pode_ter_expirado_faca"),
     );
   }
   if (status === 400) {
     return new Error(
-      msgServidor || 'Não foi possível validar sua solicitação. Verifique os dados enviados.',
+      msgServidor || tr("x.nao_foi_possivel_validar_sua_solicitacao"),
     );
   }
   if (err?.response) {
     return new Error(
-      msgServidor || 'O assistente de IA não conseguiu processar o seu pedido no momento.',
+      msgServidor || tr("x.o_assistente_de_ia_nao_conseguiu"),
     );
   }
   return new Error(
-    err?.message || 'Não foi possível conectar ao servidor do assistente de IA.',
+    err?.message || tr("x.nao_foi_possivel_conectar_ao_servidor"),
   );
 }
 
@@ -105,10 +106,10 @@ export function extrairPassosIA(andamento: IARealizacaoDTO | null | undefined): 
   const algumAtivo = passos.some((p) => p.status === 'EM_ANDAMENTO');
 
   if (statusPedido === 'PENDENTE') {
-    passos.push({ texto: 'Aguardando na fila de processamento', status: 'EM_ANDAMENTO' });
+    passos.push({ texto: tr("x.aguardando_na_fila_de_processamento"), status: 'EM_ANDAMENTO' });
   } else if (statusPedido === 'PROCESSANDO' && !algumAtivo) {
     passos.push({
-      texto: passos.length > 0 ? 'Elaborando a resposta final' : 'Analisando o seu pedido',
+      texto: passos.length > 0 ? tr("x.elaborando_a_resposta_final") : tr("x.analisando_o_seu_pedido"),
       status: 'EM_ANDAMENTO',
     });
   }
@@ -158,20 +159,20 @@ async function acompanharRealizacao(
         }))
         .filter((p) => p.texto.length > 0);
       return {
-        resposta: andamento.resposta || 'O assistente concluiu a solicitação.',
+        resposta: andamento.resposta || tr("x.o_assistente_concluiu_a_solicitacao"),
         passos: passosFinais,
       };
     }
 
     if (status === 'ERRO') {
       throw new Error(
-        andamento.erro || 'O assistente não conseguiu concluir o pedido. Tente novamente.',
+        andamento.erro || tr("x.o_assistente_nao_conseguiu_concluir_o"),
       );
     }
   }
 
   throw new Error(
-    'O assistente demorou mais que o esperado para responder. Confira a agenda antes de repetir o pedido.',
+    tr("x.o_assistente_demorou_mais_que_o"),
   );
 }
 
@@ -217,7 +218,7 @@ export async function conversarComAgenteTexto({
   }
 
   if (solicitacao?.realizacaoId === undefined || solicitacao?.realizacaoId === null) {
-    throw new Error('O assistente não retornou o identificador da solicitação.');
+    throw new Error(tr("x.o_assistente_nao_retornou_o_identificador"));
   }
 
   const resultado = await acompanharRealizacao(solicitacao.realizacaoId, onProgresso);
@@ -287,10 +288,10 @@ export async function conversarComAgenteAudio({
   }
 
   if (solicitacao?.realizacaoId === undefined || solicitacao?.realizacaoId === null) {
-    throw new Error('O assistente não retornou o identificador da solicitação de áudio.');
+    throw new Error(tr("x.o_assistente_nao_retornou_o_identificador_2"));
   }
 
-  const textoTranscrito = solicitacao.textoTranscrito?.trim() || 'Áudio enviado';
+  const textoTranscrito = solicitacao.textoTranscrito?.trim() || tr("x.audio_enviado");
   onTranscrito?.(textoTranscrito);
 
   const { resposta, passos } = await acompanharRealizacao(solicitacao.realizacaoId, onProgresso);

@@ -17,29 +17,31 @@ import TeacherDashboardContent from '@/components/dashboard/TeacherDashboardCont
 import PainelEvidencias from '@/components/dashboard/PainelEvidencias';
 import { DASHBOARD_PERIODS } from '@/services/dashboard';
 
+import { tr, useIdioma, localeAtual } from "@/i18n";
 type Aba = 'meu' | 'evidencias';
 
 export default function DashboardScreen() {
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
+  const idioma = useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
-  const primeiroNome = user?.nome ? user.nome.split(' ')[0] : 'Instrutor';
+  const primeiroNome = user?.nome ? user.nome.split(' ')[0] : tr("x.instrutor");
 
   const dataExtensa = useMemo(() => {
     try {
       const data = new Date();
-      const formatada = data.toLocaleDateString('pt-BR', {
+      const formatada = data.toLocaleDateString(localeAtual(), {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
       });
       return formatada.charAt(0).toUpperCase() + formatada.slice(1);
     } catch {
-      return 'Visão Geral';
+      return tr("x.visao_geral");
     }
-  }, []);
+  }, [idioma]);
 
   const [period, setPeriod] = useState(30);
   const [aba, setAba] = useState<Aba>('meu');
@@ -81,9 +83,9 @@ export default function DashboardScreen() {
         {/* Saudação e Data */}
         <View style={styles.greetingHeader}>
           <Text style={styles.dateText}>{dataExtensa}</Text>
-          <Text style={styles.greetingTitle}>Olá, {primeiroNome}</Text>
+          <Text style={styles.greetingTitle}>{tr("x.ola")} {primeiroNome}</Text>
           <Text style={styles.greetingSubtitle}>
-            Acompanhe suas aulas ministradas e a presença dos alunos
+            {tr("x.acompanhe_suas_aulas_ministradas_e_a")}
           </Text>
         </View>
 
@@ -116,7 +118,7 @@ export default function DashboardScreen() {
         ) : (
           <>
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Métricas do Período</Text>
+              <Text style={styles.sectionTitle}>{tr("x.metricas_do_periodo")}</Text>
             </View>
 
             {/* Filtro de período */}

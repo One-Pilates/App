@@ -1,5 +1,6 @@
-import api from "./api";
+import api, { urlApi } from "./api";
 
+import { tr } from "@/i18n";
 /**
  * Portal do aluno (`/api/aluno/**`). O backend identifica o aluno pelo token: nenhuma chamada
  * envia id de aluno. Datas dos filtros no formato "YYYY-MM-DD".
@@ -106,7 +107,7 @@ export const alunoApi = {
 /** Mensagem de erro do backend (`erro`/`message`) ou um texto padrão. */
 export function mensagemDeErro(
   error: unknown,
-  padrao = "Não foi possível concluir. Tente novamente.",
+  padrao = tr("x.nao_foi_possivel_concluir_tente_novamente"),
 ): string {
   const data = (error as { response?: { data?: unknown } })?.response?.data;
   if (typeof data === "string" && data.trim()) return data;
@@ -131,5 +132,5 @@ export const fotoAlunoApi = {
 export function urlFotoAluno(foto?: string | null): string | null {
   if (!foto) return null;
   const caminho = foto.replace(/^imagens\//, "");
-  return `${api.defaults.baseURL}/api/imagens/${caminho}`;
+  return urlApi(`api/imagens/${caminho}`);
 }

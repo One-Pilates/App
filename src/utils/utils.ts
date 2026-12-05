@@ -1,3 +1,4 @@
+import { idiomaAtual, localeAtual, tr } from "@/i18n";
 import { Platform } from "react-native";
 
 // Máscaras e validações compartilhadas (portadas do web Frontend/src/utils/utils.js).
@@ -100,30 +101,19 @@ export function somarHoras(hora: string, horas: number): string {
   return `${String(total).padStart(2, "0")}:${String(m || 0).padStart(2, "0")}`;
 }
 
-const DIAS_SEMANA_CURTO = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-
-const MESES = [
-  "Janeiro",
-  "Fevereiro",
-  "Março",
-  "Abril",
-  "Maio",
-  "Junho",
-
-  "Julho",
-  "Agosto",
-  "Setembro",
-  "Outubro",
-  "Novembro",
-  "Dezembro",
-];
-
-export function nomeDiaSemanaCurto(date: Date): string {
-  return DIAS_SEMANA_CURTO[date.getDay()];
+function capitalizar(t: string): string {
+  return t.charAt(0).toUpperCase() + t.slice(1).replace(/\.$/, "");
 }
 
+/** Dia da semana curto no idioma atual (Seg, Mon, Lun...). */
+export function nomeDiaSemanaCurto(date: Date): string {
+  return capitalizar(date.toLocaleDateString(localeAtual(), { weekday: "short" }));
+}
+
+/** Nome do mês no idioma atual; em espanhol fica minúsculo, como na escrita do idioma. */
 export function nomeMes(date: Date): string {
-  return MESES[date.getMonth()];
+  const nome = date.toLocaleDateString(localeAtual(), { month: "long" });
+  return idiomaAtual() === "es" ? nome : capitalizar(nome);
 }
 
 // Nome do dia da semana no formato que a API de ausências espera.
@@ -175,7 +165,7 @@ export function formatarDataExtensa(iso?: string | null): string {
 
   const d = isoParaData(iso);
 
-  return `${DIAS_SEMANA_CURTO[d.getDay()]}, ${String(d.getDate()).padStart(2, "0")} de ${nomeMes(d)}`;
+  return tr("x.data_extensa", { dia: nomeDiaSemanaCurto(d), d: String(d.getDate()).padStart(2, "0"), mes: nomeMes(d) });
 }
 
 export function formatarDataBr(iso?: string | null): string {

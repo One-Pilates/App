@@ -11,7 +11,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 
-import { Calendar, LocaleConfig } from "react-native-calendars";
+import { Calendar } from "react-native-calendars";
+import "@/i18n/calendario";
 
 import { useFocusEffect, useNavigation } from "expo-router";
 
@@ -38,58 +39,13 @@ import { Agendamento, Ausencia } from "@/types/agenda";
 
 import { formatarDataExtensa } from "@/utils/utils";
 
-LocaleConfig.locales["pt-br"] = {
-  monthNames: [
-    "Janeiro",
-    "Fevereiro",
-    "Março",
-    "Abril",
-    "Maio",
-    "Junho",
-    "Julho",
-    "Agosto",
-    "Setembro",
-    "Outubro",
-    "Novembro",
-    "Dezembro",
-  ],
-
-  monthNamesShort: [
-    "Jan",
-    "Fev",
-    "Mar",
-    "Abr",
-    "Mai",
-    "Jun",
-    "Jul",
-    "Ago",
-    "Set",
-    "Out",
-    "Nov",
-    "Dez",
-  ],
-
-  dayNames: [
-    "Domingo",
-    "Segunda",
-    "Terça",
-    "Quarta",
-    "Quinta",
-    "Sexta",
-    "Sábado",
-  ],
-
-  dayNamesShort: ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"],
-
-  today: "Hoje",
-};
-
-LocaleConfig.defaultLocale = "pt-br";
+import { tr, useIdioma } from "@/i18n";
 
 export default function AgendaProfessorScreen() {
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const idioma = useIdioma();
   const styles = useMemo(() => getStyles(colors), [colors]);
 
   const { agendamentos, ausencias, loading, erro, recarregar } = useAgenda({
@@ -191,8 +147,8 @@ export default function AgendaProfessorScreen() {
       <View style={[styles.header, { paddingTop: insets.top > 0 ? insets.top + 6 : 14 }]}>
         <View style={styles.headerTop}>
           <View>
-            <Text style={styles.title}>Minha Agenda</Text>
-            <Text style={styles.subtitle}>Suas aulas e atendimentos</Text>
+            <Text style={styles.title}>{tr("x.minha_agenda")}</Text>
+            <Text style={styles.subtitle}>{tr("x.suas_aulas_e_atendimentos")}</Text>
           </View>
 
           <TouchableOpacity
@@ -211,6 +167,7 @@ export default function AgendaProfessorScreen() {
 
         {mesAberto ? (
           <Calendar
+            key={idioma}
             current={diaSelecionado}
             markedDates={markedDates}
             markingType="multi-dot"
@@ -256,7 +213,7 @@ export default function AgendaProfessorScreen() {
 
         <View style={styles.countBadge}>
           <Text style={styles.countBadgeText}>
-            {totalAulas} {totalAulas === 1 ? "sessão" : "sessões"}
+            {totalAulas} {totalAulas === 1 ? tr("x.sessao") : tr("x.sessoes")}
           </Text>
         </View>
       </View>
@@ -272,7 +229,7 @@ export default function AgendaProfessorScreen() {
           <Text style={styles.vazioTexto}>{erro}</Text>
 
           <TouchableOpacity style={styles.retryBtn} onPress={recarregar}>
-            <Text style={styles.retryText}>Tentar novamente</Text>
+            <Text style={styles.retryText}>{tr("x.tentar_novamente")}</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -299,9 +256,9 @@ export default function AgendaProfessorScreen() {
               <View style={styles.emptyIconCircle}>
                 <Feather name="calendar" size={30} color={colors.primary} />
               </View>
-              <Text style={styles.emptyTitle}>Dia Livre de Aulas</Text>
+              <Text style={styles.emptyTitle}>{tr("x.dia_livre_de_aulas")}</Text>
               <Text style={styles.emptySubtitle}>
-                Você não possui turmas agendadas para esta data.
+                {tr("x.voce_nao_possui_turmas_agendadas_para")}
               </Text>
             </View>
           }
@@ -313,7 +270,7 @@ export default function AgendaProfessorScreen() {
           style={styles.fabIa}
           onPress={() => setIaAberta(true)}
           activeOpacity={0.85}
-          accessibilityLabel="OneIA - Assistente de Inteligência Artificial"
+          accessibilityLabel={tr("x.oneia_assistente_de_inteligencia_artificia")}
         >
           <Image
             source={require("../../assets/logo_staroneia.png")}
@@ -329,7 +286,7 @@ export default function AgendaProfessorScreen() {
         >
           <Feather name="slash" size={20} color="#fff" />
 
-          <Text style={styles.fabTexto}>Ausência</Text>
+          <Text style={styles.fabTexto}>{tr("x.ausencia")}</Text>
         </TouchableOpacity>
       </View>
 

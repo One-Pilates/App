@@ -19,6 +19,7 @@ import api from "@/services/api";
 import AmbientBackground from "@/components/AmbientBackground";
 import PrimaryButton from "@/components/PrimaryButton";
 
+import { tr, useIdioma } from "@/i18n";
 const ANDROID_STATUS_BAR = RNStatusBar.currentHeight || 40;
 const HEADER_SAFE_TOP = Platform.OS === "ios" ? 58 : ANDROID_STATUS_BAR + 22;
 
@@ -47,7 +48,7 @@ export default function CodigoVerificacao() {
   const confirmarCodigo = async () => {
     const codigoFinal = codigo.join("");
     if (codigoFinal.length < 5) {
-      Alert.alert("Atenção", "Por favor, insira o código de 5 dígitos completo.");
+      Alert.alert(tr("x.atencao"), "Por favor, insira o código de 5 dígitos completo.");
       return;
     }
     setConfirming(true);
@@ -58,7 +59,7 @@ export default function CodigoVerificacao() {
       const backendMsg =
         error?.response?.data?.erro || error?.response?.data?.message;
       console.warn("Erro ao validar código:", backendMsg || error?.message);
-      Alert.alert("Erro", backendMsg || "Código incorreto ou expirado. Tente novamente.");
+      Alert.alert(tr("x.erro"), backendMsg || tr("x.codigo_incorreto_ou_expirado_tente_novamen"));
     } finally {
       setConfirming(false);
     }
@@ -66,7 +67,7 @@ export default function CodigoVerificacao() {
 
   const reenviarCodigo = async () => {
     if (!email) {
-      Alert.alert("Erro", "E-mail não encontrado. Por favor, reinicie o processo.");
+      Alert.alert(tr("x.erro"), "E-mail não encontrado. Por favor, reinicie o processo.");
       return;
     }
     setResending(true);
@@ -74,12 +75,12 @@ export default function CodigoVerificacao() {
       await api.post("auth/criarCodigoVerificacao", { email });
       setCodigo(["", "", "", "", ""]);
       inputs.current[0]?.focus();
-      Alert.alert("Sucesso", "Código reenviado! Verifique sua caixa de entrada.");
+      Alert.alert(tr("x.sucesso"), "Código reenviado! Verifique sua caixa de entrada.");
     } catch (error: any) {
       const backendMsg =
         error?.response?.data?.erro || error?.response?.data?.message;
       console.warn("Erro ao reenviar código:", backendMsg || error?.message);
-      Alert.alert("Erro", backendMsg || "Não foi possível reenviar o código. Tente novamente.");
+      Alert.alert(tr("x.erro"), backendMsg || tr("x.nao_foi_possivel_reenviar_o_codigo"));
     } finally {
       setResending(false);
     }
@@ -122,10 +123,10 @@ export default function CodigoVerificacao() {
             keyboardDismissMode="on-drag"
           >
             <View style={styles.titlesBox}>
-              <Text style={styles.pageTitle}>Código de verificação</Text>
+              <Text style={styles.pageTitle}>{tr("x.codigo_de_verificacao")}</Text>
               <Text style={styles.pageSubtitle}>
-                Enviamos um código de segurança para o e-mail:{"\n"}
-                <Text style={styles.emailHighlight}>{email || "seu e-mail"}</Text>
+                {tr("x.enviamos_um_codigo_de_seguranca_para")}{"\n"}
+                <Text style={styles.emailHighlight}>{email || tr("x.seu_e_mail")}</Text>
               </Text>
             </View>
 
@@ -161,7 +162,7 @@ export default function CodigoVerificacao() {
 
               {/* Botão de Confirmação */}
               <PrimaryButton
-                title="Confirmar código"
+                title={tr("x.confirmar_codigo")}
                 onPress={confirmarCodigo}
                 loading={confirming}
                 style={styles.actionBtnMargin}
@@ -175,9 +176,9 @@ export default function CodigoVerificacao() {
                 activeOpacity={0.75}
               >
                 <Text style={styles.resendText}>
-                  Não recebeu?{" "}
+                  {tr("x.nao_recebeu")}{" "}
                   <Text style={styles.resendTextHighlight}>
-                    {resending ? "Reenviando..." : "Reenviar código"}
+                    {resending ? "Reenviando..." : tr("x.reenviar_codigo")}
                   </Text>
                 </Text>
               </TouchableOpacity>

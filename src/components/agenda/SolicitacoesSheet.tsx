@@ -19,6 +19,7 @@ import { dataHoraCurta } from "@/services/conflitos";
 import { solicitacoesApi, type OpcoesConfirmacao, type Solicitacao } from "@/services/solicitacoes";
 import { notify } from "@/utils/notify";
 
+import { tr, useIdioma } from "@/i18n";
 type Acao = { id: number; tipo: "confirmar" | "recusar" } | null;
 
 /**
@@ -38,6 +39,7 @@ export default function SolicitacoesSheet({
   onAlterado: () => void;
 }) {
   const { colors } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors), [colors]);
   const [acao, setAcao] = useState<Acao>(null);
   const [opcoes, setOpcoes] = useState<OpcoesConfirmacao | null>(null);
@@ -84,10 +86,10 @@ export default function SolicitacoesSheet({
     try {
       if (acao.tipo === "confirmar") {
         await solicitacoesApi.confirmar(acao.id, professorId, salaId);
-        notify.success("Aula criada. O aluno foi avisado.");
+        notify.success(tr("x.aula_criada_o_aluno_foi_avisado"));
       } else {
         await solicitacoesApi.recusar(acao.id, motivo.trim());
-        notify.success("Pedido recusado. O aluno foi avisado.");
+        notify.success(tr("x.pedido_recusado_o_aluno_foi_avisado"));
       }
       setAcao(null);
       onAlterado();
@@ -104,13 +106,13 @@ export default function SolicitacoesSheet({
         <Pressable style={styles.fundo} onPress={fechar} />
         <View style={styles.sheet}>
           <View style={styles.topo}>
-            <Text style={styles.titulo}>Pedidos de aula</Text>
-            <TouchableOpacity onPress={fechar} accessibilityLabel="Fechar" hitSlop={10}>
+            <Text style={styles.titulo}>{tr("x.pedidos_de_aula")}</Text>
+            <TouchableOpacity onPress={fechar} accessibilityLabel={tr("x.fechar")} hitSlop={10}>
               <Feather name="x" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
           <ScrollView contentContainerStyle={{ paddingBottom: 16 }} keyboardShouldPersistTaps="handled">
-            {pedidos.length === 0 ? <Text style={styles.vazio}>Nenhum pedido esperando resposta.</Text> : null}
+            {pedidos.length === 0 ? <Text style={styles.vazio}>{tr("x.nenhum_pedido_esperando_resposta")}</Text> : null}
             {pedidos.map((p) => {
               const aberto = acao?.id === p.id;
               return (
@@ -125,10 +127,10 @@ export default function SolicitacoesSheet({
                   {!aberto ? (
                     <View style={styles.botoes}>
                       <TouchableOpacity style={[styles.botao, styles.recusar]} onPress={() => abrirRecusar(p)}>
-                        <Text style={[styles.botaoTexto, { color: colors.danger }]}>Recusar</Text>
+                        <Text style={[styles.botaoTexto, { color: colors.danger }]}>{tr("x.recusar")}</Text>
                       </TouchableOpacity>
                       <TouchableOpacity style={[styles.botao, styles.confirmar]} onPress={() => abrirConfirmar(p)}>
-                        <Text style={[styles.botaoTexto, { color: "#fff" }]}>Confirmar</Text>
+                        <Text style={[styles.botaoTexto, { color: "#fff" }]}>{tr("x.confirmar")}</Text>
                       </TouchableOpacity>
                     </View>
                   ) : acao?.tipo === "confirmar" ? (
@@ -137,28 +139,28 @@ export default function SolicitacoesSheet({
                         <ActivityIndicator color={colors.primary} />
                       ) : opcoes ? (
                         <>
-                          <Text style={styles.rotulo}>Professor</Text>
+                          <Text style={styles.rotulo}>{tr("x.professor")}</Text>
                           <Chips
                             itens={opcoes.professores.map((x) => ({ id: x.id, nome: x.nome }))}
                             valor={professorId}
                             onChange={setProfessorId}
                             styles={styles}
-                            vazio="Nenhum professor livre nesse horário"
+                            vazio={tr("x.nenhum_professor_livre_nesse_horario")}
                           />
-                          <Text style={styles.rotulo}>Sala</Text>
+                          <Text style={styles.rotulo}>{tr("x.sala")}</Text>
                           <Chips
                             itens={opcoes.salas.map((x) => ({ id: x.id, nome: x.nome }))}
                             valor={salaId}
                             onChange={setSalaId}
                             styles={styles}
-                            vazio="Nenhuma sala livre nesse horário"
+                            vazio={tr("x.nenhuma_sala_livre_nesse_horario")}
                           />
                         </>
                       ) : null}
                       {erro ? <Text style={styles.erro}>{erro}</Text> : null}
                       <View style={styles.botoes}>
                         <TouchableOpacity style={[styles.botao, styles.recusar]} onPress={() => setAcao(null)}>
-                          <Text style={[styles.botaoTexto, { color: colors.textSecondary }]}>Voltar</Text>
+                          <Text style={[styles.botaoTexto, { color: colors.textSecondary }]}>{tr("x.voltar")}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                           style={[styles.botao, styles.confirmar, (enviando || !professorId || !salaId) && { opacity: 0.5 }]}
@@ -168,7 +170,7 @@ export default function SolicitacoesSheet({
                           {enviando ? (
                             <ActivityIndicator color="#fff" />
                           ) : (
-                            <Text style={[styles.botaoTexto, { color: "#fff" }]}>Criar aula</Text>
+                            <Text style={[styles.botaoTexto, { color: "#fff" }]}>{tr("x.criar_aula")}</Text>
                           )}
                         </TouchableOpacity>
                       </View>
@@ -180,7 +182,7 @@ export default function SolicitacoesSheet({
                         style={styles.input}
                         value={motivo}
                         onChangeText={setMotivo}
-                        placeholder="Ex.: não temos professor nesse horário"
+                        placeholder={tr("x.ex_nao_temos_professor_nesse_horario")}
                         placeholderTextColor={colors.textMuted}
                         maxLength={300}
                         multiline
@@ -188,7 +190,7 @@ export default function SolicitacoesSheet({
                       {erro ? <Text style={styles.erro}>{erro}</Text> : null}
                       <View style={styles.botoes}>
                         <TouchableOpacity style={[styles.botao, styles.recusar]} onPress={() => setAcao(null)}>
-                          <Text style={[styles.botaoTexto, { color: colors.textSecondary }]}>Voltar</Text>
+                          <Text style={[styles.botaoTexto, { color: colors.textSecondary }]}>{tr("x.voltar")}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                           style={[styles.botao, { backgroundColor: colors.danger }, enviando && { opacity: 0.5 }]}
@@ -198,7 +200,7 @@ export default function SolicitacoesSheet({
                           {enviando ? (
                             <ActivityIndicator color="#fff" />
                           ) : (
-                            <Text style={[styles.botaoTexto, { color: "#fff" }]}>Recusar pedido</Text>
+                            <Text style={[styles.botaoTexto, { color: "#fff" }]}>{tr("x.recusar_pedido")}</Text>
                           )}
                         </TouchableOpacity>
                       </View>

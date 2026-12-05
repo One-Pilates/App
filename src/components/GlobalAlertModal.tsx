@@ -16,10 +16,12 @@ import {
 } from "@/utils/alertManager";
 import { useTheme, ThemeColors } from "@/contexts/ThemeContext";
 
+import { tr, useIdioma } from "@/i18n";
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 export default function GlobalAlertModal() {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   const [alertData, setAlertData] = useState<CustomAlertData>({
@@ -161,7 +163,7 @@ export default function GlobalAlertModal() {
                 onPress={() => handleButtonPress()}
                 activeOpacity={0.88}
               >
-                <Text style={styles.singleConfirmText}>Entendido</Text>
+                <Text style={styles.singleConfirmText}>{tr("x.entendido")}</Text>
               </TouchableOpacity>
             )}
           </View>

@@ -7,6 +7,7 @@ import { useCarregar } from '@/hooks/useCarregar';
 import { getTendencias, type Tendencias } from '@/services/dashboard';
 import UsuarioPickerSheet, { type UsuarioResumo } from '@/components/dashboard/UsuarioPickerSheet';
 
+import { tr, useIdioma, localeAtual } from "@/i18n";
 /** Cores distintas o bastante para a pizza, começando pelo laranja da marca. */
 const CORES = ['#F97316', '#2563EB', '#16A34A', '#9333EA', '#DC2626', '#0891B2', '#CA8A04', '#DB2777', '#64748B'];
 
@@ -19,6 +20,7 @@ function useTendencias(dias: number, professorId: number | null, refreshKey: num
 /** Dashboard Geral: KPI da especialidade mais procurada e pizza com a divisão por especialidade. */
 export function EspecialidadesSecao({ dias, refreshKey = 0 }: { dias: number; refreshKey?: number }) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
   const { dados, carregando, erro } = useTendencias(dias, null, refreshKey);
   const fatias = dados?.porEspecialidade ?? [];
@@ -31,21 +33,21 @@ export function EspecialidadesSecao({ dias, refreshKey = 0 }: { dias: number; re
           <Feather name="award" size={18} color={colors.primary} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.kpiLabel}>Especialidade mais procurada</Text>
+          <Text style={styles.kpiLabel}>{tr("x.especialidade_mais_procurada")}</Text>
           <Text style={styles.kpiValue} numberOfLines={1}>
             {carregando && !dados ? '—' : dados?.especialidadeMaisProcurada || '—'}
           </Text>
           {lider ? (
             <Text style={styles.kpiDica}>
-              {lider.quantidade} {lider.quantidade === 1 ? 'aluno agendado' : 'alunos agendados'} ({lider.percentual.toLocaleString('pt-BR')}%)
+              {lider.quantidade} {lider.quantidade === 1 ? tr("x.aluno_agendado") : tr("x.alunos_agendados")} ({lider.percentual.toLocaleString(localeAtual())}%)
             </Text>
           ) : null}
         </View>
       </View>
 
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Especialidades</Text>
-        <Text style={styles.sectionSubtitle}>Alunos agendados por especialidade no período</Text>
+        <Text style={styles.sectionTitle}>{tr("x.especialidades_2")}</Text>
+        <Text style={styles.sectionSubtitle}>{tr("x.alunos_agendados_por_especialidade_no_peri")}</Text>
       </View>
       <View style={styles.chartCard}>
         {carregando && !dados ? (
@@ -53,7 +55,7 @@ export function EspecialidadesSecao({ dias, refreshKey = 0 }: { dias: number; re
         ) : erro && !dados ? (
           <Text style={styles.vazio}>{erro}</Text>
         ) : fatias.length === 0 ? (
-          <Text style={styles.vazio}>Sem dados para exibir.</Text>
+          <Text style={styles.vazio}>{tr("x.sem_dados_para_exibir")}</Text>
         ) : (
           <View style={styles.pizzaLinha}>
             <Pizza fatias={fatias} tamanho={140} fundo={colors.surfaceCard} />
@@ -64,7 +66,7 @@ export function EspecialidadesSecao({ dias, refreshKey = 0 }: { dias: number; re
                   <Text style={styles.legendaNome} numberOfLines={1}>
                     {f.especialidade}
                   </Text>
-                  <Text style={styles.legendaValor}>{f.percentual.toLocaleString('pt-BR')}%</Text>
+                  <Text style={styles.legendaValor}>{f.percentual.toLocaleString(localeAtual())}%</Text>
                 </View>
               ))}
             </View>
@@ -90,7 +92,7 @@ function Pizza({
   let angulo = -Math.PI / 2;
 
   return (
-    <View accessible accessibilityLabel={`Gráfico de pizza: ${descricao}`}>
+    <View accessible accessibilityLabel={tr("x.grafico_de_pizza", { v0: descricao })}>
       <Svg width={tamanho} height={tamanho}>
         {fatias.length === 1 ? (
           <Circle cx={r} cy={r} r={r} fill={CORES[0]} />
@@ -149,6 +151,7 @@ export function LinhaDoTempoCard({
   refreshKey?: number;
 }) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
   const [escolhido, setEscolhido] = useState<UsuarioResumo | null>(null);
   const [picker, setPicker] = useState(false);
@@ -157,14 +160,14 @@ export function LinhaDoTempoCard({
   const [largura, setLargura] = useState(0);
 
   const subtitulo =
-    dados?.agrupamento === 'MES' ? 'Aulas por mês' : dados?.agrupamento === 'SEMANA' ? 'Aulas por semana' : 'Aulas por dia';
+    dados?.agrupamento === 'MES' ? tr("x.aulas_por_mes") : dados?.agrupamento === 'SEMANA' ? tr("x.aulas_por_semana") : tr("x.aulas_por_dia");
 
   return (
     <>
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Agendamentos no tempo</Text>
+        <Text style={styles.sectionTitle}>{tr("x.agendamentos_no_tempo")}</Text>
         <Text style={styles.sectionSubtitle}>
-          {subtitulo} nos últimos {dias} dias
+          {subtitulo} {tr("x.nos_ultimos_dias", { v0: dias })}
         </Text>
       </View>
       <View style={[styles.chartCard, { alignItems: 'stretch' }]}>
@@ -173,12 +176,12 @@ export function LinhaDoTempoCard({
             <TouchableOpacity style={styles.filtro} onPress={() => setPicker(true)} activeOpacity={0.8}>
               <Feather name="user" size={14} color={colors.primary} />
               <Text style={styles.filtroTexto} numberOfLines={1}>
-                {escolhido?.nome ?? 'Todos os professores'}
+                {escolhido?.nome ?? tr("x.todos_os_professores")}
               </Text>
               <Feather name="chevron-down" size={16} color={colors.textMuted} />
             </TouchableOpacity>
             {escolhido ? (
-              <TouchableOpacity onPress={() => setEscolhido(null)} hitSlop={8} accessibilityLabel="Ver todos os professores">
+              <TouchableOpacity onPress={() => setEscolhido(null)} hitSlop={8} accessibilityLabel={tr("x.ver_todos_os_professores")}>
                 <Feather name="x-circle" size={18} color={colors.textMuted} />
               </TouchableOpacity>
             ) : null}
@@ -199,7 +202,7 @@ export function LinhaDoTempoCard({
 
         {dados ? (
           <Text style={styles.rodape}>
-            {dados.totalAgendamentos} {dados.totalAgendamentos === 1 ? 'aula' : 'aulas'} no período
+            {dados.totalAgendamentos} {dados.totalAgendamentos === 1 ? tr("x.aula_min") : tr("x.aulas_min")} {tr("x.no_periodo")}
           </Text>
         ) : null}
       </View>
@@ -238,7 +241,7 @@ function GraficoLinha({ dados, largura, colors }: { dados: Tendencias; largura: 
   const descricao = pontos.map((p) => `${rotuloPonto(p.inicio, dados.agrupamento)}: ${p.quantidade}`).join('; ');
 
   return (
-    <View accessible accessibilityLabel={`Gráfico de linha. ${descricao}`}>
+    <View accessible accessibilityLabel={tr("x.grafico_de_linha", { v0: descricao })}>
       <Svg width={largura} height={altura}>
         {[0, 1, 2, 3, 4].map((k) => (
           <G key={k}>

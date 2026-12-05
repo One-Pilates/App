@@ -6,12 +6,13 @@ import { Carregando, Erro } from '@/components/aluno/ui';
 import { useCarregar } from '@/hooks/useCarregar';
 import { getEtlDashboard, type DashboardEtl } from '@/services/dashboard';
 
+import { tr, useIdioma, localeAtual } from "@/i18n";
 const LARANJA = '#E8590C';
 
 type Kpis = NonNullable<DashboardEtl['kpis']>;
 
 function porcentagem(v: number | null) {
-  return v == null ? '—' : `${v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+  return v == null ? '—' : `${v.toLocaleString(localeAtual(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 }
 
 function dataCurta(iso: string | null) {
@@ -28,36 +29,36 @@ function dataDoSnapshot(snapshot: string | null) {
 }
 
 /** KPIs num array de configuração (NF-02.3): trocar ou acrescentar um card não mexe na tela. */
-const KPIS: { chave: string; rotulo: string; icone: keyof typeof Feather.glyphMap; valor: (k: Kpis) => string; dica: (k: Kpis) => string }[] = [
+const KPIS = (): { chave: string; rotulo: string; icone: keyof typeof Feather.glyphMap; valor: (k: Kpis) => string; dica: (k: Kpis) => string }[] => [
   {
     chave: 'estudos',
-    rotulo: 'Estudos disponíveis',
+    rotulo: tr("x.estudos_disponiveis"),
     icone: 'database',
-    valor: (k) => k.estudos.toLocaleString('pt-BR'),
-    dica: () => 'ensaios clínicos na base',
+    valor: (k) => k.estudos.toLocaleString(localeAtual()),
+    dica: () => tr("x.ensaios_clinicos_na_base"),
   },
   {
     chave: 'resumo',
-    rotulo: 'Artigos com resumo',
+    rotulo: tr("x.artigos_com_resumo"),
     icone: 'file-text',
     valor: (k) => porcentagem(k.pctResumo),
-    dica: (k) => `de ${k.referencias.toLocaleString('pt-BR')} artigos da PubMed`,
+    dica: (k) => tr("x.de_artigos_da_pubmed", { v0: k.referencias.toLocaleString(localeAtual()) }),
   },
   {
     chave: 'randomizados',
-    rotulo: 'Ensaios randomizados',
+    rotulo: tr("x.ensaios_randomizados"),
     icone: 'shuffle',
     valor: (k) => porcentagem(k.pctRandomizado),
-    dica: () => 'entre os estudos com essa informação',
+    dica: () => tr("x.entre_os_estudos_com_essa_informacao"),
   },
   {
     chave: 'atualizada',
-    rotulo: 'Base atualizada em',
+    rotulo: tr("x.base_atualizada_em"),
     icone: 'refresh-cw',
     valor: (k) => dataCurta(k.atualizadoEm),
     dica: (k) => {
       const d = dataDoSnapshot(k.snapshot);
-      return d ? `dados do ClinicalTrials.gov de ${d}` : 'última carga do ETL';
+      return d ? tr("x.dados_do_clinicaltrials_gov_de", { v0: d }) : tr("x.ultima_carga_do_etl");
     },
   },
 ];
@@ -70,6 +71,7 @@ type Grafico = 'grupos' | 'anos';
  */
 export default function PainelEvidencias() {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
   const { dados, carregando, erro, recarregar } = useCarregar(getEtlDashboard, []);
   const [grafico, setGrafico] = useState<Grafico>('grupos');
@@ -82,8 +84,8 @@ export default function PainelEvidencias() {
     return (
       <View style={styles.vazio}>
         <Feather name="book-open" size={26} color={colors.primary} />
-        <Text style={styles.vazioTitulo}>A base de evidências ainda não foi carregada</Text>
-        <Text style={styles.vazioTexto}>Rode a carga do ETL e volte aqui para ver os indicadores.</Text>
+        <Text style={styles.vazioTitulo}>{tr("x.a_base_de_evidencias_ainda_nao")}</Text>
+        <Text style={styles.vazioTexto}>{tr("x.rode_a_carga_do_etl_e")}</Text>
       </View>
     );
   }
@@ -98,7 +100,7 @@ export default function PainelEvidencias() {
   return (
     <View>
       <View style={styles.kpis}>
-        {KPIS.map((c) => (
+        {KPIS().map((c) => (
           <View key={c.chave} style={styles.kpi}>
             <View style={styles.kpiIcone}>
               <Feather name={c.icone} size={16} color={LARANJA} />
@@ -125,7 +127,7 @@ export default function PainelEvidencias() {
                 accessibilityState={{ selected: ativa }}
               >
                 <Text style={[styles.abaTexto, ativa && styles.abaTextoAtiva]}>
-                  {g === 'grupos' ? 'Por grupo' : 'Por ano de conclusão'}
+                  {g === 'grupos' ? tr("x.por_grupo") : tr("x.por_ano_de_conclusao")}
                 </Text>
               </TouchableOpacity>
             );
@@ -133,12 +135,12 @@ export default function PainelEvidencias() {
         </View>
 
         <Text style={styles.cardTitulo}>
-          {grafico === 'grupos' ? 'Estudos por grupo' : 'Estudos por ano de conclusão'}
+          {grafico === 'grupos' ? tr("x.estudos_por_grupo") : tr("x.estudos_por_ano_de_conclusao")}
         </Text>
 
-        <View accessible accessibilityLabel={`Gráfico de barras. ${descricao}`}>
+        <View accessible accessibilityLabel={tr("x.grafico_de_barras", { v0: descricao })}>
           {barras.length === 0 ? (
-            <Text style={styles.kpiDica}>Sem dados para exibir.</Text>
+            <Text style={styles.kpiDica}>{tr("x.sem_dados_para_exibir")}</Text>
           ) : (
             barras.map((b) => (
               <View key={b.chave} style={styles.linha}>
@@ -148,7 +150,7 @@ export default function PainelEvidencias() {
                 <View style={styles.trilho}>
                   <View style={[styles.barra, { width: `${(b.valor / maximo) * 100}%` }]} />
                 </View>
-                <Text style={styles.linhaValor}>{b.valor.toLocaleString('pt-BR')}</Text>
+                <Text style={styles.linhaValor}>{b.valor.toLocaleString(localeAtual())}</Text>
               </View>
             ))
           )}
@@ -157,7 +159,7 @@ export default function PainelEvidencias() {
         {grafico === 'grupos' ? (
           <Text style={styles.nota}>Um estudo pode pertencer a mais de um grupo; a soma passa do total.</Text>
         ) : (
-          <Text style={styles.nota}>Estudos já concluídos, nos últimos 15 anos.</Text>
+          <Text style={styles.nota}>{tr("x.estudos_ja_concluidos_nos_ultimos_15")}</Text>
         )}
       </View>
     </View>

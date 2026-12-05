@@ -7,11 +7,13 @@ import { LinhaDoTempoCard } from '@/components/dashboard/TendenciasCharts';
 import { notify } from '@/utils/notify';
 import {
   WEEKDAY_SHORT_LABELS,
+  rotulosDiasCurtos,
   dashboardErrorMessage,
   getTeacherDashboard,
   mapTeacherDashboard,
 } from '@/services/dashboard';
 
+import { tr, useIdioma } from "@/i18n";
 type Kpis = { sessoes: string; alunos: string; diaMaior: string; especialidade: string };
 type TopItem = { name: string; percent: number };
 
@@ -41,6 +43,7 @@ export default function TeacherDashboardContent({
   onLoadingChange,
 }: Props) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   const [kpis, setKpis] = useState<Kpis>(EMPTY_KPIS);
@@ -78,12 +81,12 @@ export default function TeacherDashboardContent({
     carregar();
   }, [carregar, refreshKey]);
 
-  const periodText = `últimos ${period} dias`;
+  const periodText = tr("x.ultimos_dias", { v0: period });
   const cards = [
-    { label: 'Sessões', value: kpis.sessoes, isText: false },
-    { label: 'Alunos', value: kpis.alunos, isText: false },
-    { label: 'Dia de pico', value: kpis.diaMaior, isText: true },
-    { label: 'Especialidade', value: kpis.especialidade, isText: true },
+    { label: tr("x.sessoes_2"), value: kpis.sessoes, isText: false },
+    { label: tr("x.alunos"), value: kpis.alunos, isText: false },
+    { label: tr("x.dia_de_pico"), value: kpis.diaMaior, isText: true },
+    { label: tr("x.especialidade"), value: kpis.especialidade, isText: true },
   ];
 
   return (
@@ -92,7 +95,7 @@ export default function TeacherDashboardContent({
         <View style={styles.errorBox}>
           <Feather name="alert-triangle" size={20} color={colors.danger} />
           <View style={{ flex: 1 }}>
-            <Text style={styles.noDataTitle}>Não foi possível carregar os dados</Text>
+            <Text style={styles.noDataTitle}>{tr("x.nao_foi_possivel_carregar_os_dados_3")}</Text>
             <Text style={styles.noDataText}>{error}</Text>
           </View>
         </View>
@@ -102,9 +105,9 @@ export default function TeacherDashboardContent({
         <View style={styles.noData}>
           <Feather name="info" size={20} color={colors.warning} />
           <View style={{ flex: 1 }}>
-            <Text style={styles.noDataTitle}>Nenhuma aula agendada</Text>
+            <Text style={styles.noDataTitle}>{tr("x.nenhuma_aula_agendada")}</Text>
             <Text style={styles.noDataText}>
-              {semDadosTexto || `Você não possui aulas registradas nos ${periodText}.`}
+              {semDadosTexto || tr("x.voce_nao_possui_aulas_registradas_nos", { v0: periodText })}
             </Text>
           </View>
         </View>
@@ -129,23 +132,23 @@ export default function TeacherDashboardContent({
       </View>
 
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Frequência por Dia da Semana</Text>
-        <Text style={styles.sectionSubtitle}>Distribuição de sessões de segunda a sexta</Text>
+        <Text style={styles.sectionTitle}>{tr("x.frequencia_por_dia_da_semana")}</Text>
+        <Text style={styles.sectionSubtitle}>{tr("x.distribuicao_de_sessoes_de_segunda_a")}</Text>
       </View>
       <View style={styles.chartCard}>
-        <WeeklyBarChart data={{ labels: [...WEEKDAY_SHORT_LABELS], datasets: [{ data: weekly }] }} height={190} />
+        <WeeklyBarChart data={{ labels: rotulosDiasCurtos(), datasets: [{ data: weekly }] }} height={190} />
         <View style={styles.chartFooter}>
           <Feather name="bar-chart-2" size={14} color={colors.textMuted} />
-          <Text style={styles.chartSubtitle}>Agendamentos ({periodText})</Text>
+          <Text style={styles.chartSubtitle}>{tr("x.agendamentos_periodo", { v0: periodText })}</Text>
         </View>
       </View>
 
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>TOP 3 Aulas mais Realizadas</Text>
+        <Text style={styles.sectionTitle}>{tr("x.top_3_aulas_mais_realizadas")}</Text>
       </View>
       <View style={[styles.chartCard, { alignItems: 'stretch' }]}>
         {top.length === 0 ? (
-          <Text style={styles.chartSubtitle}>Sem dados para exibir.</Text>
+          <Text style={styles.chartSubtitle}>{tr("x.sem_dados_para_exibir")}</Text>
         ) : (
           top.map((t, i) => (
             <View key={t.name} style={styles.topRow}>

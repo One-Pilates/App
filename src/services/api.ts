@@ -10,6 +10,15 @@ export const api = axios.create({
   },
 });
 
+/**
+ * URL absoluta de um caminho da API (para <Image> e downloads).
+ * Junta sem barra dupla: o backend recusa "//api/..." com 403.
+ */
+export function urlApi(caminho: string): string {
+  const base = (api.defaults.baseURL || '').replace(/\/+$/, '');
+  return `${base}/${caminho.replace(/^\/+/, '')}`;
+}
+
 const MAX_GET_NETWORK_RETRIES = 2;
 const esperar = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 

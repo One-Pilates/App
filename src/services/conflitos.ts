@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import api from "./api";
 import type { ConflitoAusencia, HistoricoAula, ProfessorResumo } from "@/types/agenda";
 
@@ -17,7 +18,7 @@ export const conflitosApi = {
 /** "08/12 às 09:00" a partir de 'yyyy-mm-ddTHH:mm[:ss]' (horário local, sem fuso). */
 export function dataHoraCurta(iso?: string | null): string {
   if (!iso || iso.length < 16) return "";
-  return `${iso.substring(8, 10)}/${iso.substring(5, 7)} às ${iso.substring(11, 16)}`;
+  return tr("x.data_hora_curta", { d: iso.substring(8, 10), m: iso.substring(5, 7), h: iso.substring(11, 16) });
 }
 
 /** Mensagem de erro do backend, quando houver. */

@@ -19,15 +19,16 @@ import { notify } from "@/utils/notify";
 import {
   Diagnostico,
   DiagnosticoDados,
-  ORIGENS_DIAGNOSTICO,
+  origensDiagnostico,
   OrigemDiagnostico,
-  REGIOES_CORPORAIS,
+  regioesCorporais,
   RegiaoCorporal,
   nomeOrigem,
   nomeRegiao,
   saudeApi,
 } from "@/services/saude";
 
+import { tr, useIdioma } from "@/i18n";
 const FORM_VAZIO: DiagnosticoDados = {
   condicao: "",
   regiaoCorporal: null,
@@ -50,6 +51,7 @@ interface Props {
  */
 export default function DiagnosticoFormSheet({ visible, alunoId, editando = null, onFechar, onSalvo }: Props) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
   const [form, setForm] = useState<DiagnosticoDados>(FORM_VAZIO);
   const [salvando, setSalvando] = useState(false);
@@ -72,7 +74,7 @@ export default function DiagnosticoFormSheet({ visible, alunoId, editando = null
   async function salvar() {
     const condicao = form.condicao.trim();
     if (!condicao) {
-      notify.error("Informe a condição.");
+      notify.error(tr("x.informe_a_condicao"));
       return;
     }
     setSalvando(true);
@@ -85,14 +87,14 @@ export default function DiagnosticoFormSheet({ visible, alunoId, editando = null
     try {
       if (editando) {
         await saudeApi.atualizarDiagnostico(alunoId, editando.id, dados);
-        notify.success("Diagnóstico atualizado.");
+        notify.success(tr("x.diagnostico_atualizado"));
       } else {
         await saudeApi.criarDiagnostico(alunoId, { ...dados, ativo: true });
-        notify.success("Diagnóstico registrado.");
+        notify.success(tr("x.diagnostico_registrado"));
       }
       onSalvo();
     } catch {
-      notify.error("Não foi possível salvar o diagnóstico.");
+      notify.error(tr("x.nao_foi_possivel_salvar_o_diagnostico"));
     } finally {
       setSalvando(false);
     }
@@ -114,42 +116,42 @@ export default function DiagnosticoFormSheet({ visible, alunoId, editando = null
           <View style={styles.sheet}>
             <View style={styles.handle} />
             <View style={styles.sheetHeader}>
-              <Text style={styles.sheetTitulo}>{editando ? "Editar diagnóstico" : "Novo diagnóstico"}</Text>
+              <Text style={styles.sheetTitulo}>{editando ? tr("x.editar_diagnostico") : tr("x.novo_diagnostico")}</Text>
               <TouchableOpacity onPress={() => onFechar()} style={{ padding: 6 }}>
                 <Feather name="x" size={20} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
             <ScrollView style={styles.sheetBody} keyboardShouldPersistTaps="handled">
-              <Text style={styles.rotulo}>Condição *</Text>
+              <Text style={styles.rotulo}>{tr("x.condicao")}</Text>
               <TextInput
                 style={styles.input}
                 value={form.condicao}
                 onChangeText={(v) => setForm((f) => ({ ...f, condicao: v }))}
-                placeholder="Ex.: Lombalgia crônica"
+                placeholder={tr("x.ex_lombalgia_cronica")}
                 placeholderTextColor={colors.inputPlaceholder}
                 maxLength={200}
               />
 
-              <Text style={styles.rotulo}>Região do corpo</Text>
+              <Text style={styles.rotulo}>{tr("x.regiao_do_corpo")}</Text>
               <TouchableOpacity style={styles.input} onPress={() => setSeletor("regiao")}>
                 <Text style={form.regiaoCorporal ? styles.inputTexto : styles.placeholder}>
-                  {nomeRegiao(form.regiaoCorporal) || "Selecionar"}
+                  {nomeRegiao(form.regiaoCorporal) || tr("x.selecionar")}
                 </Text>
               </TouchableOpacity>
 
-              <Text style={styles.rotulo}>Origem</Text>
+              <Text style={styles.rotulo}>{tr("x.origem")}</Text>
               <TouchableOpacity style={styles.input} onPress={() => setSeletor("origem")}>
                 <Text style={form.origem ? styles.inputTexto : styles.placeholder}>
-                  {nomeOrigem(form.origem) || "Selecionar"}
+                  {nomeOrigem(form.origem) || tr("x.selecionar")}
                 </Text>
               </TouchableOpacity>
 
-              <Text style={styles.rotulo}>Descrição</Text>
+              <Text style={styles.rotulo}>{tr("x.descricao")}</Text>
               <TextInput
                 style={[styles.input, styles.inputMultilinha]}
                 value={form.descricao ?? ""}
                 onChangeText={(v) => setForm((f) => ({ ...f, descricao: v }))}
-                placeholder="Detalhes clínicos relevantes para a aula"
+                placeholder={tr("x.detalhes_clinicos_relevantes_para_a_aula")}
                 placeholderTextColor={colors.inputPlaceholder}
                 multiline
                 textAlignVertical="top"
@@ -172,7 +174,7 @@ export default function DiagnosticoFormSheet({ visible, alunoId, editando = null
                 {salvando ? (
                   <ActivityIndicator color="#fff" />
                 ) : (
-                  <Text style={styles.btnSalvarTexto}>Salvar</Text>
+                  <Text style={styles.btnSalvarTexto}>{tr("x.salvar")}</Text>
                 )}
               </TouchableOpacity>
               <View style={{ height: 24 }} />
@@ -182,16 +184,16 @@ export default function DiagnosticoFormSheet({ visible, alunoId, editando = null
 
         <SelectSheet
           visible={seletor === "regiao"}
-          titulo="Região do corpo"
-          opcoes={REGIOES_CORPORAIS.map(([value, label]) => ({ value, label }))}
+          titulo={tr("x.regiao_do_corpo")}
+          opcoes={regioesCorporais().map(([value, label]) => ({ value, label }))}
           valor={form.regiaoCorporal || ""}
           onSelecionar={(v) => setForm((f) => ({ ...f, regiaoCorporal: v as RegiaoCorporal }))}
           onFechar={() => setSeletor(null)}
         />
         <SelectSheet
           visible={seletor === "origem"}
-          titulo="Origem"
-          opcoes={ORIGENS_DIAGNOSTICO.map(([value, label]) => ({ value, label }))}
+          titulo={tr("x.origem")}
+          opcoes={origensDiagnostico().map(([value, label]) => ({ value, label }))}
           valor={form.origem || ""}
           onSelecionar={(v) => setForm((f) => ({ ...f, origem: v as OrigemDiagnostico }))}
           onFechar={() => setSeletor(null)}

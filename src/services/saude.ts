@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import api from "./api";
 import type { EstudoEvidencia } from "./evidencias";
 
@@ -115,31 +116,40 @@ export const saudeApi = {
     api.delete(`api/alunos/${alunoId}/evidencias/${id}`),
 };
 
-export const REGIOES_CORPORAIS: [RegiaoCorporal, string][] = [
-  ["COLUNA_CERVICAL", "Coluna cervical"],
-  ["COLUNA_TORACICA", "Coluna torácica"],
-  ["COLUNA_LOMBAR", "Coluna lombar"],
-  ["OMBRO", "Ombro"],
-  ["COTOVELO", "Cotovelo"],
-  ["PUNHO_MAO", "Punho e mão"],
-  ["QUADRIL", "Quadril"],
-  ["JOELHO", "Joelho"],
-  ["TORNOZELO_PE", "Tornozelo e pé"],
-  ["OUTRA", "Outra"],
-];
+const ROT_REGIAO: Record<RegiaoCorporal, string> = {
+  COLUNA_CERVICAL: "regiao.COLUNA_CERVICAL",
+  COLUNA_TORACICA: "regiao.COLUNA_TORACICA",
+  COLUNA_LOMBAR: "regiao.COLUNA_LOMBAR",
+  OMBRO: "regiao.OMBRO",
+  COTOVELO: "regiao.COTOVELO",
+  PUNHO_MAO: "regiao.PUNHO_MAO",
+  QUADRIL: "regiao.QUADRIL",
+  JOELHO: "regiao.JOELHO",
+  TORNOZELO_PE: "regiao.TORNOZELO_PE",
+  OUTRA: "regiao.OUTRA",
+};
 
-export const ORIGENS_DIAGNOSTICO: [OrigemDiagnostico, string][] = [
-  ["AUTODECLARADO", "Autodeclarado"],
-  ["LAUDO_MEDICO", "Laudo médico"],
-  ["AVALIACAO_FISIOTERAPEUTICA", "Avaliação fisioterapêutica"],
-];
+const ROT_ORIGEM: Record<OrigemDiagnostico, string> = {
+  AUTODECLARADO: "origem.AUTODECLARADO",
+  LAUDO_MEDICO: "origem.LAUDO_MEDICO",
+  AVALIACAO_FISIOTERAPEUTICA: "origem.AVALIACAO_FISIOTERAPEUTICA",
+};
+
+/** Regiões com o rótulo no idioma atual (o valor enviado à API não muda). */
+export function regioesCorporais(): [RegiaoCorporal, string][] {
+  return (Object.keys(ROT_REGIAO) as RegiaoCorporal[]).map((k) => [k, tr(ROT_REGIAO[k])]);
+}
+
+export function origensDiagnostico(): [OrigemDiagnostico, string][] {
+  return (Object.keys(ROT_ORIGEM) as OrigemDiagnostico[]).map((k) => [k, tr(ROT_ORIGEM[k])]);
+}
 
 export function nomeRegiao(valor?: string | null): string {
-  return REGIOES_CORPORAIS.find(([v]) => v === valor)?.[1] ?? "";
+  return regioesCorporais().find(([v]) => v === valor)?.[1] ?? "";
 }
 
 export function nomeOrigem(valor?: string | null): string {
-  return ORIGENS_DIAGNOSTICO.find(([v]) => v === valor)?.[1] ?? "";
+  return origensDiagnostico().find(([v]) => v === valor)?.[1] ?? "";
 }
 
 /** "05/12/2026" a partir de um LocalDateTime do backend; vazio se não der para ler. */

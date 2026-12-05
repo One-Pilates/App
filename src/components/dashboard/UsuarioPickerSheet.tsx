@@ -15,6 +15,7 @@ import { Feather } from "@expo/vector-icons";
 import api from "@/services/api";
 import { useTheme, ThemeColors } from "@/contexts/ThemeContext";
 
+import { tr, useIdioma } from "@/i18n";
 export type PerfilFiltro = "professor" | "aluno";
 
 export interface UsuarioResumo {
@@ -58,6 +59,7 @@ export default function UsuarioPickerSheet({
   opcaoTodos,
 }: Props) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   const [busca, setBusca] = useState("");
@@ -82,7 +84,7 @@ export default function UsuarioPickerSheet({
       } catch {
         if (minha === versao.current) {
           setLista([]);
-          setErro("Não foi possível carregar a lista.");
+          setErro(tr("x.nao_foi_possivel_carregar_a_lista"));
         }
       } finally {
         if (minha === versao.current) setCarregando(false);
@@ -91,7 +93,7 @@ export default function UsuarioPickerSheet({
     return () => clearTimeout(t);
   }, [visible, perfil, busca]);
 
-  const titulo = perfil === "professor" ? "Escolher professor" : "Escolher aluno";
+  const titulo = perfil === "professor" ? tr("x.escolher_professor") : tr("x.escolher_aluno");
 
   return (
     <Modal visible={visible} transparent animationType="slide" statusBarTranslucent onRequestClose={onFechar}>
@@ -104,7 +106,7 @@ export default function UsuarioPickerSheet({
           <View style={styles.handle} />
           <View style={styles.header}>
             <Text style={styles.titulo}>{titulo}</Text>
-            <TouchableOpacity onPress={onFechar} style={{ padding: 6 }} accessibilityLabel="Fechar">
+            <TouchableOpacity onPress={onFechar} style={{ padding: 6 }} accessibilityLabel={tr("x.fechar")}>
               <Feather name="x" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
@@ -115,7 +117,7 @@ export default function UsuarioPickerSheet({
               style={styles.buscaInput}
               value={busca}
               onChangeText={setBusca}
-              placeholder="Buscar por nome"
+              placeholder={tr("x.buscar_por_nome_2")}
               placeholderTextColor={colors.inputPlaceholder}
               autoCorrect={false}
             />
@@ -143,7 +145,7 @@ export default function UsuarioPickerSheet({
             }
             ListEmptyComponent={
               carregando ? undefined : (
-                <Text style={styles.vazio}>{erro || "Nenhum resultado."}</Text>
+                <Text style={styles.vazio}>{erro || tr("x.nenhum_resultado")}</Text>
               )
             }
             renderItem={({ item }) => {
@@ -161,7 +163,7 @@ export default function UsuarioPickerSheet({
                   </Text>
                   {!item.ativo && (
                     <View style={styles.seloInativo}>
-                      <Text style={styles.seloInativoTexto}>Inativo</Text>
+                      <Text style={styles.seloInativoTexto}>{tr("x.inativo")}</Text>
                     </View>
                   )}
                   {ativo && <Feather name="check" size={18} color={colors.primary} />}

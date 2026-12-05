@@ -18,7 +18,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import api from "@/services/api";
+import api, { urlApi } from "@/services/api";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme, ThemeColors } from "@/contexts/ThemeContext";
@@ -27,6 +27,7 @@ import { notify } from "@/utils/notify";
 
 import { formatarTelefone, getColorForEspecialidade } from "@/utils/utils";
 
+import { tr, useIdioma } from "@/i18n";
 interface Professor {
   id: number;
   nome: string;
@@ -45,6 +46,7 @@ export default function GerenciamentoProfessor() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   const isAdmin = (user?.role || "").toUpperCase() === "ADMINISTRADOR";
@@ -103,7 +105,7 @@ export default function GerenciamentoProfessor() {
       } catch (error) {
         console.warn("Aviso ao buscar professores:", error);
 
-        notify.error("Não foi possível carregar os professores.");
+        notify.error(tr("x.nao_foi_possivel_carregar_os_professores"));
       } finally {
         setLoading(false);
 
@@ -153,15 +155,15 @@ export default function GerenciamentoProfessor() {
 
   function deletarProfessor(prof: Professor) {
     Alert.alert(
-      "Excluir professor",
+      tr("x.excluir_professor"),
 
-      `Ao excluir "${prof.nome}", todos os agendamentos vinculados também serão removidos. Essa ação não pode ser desfeita.`,
+      tr("x.ao_excluir_todos_os_agendamentos_vinculado", { v0: prof.nome }),
 
       [
-        { text: "Cancelar", style: "cancel" },
+        { text: tr("x.cancelar"), style: "cancel" },
 
         {
-          text: "Excluir",
+          text: tr("x.excluir"),
 
           style: "destructive",
 
@@ -171,11 +173,11 @@ export default function GerenciamentoProfessor() {
 
               setProfessores((prev) => prev.filter((p) => p.id !== prof.id));
 
-              notify.success("Professor deletado com sucesso.");
+              notify.success(tr("x.professor_deletado_com_sucesso"));
             } catch (error) {
               console.warn("Aviso ao deletar professor:", error);
 
-              notify.error("Não foi possível deletar o professor.");
+              notify.error(tr("x.nao_foi_possivel_deletar_o_professor"));
             }
           },
         },
@@ -186,13 +188,12 @@ export default function GerenciamentoProfessor() {
   function alterarStatus(prof: Professor) {
     const novoStatus = !prof.status;
 
-    const acao = novoStatus ? "ativar" : "desativar";
 
-    Alert.alert("Alterar status", `Deseja realmente ${acao} este professor?`, [
-      { text: "Cancelar", style: "cancel" },
+    Alert.alert(tr("x.alterar_status"), novoStatus ? tr("x.confirma_ativar_professor") : tr("x.confirma_desativar_professor"), [
+      { text: tr("x.cancelar"), style: "cancel" },
 
       {
-        text: `Sim, ${acao}`,
+        text: novoStatus ? tr("x.sim_ativar") : tr("x.sim_desativar"),
 
         onPress: async () => {
           try {
@@ -207,12 +208,12 @@ export default function GerenciamentoProfessor() {
             );
 
             notify.success(
-              `Professor ${novoStatus ? "ativado" : "desativado"} com sucesso.`,
+              novoStatus ? tr("x.professor_ativado") : tr("x.professor_desativado"),
             );
           } catch (error) {
             console.warn("Aviso ao alterar status:", error);
 
-            notify.error("Não foi possível alterar o status do professor.");
+            notify.error(tr("x.nao_foi_possivel_alterar_o_status"));
           }
         },
       },
@@ -221,7 +222,7 @@ export default function GerenciamentoProfessor() {
 
   const renderItem = ({ item }: { item: Professor }) => {
     const fotoUri = item.foto
-      ? `${api.defaults.baseURL}/api/imagens/funcionarios/${item.id}?t=${mountTs}`
+      ? urlApi(`api/imagens/funcionarios/${item.id}?t=${mountTs}`)
       : null;
 
     return (
@@ -262,7 +263,7 @@ export default function GerenciamentoProfessor() {
             </TouchableOpacity>
 
             <Text style={styles.cargo}>
-              {item.cargo || "Professor Especialista"}
+              {item.cargo || tr("x.professor_especialista")}
             </Text>
 
             <View
@@ -279,7 +280,7 @@ export default function GerenciamentoProfessor() {
                     : styles.statusTextInactive,
                 ]}
               >
-                {item.status ? "Ativo" : "Inativo"}
+                {item.status ? tr("x.ativo") : tr("x.inativo")}
               </Text>
             </View>
           </View>
@@ -289,7 +290,7 @@ export default function GerenciamentoProfessor() {
           <Feather name="phone" size={14} color={colors.textMuted} />
 
           <Text style={styles.contactText}>
-            {formatarTelefone(item.telefone) || "Sem telefone"}
+            {formatarTelefone(item.telefone) || tr("x.sem_telefone")}
           </Text>
         </View>
 
@@ -316,7 +317,7 @@ export default function GerenciamentoProfessor() {
               );
             })
           ) : (
-            <Text style={styles.noEsp}>Nenhuma especialidade</Text>
+            <Text style={styles.noEsp}>{tr("x.nenhuma_especialidade")}</Text>
           )}
         </View>
 
@@ -332,7 +333,7 @@ export default function GerenciamentoProfessor() {
           >
             <Feather name="calendar" size={15} color="#fff" />
 
-            <Text style={styles.agendaBtnText}>Ver agenda</Text>
+            <Text style={styles.agendaBtnText}>{tr("x.ver_agenda")}</Text>
           </TouchableOpacity>
 
           {isAdmin && (
@@ -375,7 +376,7 @@ export default function GerenciamentoProfessor() {
             <Feather name="arrow-left" size={22} color={colors.text} />
           </TouchableOpacity>
 
-          <Text style={styles.title}>Professores</Text>
+          <Text style={styles.title}>{tr("x.professores")}</Text>
 
           {isAdmin && (
             <TouchableOpacity
@@ -397,7 +398,7 @@ export default function GerenciamentoProfessor() {
 
           <TextInput
             style={styles.searchInput}
-            placeholder="Buscar por nome..."
+            placeholder={tr("x.buscar_por_nome")}
             placeholderTextColor={colors.inputPlaceholder}
             value={busca}
             onChangeText={setBusca}
@@ -423,9 +424,9 @@ export default function GerenciamentoProfessor() {
               <View style={styles.emptyIconCircle}>
                 <Feather name="users" size={28} color={colors.primary} />
               </View>
-              <Text style={styles.emptyTitle}>Nenhum professor encontrado</Text>
+              <Text style={styles.emptyTitle}>{tr("x.nenhum_professor_encontrado")}</Text>
               <Text style={styles.emptySubtitle}>
-                Tente buscar por outro nome ou cadastre um novo instrutor.
+                {tr("x.tente_buscar_por_outro_nome_ou")}
               </Text>
             </View>
           }

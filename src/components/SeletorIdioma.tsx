@@ -4,6 +4,7 @@ import { Feather } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/contexts/ThemeContext";
 import { IDIOMAS, idiomaAtual, mudarIdioma } from "@/i18n";
+import Bandeira from "./Bandeira";
 
 /** Escolha do idioma do app (português é o padrão). A escolha fica salva no aparelho. */
 export default function SeletorIdioma({ compacto = false }: { compacto?: boolean }) {
@@ -39,7 +40,7 @@ export default function SeletorIdioma({ compacto = false }: { compacto?: boolean
               accessibilityState={{ selected: ativo }}
               accessibilityLabel={i.nome}
             >
-              <Text style={styles.bandeira}>{i.bandeira}</Text>
+              <Bandeira idioma={i.codigo} />
               <Text style={[styles.opcaoTexto, { color: ativo ? "#fff" : colors.text }]} numberOfLines={1}>
                 {i.codigo === "pt" ? "PT-BR" : i.codigo.toUpperCase()}
               </Text>
@@ -69,6 +70,5 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1.5,
   },
-  bandeira: { fontSize: 15 },
   opcaoTexto: { fontSize: 13, fontWeight: "800" },
 });

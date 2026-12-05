@@ -37,6 +37,7 @@ import {
 } from "@/services/ia";
 import { notify } from "@/utils/notify";
 
+import { tr, useIdioma } from "@/i18n";
 interface Props {
   visible: boolean;
   onFechar: () => void;
@@ -63,18 +64,18 @@ export interface SessaoConversaIA {
   mensagens: MensagemChat[];
 }
 
-const SUGESTOES_SECRETARIA = [
-  "Quais aulas temos hoje?",
-  "Aulas marcadas nesta semana",
-  "Professores e salas disponíveis",
-  "Resumo do estúdio nos últimos 30 dias",
+const SUGESTOES_SECRETARIA = () => [
+  tr("x.quais_aulas_temos_hoje"),
+  tr("x.sug_aulas_semana"),
+  tr("x.sug_prof_salas"),
+  tr("x.sug_resumo_estudio"),
 ];
 
-const SUGESTOES_PROFESSOR = [
-  "Quais são as minhas aulas de hoje?",
-  "Minhas aulas desta semana",
-  "Meu desempenho nos últimos 30 dias",
-  "Minhas ausências registradas",
+const SUGESTOES_PROFESSOR = () => [
+  tr("x.quais_sao_as_minhas_aulas_de"),
+  tr("x.sug_minhas_aulas_semana"),
+  tr("x.sug_meu_desempenho"),
+  tr("x.sug_minhas_ausencias"),
 ];
 
 function chaveStorageConversas(userId?: number | string): string {
@@ -83,14 +84,14 @@ function chaveStorageConversas(userId?: number | string): string {
 
 function gerarTituloConversa(texto: string): string {
   const limpo = texto.replace(/\s+/g, " ").trim();
-  if (!limpo) return "Nova conversa";
+  if (!limpo) return tr("x.nova_conversa");
   return limpo.length <= 44 ? limpo : `${limpo.slice(0, 44).trim()}...`;
 }
 
 function formatarDataHistorico(iso?: string): string {
-  if (!iso) return "Recente";
+  if (!iso) return tr("x.recente");
   const data = new Date(iso);
-  if (Number.isNaN(data.getTime())) return "Recente";
+  if (Number.isNaN(data.getTime())) return tr("x.recente");
 
   const agora = new Date();
   const mesmoDia =
@@ -574,7 +575,7 @@ function TabelaIA({
         <View style={styles.tabelaDicaRow}>
           <Feather name="move" size={11} color={styles.tabelaDica.color} />
           <Text style={styles.tabelaDica}>
-            Deslize para o lado para ver todas as colunas
+            {tr("x.deslize_para_o_lado_para_ver")}
           </Text>
         </View>
       )}
@@ -788,7 +789,7 @@ function TempoDoPasso({ styles }: { styles: ReturnType<typeof getStyles> }) {
     <Text style={styles.passoTempo}>
       {" · "}
       {segundos}s
-      {segundos >= 15 ? " — isso pode levar um pouco mais, aguarde" : ""}
+      {segundos >= 15 ? tr("x.isso_pode_levar_um_pouco_mais") : ""}
     </Text>
   );
 }
@@ -864,6 +865,7 @@ export default function AssistenteIASheet({
 }: Props) {
   const { user } = useAuth();
   const { colors, isDark } = useTheme();
+  useIdioma();
   const insets = useSafeAreaInsets();
   const styles = useMemo(
     () => getStyles(colors, isDark, insets.top, insets.bottom),
@@ -871,8 +873,8 @@ export default function AssistenteIASheet({
   );
 
   const ehProfessor = (user?.role || "").toUpperCase() === "PROFESSOR";
-  const sugestoes = ehProfessor ? SUGESTOES_PROFESSOR : SUGESTOES_SECRETARIA;
-  const primeiroNome = user?.nome ? user.nome.split(" ")[0] : "você";
+  const sugestoes = ehProfessor ? SUGESTOES_PROFESSOR() : SUGESTOES_SECRETARIA();
+  const primeiroNome = user?.nome ? user.nome.split(" ")[0] : tr("x.voce");
 
   const [conversas, setConversas] = useState<SessaoConversaIA[]>([]);
   const [conversaAtivaId, setConversaAtivaId] = useState<string | null>(null);
@@ -940,7 +942,7 @@ export default function AssistenteIASheet({
             mescladas.push({
               id: `srv-${rem.conversaId}`,
               backendConversaId: rem.conversaId,
-              titulo: rem.titulo || "Conversa com OneIA",
+              titulo: rem.titulo || tr("x.conversa_com_oneia"),
               criadaEm: rem.criadaEm || new Date().toISOString(),
               atualizadaEm: rem.ultimoUso || rem.criadaEm || new Date().toISOString(),
               mensagens: [],
@@ -996,7 +998,7 @@ export default function AssistenteIASheet({
       const primeiraDoUsuario = novasMensagens.find((m) => m.role === "user");
       const titulo = primeiraDoUsuario
         ? gerarTituloConversa(primeiraDoUsuario.text)
-        : "Conversa com OneIA";
+        : tr("x.conversa_com_oneia");
 
       const sessaoId =
         idSessaoAtual ||
@@ -1136,7 +1138,7 @@ export default function AssistenteIASheet({
     if (conversaAtivaId === sessao.id) {
       iniciarNovaConversa();
     }
-    notify.info("Conversa removida do histórico.");
+    notify.info(tr("x.conversa_removida_do_historico"));
   };
 
   const enviarMensagemTexto = async (mensagemCustom?: string) => {
@@ -1144,7 +1146,7 @@ export default function AssistenteIASheet({
     if (!conteudo || carregando) return;
 
     if (!user?.id) {
-      notify.error("Usuário não identificado. Faça login novamente.");
+      notify.error(tr("x.usuario_nao_identificado_faca_login_novame"));
       return;
     }
 
@@ -1172,7 +1174,7 @@ export default function AssistenteIASheet({
 
     setCarregando(true);
     setPassosAtuais([
-      { texto: "Enviando solicitação para a OneIA", status: "EM_ANDAMENTO" },
+      { texto: tr("x.enviando_solicitacao_para_a_oneia"), status: "EM_ANDAMENTO" },
     ]);
 
     const usarNovaConversa = forcarNovaConversaBackend || !backendConversaId;
@@ -1210,7 +1212,7 @@ export default function AssistenteIASheet({
       }
     } catch (err: any) {
       const msgErro =
-        err?.message || "Não foi possível obter resposta da OneIA.";
+        err?.message || tr("x.nao_foi_possivel_obter_resposta_da");
       const listaErro: MensagemChat[] = [
         ...listaComUsuario,
         {
@@ -1233,7 +1235,7 @@ export default function AssistenteIASheet({
 
   const processarEnvioAudio = async (asset: AudioUploadAsset) => {
     if (!user?.id) {
-      notify.error("Usuário não identificado. Faça login novamente.");
+      notify.error(tr("x.usuario_nao_identificado_faca_login_novame"));
       return;
     }
 
@@ -1242,7 +1244,7 @@ export default function AssistenteIASheet({
     const msgUsuarioInicial: MensagemChat = {
       id: idMsgUsuario,
       role: "user",
-      text: "Transcrevendo áudio...",
+      text: tr("x.transcrevendo_audio"),
       viaAudio: true,
       transcrevendo: true,
       criadoEm: new Date().toISOString(),
@@ -1254,13 +1256,13 @@ export default function AssistenteIASheet({
     setTranscrevendoAudio(true);
     setPassosAtuais([
       {
-        texto: "Transcrevendo áudio e enviando para a OneIA",
+        texto: tr("x.transcrevendo_audio_e_enviando_para_a"),
         status: "EM_ANDAMENTO",
       },
     ]);
 
     const usarNovaConversa = forcarNovaConversaBackend || !backendConversaId;
-    let textoTranscritoFinal = "Áudio enviado";
+    let textoTranscritoFinal = tr("x.audio_enviado");
 
     try {
       const {
@@ -1322,7 +1324,7 @@ export default function AssistenteIASheet({
       }
     } catch (err: any) {
       const msgErro =
-        err?.message || "Falha ao transcrever ou processar o áudio enviado.";
+        err?.message || tr("x.falha_ao_transcrever_ou_processar_o");
       setMensagens((prev) => [
         ...prev.filter((m) => !(m.id === idMsgUsuario && m.transcrevendo)),
         {
@@ -1366,7 +1368,7 @@ export default function AssistenteIASheet({
           !navigator.mediaDevices?.getUserMedia ||
           typeof MediaRecorder === "undefined"
         ) {
-          notify.error("Seu navegador não suporta gravação direta de áudio.");
+          notify.error(tr("x.seu_navegador_nao_suporta_gravacao_direta"));
           return;
         }
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -1388,7 +1390,7 @@ export default function AssistenteIASheet({
       const permissao = await AudioModule.requestRecordingPermissionsAsync();
       if (!permissao.granted) {
         notify.error(
-          "Permissão de microfone negada. Habilite o microfone nas configurações do dispositivo."
+          tr("x.permissao_de_microfone_negada_habilite_o")
         );
         return;
       }
@@ -1404,7 +1406,7 @@ export default function AssistenteIASheet({
       iniciarTimer();
     } catch (err) {
       console.error("Erro ao iniciar gravação de áudio:", err);
-      notify.error("Não foi possível iniciar a gravação de áudio.");
+      notify.error(tr("x.nao_foi_possivel_iniciar_a_gravacao"));
     }
   };
 
@@ -1444,7 +1446,7 @@ export default function AssistenteIASheet({
             stream.getTracks().forEach((t: any) => t.stop());
             const blob = new Blob(webChunksRef.current, { type: mimeType });
             if (blob.size === 0) {
-              reject(new Error("O áudio gravado está vazio."));
+              reject(new Error(tr("x.o_audio_gravado_esta_vazio")));
               return;
             }
             const ext = mimeType.includes("webm") ? "webm" : "m4a";
@@ -1469,7 +1471,7 @@ export default function AssistenteIASheet({
 
       const uri = audioRecorder.uri;
       if (!uri) {
-        notify.error("Não foi possível obter o arquivo da gravação.");
+        notify.error(tr("x.nao_foi_possivel_obter_o_arquivo"));
         return;
       }
 
@@ -1480,7 +1482,7 @@ export default function AssistenteIASheet({
       });
     } catch (err: any) {
       console.error("Erro ao finalizar gravação:", err);
-      notify.error(err?.message || "Erro ao processar a gravação de áudio.");
+      notify.error(err?.message || tr("x.erro_ao_processar_a_gravacao_de"));
     }
   };
 
@@ -1532,7 +1534,7 @@ export default function AssistenteIASheet({
                 style={styles.menuBtn}
                 onPress={() => setMenuHistoricoAberto(true)}
                 activeOpacity={0.75}
-                accessibilityLabel="Abrir histórico de conversas"
+                accessibilityLabel={tr("x.abrir_historico_de_conversas")}
               >
                 <View style={styles.geminiMenuLines}>
                   <View style={styles.geminiMenuLine} />
@@ -1571,7 +1573,7 @@ export default function AssistenteIASheet({
                 onPress={iniciarNovaConversa}
                 disabled={carregando || mensagens.length === 0}
                 activeOpacity={0.75}
-                accessibilityLabel="Iniciar nova conversa"
+                accessibilityLabel={tr("x.iniciar_nova_conversa")}
               >
                 <Feather name="edit-3" size={17} color={colors.text} />
               </TouchableOpacity>
@@ -1580,7 +1582,7 @@ export default function AssistenteIASheet({
                 style={styles.fecharTelaBtn}
                 onPress={onFechar}
                 activeOpacity={0.75}
-                accessibilityLabel="Voltar para o aplicativo"
+                accessibilityLabel={tr("x.voltar_para_o_aplicativo")}
               >
                 <Feather name="x" size={20} color={colors.textSecondary} />
               </TouchableOpacity>
@@ -1602,8 +1604,8 @@ export default function AssistenteIASheet({
                   resizeMode="contain"
                 />
 
-                <Text style={styles.heroSaudacao}>Olá, {primeiroNome}</Text>
-                <Text style={styles.heroPergunta}>Por onde começamos?</Text>
+                <Text style={styles.heroSaudacao}>{tr("x.ola")} {primeiroNome}</Text>
+                <Text style={styles.heroPergunta}>{tr("x.por_onde_comecamos")}</Text>
 
                 {abaInferior === "sugestoes" && (
                   <View style={styles.sugestoesHeroWrap}>
@@ -1648,8 +1650,8 @@ export default function AssistenteIASheet({
                             <Feather name="mic" size={11} color="#fff" />
                             <Text style={styles.audioTagTexto}>
                               {msg.transcrevendo
-                                ? "Transcrevendo áudio..."
-                                : "Mensagem por áudio"}
+                                ? tr("x.transcrevendo_audio")
+                                : tr("x.mensagem_por_audio")}
                             </Text>
                           </View>
                         )}
@@ -1689,8 +1691,8 @@ export default function AssistenteIASheet({
                           <Text style={styles.resumoPassosTitulo}>
                             {msg.passos!.length}{" "}
                             {msg.passos!.length === 1
-                              ? "etapa executada"
-                              : "etapas executadas"}
+                              ? tr("x.etapa_executada")
+                              : tr("x.etapas_executadas")}
                           </Text>
                         </TouchableOpacity>
 
@@ -1742,8 +1744,8 @@ export default function AssistenteIASheet({
                         <ActivityIndicator size="small" color={colors.primary} />
                         <Text style={styles.loadingTexto}>
                           {transcrevendoAudio
-                            ? "Transcrevendo seu áudio..."
-                            : "Processando sua solicitação..."}
+                            ? tr("x.transcrevendo_seu_audio")
+                            : tr("x.processando_sua_solicitacao")}
                         </Text>
                       </View>
                     )}
@@ -1771,7 +1773,7 @@ export default function AssistenteIASheet({
                       abaInferior === "chat" && styles.modeSwitchTextActive,
                     ]}
                   >
-                    Chat
+                    {tr("x.chat")}
                   </Text>
                 </TouchableOpacity>
 
@@ -1793,7 +1795,7 @@ export default function AssistenteIASheet({
                       abaInferior === "sugestoes" && styles.modeSwitchTextActive,
                     ]}
                   >
-                    Tarefas
+                    {tr("x.tarefas")}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -1805,7 +1807,7 @@ export default function AssistenteIASheet({
                   style={styles.btnCancelarGravacao}
                   onPress={cancelarGravacao}
                   activeOpacity={0.8}
-                  accessibilityLabel="Cancelar gravação"
+                  accessibilityLabel={tr("x.cancelar_gravacao")}
                 >
                   <Feather name="trash-2" size={18} color={colors.danger} />
                 </TouchableOpacity>
@@ -1813,7 +1815,7 @@ export default function AssistenteIASheet({
                 <View style={styles.gravacaoStatus}>
                   <View style={styles.gravacaoDot} />
                   <Text style={styles.gravacaoTexto}>
-                    Ouvindo · {formatarDuracao(segundosGravacao)}
+                    {tr("x.ouvindo")} {formatarDuracao(segundosGravacao)}
                   </Text>
                 </View>
 
@@ -1823,7 +1825,7 @@ export default function AssistenteIASheet({
                   activeOpacity={0.85}
                 >
                   <Feather name="send" size={16} color="#fff" />
-                  <Text style={styles.btnEnviarGravacaoTexto}>Enviar</Text>
+                  <Text style={styles.btnEnviarGravacaoTexto}>{tr("x.enviar")}</Text>
                 </TouchableOpacity>
               </View>
             ) : (
@@ -1846,7 +1848,7 @@ export default function AssistenteIASheet({
                   }}
                   disabled={carregando}
                   activeOpacity={0.75}
-                  accessibilityLabel="Ações rápidas"
+                  accessibilityLabel={tr("x.acoes_rapidas")}
                 >
                   <Feather
                     name={
@@ -1881,7 +1883,7 @@ export default function AssistenteIASheet({
                   }}
                   onFocus={() => setInputFocado(true)}
                   onBlur={() => setInputFocado(false)}
-                  placeholder="Peça para a OneIA..."
+                  placeholder={tr("x.peca_para_a_oneia")}
                   placeholderTextColor={colors.inputPlaceholder}
                   multiline
                   numberOfLines={1}
@@ -1898,7 +1900,7 @@ export default function AssistenteIASheet({
                     onPress={() => enviarMensagemTexto()}
                     disabled={carregando}
                     activeOpacity={0.85}
-                    accessibilityLabel="Enviar mensagem"
+                    accessibilityLabel={tr("x.enviar_mensagem")}
                   >
                     <Feather name="arrow-up" size={19} color="#fff" />
                   </TouchableOpacity>
@@ -1911,7 +1913,7 @@ export default function AssistenteIASheet({
                     onPress={iniciarGravacao}
                     disabled={carregando}
                     activeOpacity={0.85}
-                    accessibilityLabel="Gravar áudio"
+                    accessibilityLabel={tr("x.gravar_audio")}
                   >
                     <Feather name="mic" size={19} color={colors.text} />
                   </TouchableOpacity>
@@ -1947,10 +1949,10 @@ export default function AssistenteIASheet({
                 activeOpacity={0.85}
               >
                 <Feather name="plus" size={17} color="#fff" />
-                <Text style={styles.novaConversaDrawerTexto}>Nova conversa</Text>
+                <Text style={styles.novaConversaDrawerTexto}>{tr("x.nova_conversa")}</Text>
               </TouchableOpacity>
 
-              <Text style={styles.drawerSectionLabel}>Conversas recentes</Text>
+              <Text style={styles.drawerSectionLabel}>{tr("x.conversas_recentes")}</Text>
 
               {carregandoHistorico && conversas.length === 0 ? (
                 <View style={styles.drawerEmptyWrap}>
@@ -1964,11 +1966,10 @@ export default function AssistenteIASheet({
                     color={colors.textMuted}
                   />
                   <Text style={styles.drawerEmptyTitle}>
-                    Nenhuma conversa salva
+                    {tr("x.nenhuma_conversa_salva")}
                   </Text>
                   <Text style={styles.drawerEmptySubtitle}>
-                    Suas conversas com a OneIA ficarão salvas aqui para você
-                    continuar quando quiser.
+                    {tr("x.suas_conversas_com_a_oneia_ficarao")}
                   </Text>
                 </View>
               ) : (
@@ -2017,7 +2018,7 @@ export default function AssistenteIASheet({
                           style={styles.drawerDeleteBtn}
                           onPress={() => excluirConversaDoHistorico(sessao)}
                           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                          accessibilityLabel="Excluir conversa"
+                          accessibilityLabel={tr("x.excluir_conversa")}
                         >
                           <Feather
                             name="trash-2"

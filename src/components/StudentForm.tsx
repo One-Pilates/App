@@ -40,6 +40,7 @@ import {
   isoParaData,
 } from "@/utils/utils";
 
+import { tr, useIdioma } from "@/i18n";
 interface DadosPessoais {
   nomeCompleto: string;
 
@@ -115,14 +116,14 @@ const UFS = [
   "TO",
 ];
 
-const ETAPAS = [
-  { label: "Dados Pessoais" },
+const ETAPAS = () => [
+  { label: tr("x.dados_pessoais") },
 
-  { label: "Endereço" },
+  { label: tr("x.endereco") },
 
-  { label: "Informações" },
+  { label: tr("x.informacoes") },
 
-  { label: "Confirmação" },
+  { label: tr("x.confirmacao") },
 ];
 
 function formatarDataBr(iso?: string): string {
@@ -139,6 +140,7 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
   const isEditMode = !!alunoId;
 
@@ -214,7 +216,7 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
       })
       .catch((err) => {
         console.warn("Aviso ao carregar o pacote de aulas:", err);
-        notify.warning("Não foi possível carregar o pacote de aulas.");
+        notify.warning(tr("x.nao_foi_possivel_carregar_o_pacote"));
       });
   }, [alunoId]);
 
@@ -299,7 +301,7 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
       .catch((err) => {
         console.warn("Aviso ao carregar aluno para edição:", err);
 
-        notify.error("Não foi possível carregar os dados do aluno.");
+        notify.error(tr("x.nao_foi_possivel_carregar_os_dados_2"));
 
         router.back();
       })
@@ -418,12 +420,12 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
           estado: data.estado || getEstadoNome(data.uf) || "",
         });
       } else {
-        notify.warning("CEP não encontrado. Verifique o CEP digitado.");
+        notify.warning(tr("x.cep_nao_encontrado_verifique_o_cep"));
       }
     } catch (err) {
       console.warn("Aviso ao buscar CEP:", err);
 
-      notify.error("Erro ao buscar CEP. Tente novamente.");
+      notify.error(tr("x.erro_ao_buscar_cep_tente_novamente"));
     }
   }
 
@@ -448,23 +450,23 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
 
     if (etapaAtual === 1) {
       if (!dadosPessoais.nomeCompleto.trim()) {
-        novosErros.nomeCompleto = "Nome completo é obrigatório";
+        novosErros.nomeCompleto = tr("x.nome_completo_e_obrigatorio");
       }
 
       if (!dadosPessoais.email.trim()) {
-        novosErros.email = "Email é obrigatório";
+        novosErros.email = tr("x.email_e_obrigatorio");
       } else if (!validarEmail(dadosPessoais.email)) {
-        novosErros.email = "Email inválido";
+        novosErros.email = tr("x.email_invalido");
       }
 
       if (!dadosPessoais.cpf.trim()) {
-        novosErros.cpf = "CPF é obrigatório";
+        novosErros.cpf = tr("x.cpf_e_obrigatorio");
       } else if (!validarCpf(dadosPessoais.cpf)) {
-        novosErros.cpf = "CPF inválido";
+        novosErros.cpf = tr("x.cpf_invalido");
       }
 
       if (!dadosPessoais.dataNascimento) {
-        novosErros.dataNascimento = "Data de nascimento é obrigatória";
+        novosErros.dataNascimento = tr("x.data_de_nascimento_e_obrigatoria");
       } else {
         const hoje = new Date();
 
@@ -474,21 +476,21 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
 
         if (nascimento >= hoje) {
           novosErros.dataNascimento =
-            "Data de nascimento não pode ser hoje ou no futuro";
+            tr("x.data_de_nascimento_nao_pode_ser");
         } else {
           const anos =
             (hoje.getTime() - nascimento.getTime()) /
             (1000 * 60 * 60 * 24 * 365.25);
 
           if (anos > 120)
-            novosErros.dataNascimento = "Data de nascimento inválida";
+            novosErros.dataNascimento = tr("x.data_de_nascimento_invalida");
         }
       }
 
       if (!dadosPessoais.telefone.trim()) {
-        novosErros.telefone = "Telefone é obrigatório";
+        novosErros.telefone = tr("x.telefone_e_obrigatorio");
       } else if (somenteDigitos(dadosPessoais.telefone).length < 10) {
-        novosErros.telefone = "Telefone inválido (mínimo 10 dígitos)";
+        novosErros.telefone = tr("x.telefone_invalido_minimo_10_digitos");
       }
     }
 
@@ -496,24 +498,24 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
       const cepLimpo = somenteDigitos(endereco.cep);
 
       if (!endereco.cep.trim()) {
-        novosErros.cep = "CEP é obrigatório";
+        novosErros.cep = tr("x.cep_e_obrigatorio");
       } else if (cepLimpo.length !== 8) {
-        novosErros.cep = "CEP inválido (deve ter 8 dígitos)";
+        novosErros.cep = tr("x.cep_invalido_deve_ter_8_digitos");
       }
 
       if (!endereco.logradouro.trim())
-        novosErros.logradouro = "Logradouro é obrigatório";
+        novosErros.logradouro = tr("x.logradouro_e_obrigatorio");
 
       if (!semNumero && !endereco.numero.trim())
-        novosErros.numero = "Número é obrigatório";
+        novosErros.numero = tr("x.numero_e_obrigatorio");
 
-      if (!endereco.bairro.trim()) novosErros.bairro = "Bairro é obrigatório";
+      if (!endereco.bairro.trim()) novosErros.bairro = tr("x.bairro_e_obrigatorio");
 
-      if (!endereco.cidade.trim()) novosErros.cidade = "Cidade é obrigatória";
+      if (!endereco.cidade.trim()) novosErros.cidade = tr("x.cidade_e_obrigatoria");
 
-      if (!endereco.estado) novosErros.estado = "Estado é obrigatório";
+      if (!endereco.estado) novosErros.estado = tr("x.estado_e_obrigatorio");
 
-      if (!endereco.uf) novosErros.uf = "UF é obrigatória";
+      if (!endereco.uf) novosErros.uf = tr("x.uf_e_obrigatoria");
     }
 
     setErros(novosErros);
@@ -525,7 +527,7 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
     if (validarEtapa()) {
       if (etapaAtual < 4) setEtapaAtual(etapaAtual + 1);
     } else {
-      notify.warning("Preencha todos os campos obrigatórios corretamente.");
+      notify.warning(tr("x.preencha_todos_os_campos_obrigatorios_corr"));
     }
   }
 
@@ -592,20 +594,20 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
       const pacoteSalvo = await salvarPacotes(idSalvo);
 
       if (isEditMode) {
-        notify.success("Aluno atualizado com sucesso!");
+        notify.success(tr("x.aluno_atualizado_com_sucesso"));
         if (!pacoteSalvo) {
-          notify.warning("O pacote de aulas não foi atualizado. Tente de novo na edição do aluno.");
+          notify.warning(tr("x.o_pacote_de_aulas_nao_foi"));
         }
         sair();
       } else {
         Alert.alert(
-          "Aluno cadastrado com sucesso!",
+          tr("x.aluno_cadastrado_com_sucesso"),
           `Nome: ${dadosPessoais.nomeCompleto}\nEmail (login): ${dadosPessoais.email}\n\n` +
-            `Senha provisória: ${senhaProvisoria}\nEnviada por e-mail ao aluno. Ele deve trocá-la no primeiro acesso.` +
+            tr("x.senha_provisoria_nenviada_por_e_mail", { v0: senhaProvisoria }) +
             (pacoteSalvo
               ? ""
-              : "\n\nO pacote de aulas não foi atualizado. Ajuste na edição do aluno."),
-          [{ text: "OK, entendi!", onPress: sair }],
+              : tr("x.n_no_pacote_de_aulas_nao")),
+          [{ text: tr("x.ok_entendi"), onPress: sair }],
         );
       }
     } catch (error: any) {
@@ -617,8 +619,8 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
       notify.error(
         msgServidor ||
           (isEditMode
-            ? "Não foi possível atualizar o aluno."
-            : "Não foi possível cadastrar o aluno."),
+            ? tr("x.nao_foi_possivel_atualizar_o_aluno")
+            : tr("x.nao_foi_possivel_cadastrar_o_aluno")),
       );
     } finally {
       setCarregando(false);
@@ -646,18 +648,18 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
           </TouchableOpacity>
 
           <Text style={styles.title}>
-            {isEditMode ? "Editar Aluno" : "Cadastrar Aluno"}
+            {isEditMode ? tr("x.editar_aluno") : tr("x.cadastrar_aluno")}
           </Text>
 
           <View style={styles.stepBadge}>
             <Text style={styles.stepBadgeText}>
-              Etapa {etapaAtual} de {ETAPAS.length}
+              {tr("x.etapa_de", { v0: etapaAtual, v1: ETAPAS().length })}
             </Text>
           </View>
         </View>
 
         <StepIndicator
-          etapas={ETAPAS}
+          etapas={ETAPAS()}
           etapaAtual={etapaAtual}
           onIrParaEtapa={irParaEtapa}
         />
@@ -672,27 +674,27 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
         {etapaAtual === 1 && (
           <EtapaCard
             icone="user"
-            titulo="Dados Pessoais"
-            subtitulo="Informações básicas do aluno"
+            titulo={tr("x.dados_pessoais")}
+            subtitulo={tr("x.informacoes_basicas_do_aluno")}
           >
             <Campo
-              label="Nome completo"
+              label={tr("x.nome_completo")}
               obrigatorio
               erro={erros.nomeCompleto}
               icone="user"
               value={dadosPessoais.nomeCompleto}
               onChangeText={(v) => atualizarDadosPessoais({ nomeCompleto: v })}
-              placeholder="Digite o nome completo"
+              placeholder={tr("x.digite_o_nome_completo")}
             />
 
             <Campo
-              label="Email"
+              label={tr("x.email")}
               obrigatorio
               erro={erros.email}
               icone="mail"
               value={dadosPessoais.email}
               onChangeText={(v) => atualizarDadosPessoais({ email: v })}
-              placeholder="Digite o e-mail"
+              placeholder={tr("x.digite_o_e_mail")}
               keyboardType="email-address"
               autoCapitalize="none"
             />
@@ -713,7 +715,7 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>
-                Data de nascimento<Text style={styles.required}> *</Text>
+                {tr("x.data_de_nascimento_2")}<Text style={styles.required}> *</Text>
               </Text>
 
               <TouchableOpacity
@@ -737,7 +739,7 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
                     !dadosPessoais.dataNascimento && styles.placeholderText,
                   ]}
                 >
-                  {formatarDataBr(dadosPessoais.dataNascimento) || "dd/mm/aaaa"}
+                  {formatarDataBr(dadosPessoais.dataNascimento) || tr("x.formato_data")}
                 </Text>
               </TouchableOpacity>
 
@@ -758,7 +760,7 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
             </View>
 
             <Campo
-              label="Telefone"
+              label={tr("x.telefone")}
               obrigatorio
               erro={erros.telefone}
               icone="phone"
@@ -776,8 +778,8 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
         {etapaAtual === 2 && (
           <EtapaCard
             icone="map-pin"
-            titulo="Endereço"
-            subtitulo="Local de residência do aluno"
+            titulo={tr("x.endereco")}
+            subtitulo={tr("x.local_de_residencia_do_aluno")}
           >
             <Campo
               label="CEP"
@@ -792,17 +794,17 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
             />
 
             <Campo
-              label="Logradouro"
+              label={tr("x.logradouro")}
               obrigatorio
               erro={erros.logradouro}
               icone="map-pin"
               value={endereco.logradouro}
               onChangeText={(v) => atualizarEndereco({ logradouro: v })}
-              placeholder="Rua Antônio Candido de Alvarenga"
+              placeholder={tr("x.rua_antonio_candido_de_alvarenga")}
             />
 
             <Campo
-              label="Número"
+              label={tr("x.numero")}
               obrigatorio={!semNumero}
               erro={erros.numero}
               icone="hash"
@@ -824,37 +826,37 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
                 {semNumero && <Feather name="check" size={14} color="#fff" />}
               </View>
 
-              <Text style={styles.checkboxLabel}>Sem número</Text>
+              <Text style={styles.checkboxLabel}>{tr("x.sem_numero")}</Text>
             </TouchableOpacity>
 
             <Campo
-              label="Bairro"
+              label={tr("x.bairro")}
               obrigatorio
               erro={erros.bairro}
               icone="map-pin"
               value={endereco.bairro}
               onChangeText={(v) => atualizarEndereco({ bairro: v })}
-              placeholder="Perus"
+              placeholder={tr("x.perus")}
             />
 
             <Campo
-              label="Cidade"
+              label={tr("x.cidade")}
               obrigatorio
               erro={erros.cidade}
               icone="map-pin"
               value={endereco.cidade}
               onChangeText={(v) => atualizarEndereco({ cidade: v })}
-              placeholder="São Paulo"
+              placeholder={tr("x.sao_paulo")}
             />
 
             <Campo
-              label="Estado"
+              label={tr("x.estado")}
               obrigatorio
               erro={erros.estado}
               icone="map"
               value={endereco.estado}
               onChangeText={(v) => atualizarEndereco({ estado: v })}
-              placeholder="São Paulo"
+              placeholder={tr("x.sao_paulo")}
               editable={false}
             />
 
@@ -878,7 +880,7 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
                 <Text
                   style={[styles.input, !endereco.uf && styles.placeholderText]}
                 >
-                  {endereco.uf || "Selecione"}
+                  {endereco.uf || tr("x.selecione")}
                 </Text>
 
                 <Feather name="chevron-down" size={18} color={colors.textMuted} />
@@ -894,11 +896,11 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
         {etapaAtual === 3 && (
           <EtapaCard
             icone="clipboard"
-            titulo="Informações do Aluno"
-            subtitulo="Dados de saúde e observações"
+            titulo={tr("x.informacoes_do_aluno")}
+            subtitulo={tr("x.dados_de_saude_e_observacoes")}
           >
             <View style={styles.switchRow}>
-              <Text style={styles.switchLabel}>Problema de mobilidade</Text>
+              <Text style={styles.switchLabel}>{tr("x.problema_de_mobilidade_2")}</Text>
 
               <Switch
                 value={informacoesAluno.problemasMobilidade}
@@ -912,7 +914,7 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
 
             <View style={styles.switchRow}>
               <Text style={styles.switchLabel}>
-                Ativar notificações por e-mail
+                {tr("x.ativar_notificacoes_por_e_mail")}
               </Text>
 
               <Switch
@@ -926,13 +928,13 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Pacote de aulas</Text>
+              <Text style={styles.label}>{tr("x.pacote_de_aulas")}</Text>
               <Text style={styles.pacoteAjuda}>
                 Quantas aulas o aluno tem em cada especialidade. A aula é descontada ao agendar; o
                 sistema avisa quando o aluno passa do pacote, mas não bloqueia o agendamento.
               </Text>
               {pacotes.length === 0 ? (
-                <Text style={styles.pacoteAjuda}>Nenhuma especialidade cadastrada.</Text>
+                <Text style={styles.pacoteAjuda}>{tr("x.nenhuma_especialidade_cadastrada")}</Text>
               ) : (
                 pacotes.map((p) => (
                   <View key={p.especialidadeId} style={styles.pacoteLinha}>
@@ -942,7 +944,7 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
                       value={String(p.saldo)}
                       onChangeText={(v) => atualizarPacote(p.especialidadeId, v)}
                       keyboardType="number-pad"
-                      accessibilityLabel={`Aulas de ${p.especialidade}`}
+                      accessibilityLabel={tr("x.aulas_de", { v0: p.especialidade })}
                     />
                   </View>
                 ))
@@ -950,13 +952,13 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Observações</Text>
+              <Text style={styles.label}>{tr("x.observacoes")}</Text>
 
               <TextInput
                 style={styles.textarea}
                 value={informacoesAluno.observacao}
                 onChangeText={(v) => atualizarInformacoes({ observacao: v })}
-                placeholder="Digite observações sobre o aluno..."
+                placeholder={tr("x.digite_observacoes_sobre_o_aluno")}
                 placeholderTextColor={colors.textMuted}
                 multiline
                 numberOfLines={6}
@@ -969,50 +971,50 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
         {etapaAtual === 4 && (
           <EtapaCard
             icone="check-circle"
-            titulo="Revisão e Confirmação"
-            subtitulo="Verifique se tudo está correto antes de salvar"
+            titulo={tr("x.revisao_e_confirmacao")}
+            subtitulo={tr("x.verifique_se_tudo_esta_correto_antes_2")}
           >
-            <SecaoRevisao titulo="Dados Pessoais">
-              <LinhaInfo label="Nome" valor={dadosPessoais.nomeCompleto} />
+            <SecaoRevisao titulo={tr("x.dados_pessoais")}>
+              <LinhaInfo label={tr("x.nome")} valor={dadosPessoais.nomeCompleto} />
 
-              <LinhaInfo label="Email" valor={dadosPessoais.email} />
+              <LinhaInfo label={tr("x.email")} valor={dadosPessoais.email} />
 
               <LinhaInfo label="CPF" valor={dadosPessoais.cpf} />
 
               <LinhaInfo
-                label="Data de Nascimento"
+                label={tr("x.data_de_nascimento")}
                 valor={formatarDataBr(dadosPessoais.dataNascimento)}
               />
 
-              <LinhaInfo label="Telefone" valor={dadosPessoais.telefone} />
+              <LinhaInfo label={tr("x.telefone")} valor={dadosPessoais.telefone} />
             </SecaoRevisao>
 
-            <SecaoRevisao titulo="Endereço">
+            <SecaoRevisao titulo={tr("x.endereco")}>
               <LinhaInfo label="CEP" valor={endereco.cep} />
 
-              <LinhaInfo label="Logradouro" valor={endereco.logradouro} />
+              <LinhaInfo label={tr("x.logradouro")} valor={endereco.logradouro} />
 
-              <LinhaInfo label="Número" valor={endereco.numero} />
+              <LinhaInfo label={tr("x.numero")} valor={endereco.numero} />
 
-              <LinhaInfo label="Bairro" valor={endereco.bairro} />
+              <LinhaInfo label={tr("x.bairro")} valor={endereco.bairro} />
 
-              <LinhaInfo label="Cidade" valor={endereco.cidade} />
+              <LinhaInfo label={tr("x.cidade")} valor={endereco.cidade} />
 
-              <LinhaInfo label="Estado" valor={endereco.estado} />
+              <LinhaInfo label={tr("x.estado")} valor={endereco.estado} />
 
               <LinhaInfo label="UF" valor={endereco.uf} />
             </SecaoRevisao>
 
-            <SecaoRevisao titulo="Informações do Aluno">
+            <SecaoRevisao titulo={tr("x.informacoes_do_aluno")}>
               <LinhaInfo
-                label="Problema de Mobilidade"
-                valor={informacoesAluno.problemasMobilidade ? "Sim" : "Não"}
+                label={tr("x.problema_de_mobilidade")}
+                valor={informacoesAluno.problemasMobilidade ? tr("x.sim") : tr("x.nao")}
               />
 
               <LinhaInfo
-                label="Notificações por E-mail"
+                label={tr("x.notificacoes_por_e_mail")}
                 valor={
-                  informacoesAluno.notificacaoAtiva ? "Ativado" : "Desativado"
+                  informacoesAluno.notificacaoAtiva ? tr("x.ativado") : tr("x.desativado")
                 }
               />
 
@@ -1020,14 +1022,14 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
                 <LinhaInfo
                   key={p.especialidadeId}
                   label={`Pacote · ${p.especialidade}`}
-                  valor={`${p.saldo} ${p.saldo === 1 ? "aula" : "aulas"}`}
+                  valor={`${p.saldo} ${p.saldo === 1 ? tr("x.aula_min") : tr("x.aulas_min")}`}
                 />
               ))}
 
               <LinhaInfo
-                label="Observações"
+                label={tr("x.observacoes")}
                 valor={
-                  informacoesAluno.observacao || "Nenhuma observação registrada"
+                  informacoesAluno.observacao || tr("x.nenhuma_observacao_registrada")
                 }
               />
             </SecaoRevisao>
@@ -1045,7 +1047,7 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
             >
               <Feather name="arrow-left" size={16} color={colors.textSecondary} />
 
-              <Text style={styles.btnBackText}>Voltar</Text>
+              <Text style={styles.btnBackText}>{tr("x.voltar")}</Text>
             </TouchableOpacity>
           )}
 
@@ -1054,7 +1056,7 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
               style={[styles.btnNext, etapaAtual === 1 && styles.btnFull]}
               onPress={proximaEtapa}
             >
-              <Text style={styles.btnNextText}>Próximo</Text>
+              <Text style={styles.btnNextText}>{tr("x.proximo")}</Text>
 
               <Feather name="arrow-right" size={16} color="#fff" />
             </TouchableOpacity>
@@ -1071,7 +1073,7 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
                   <Feather name="check" size={18} color="#fff" />
 
                   <Text style={styles.btnFinishText}>
-                    Confirmar e {isEditMode ? "Salvar" : "Cadastrar"}
+                    {tr("x.confirmar_e")} {isEditMode ? tr("x.salvar") : tr("x.cadastrar")}
                   </Text>
                 </>
               )}
@@ -1094,7 +1096,7 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
           onPress={() => setShowUfModal(false)}
         >
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Selecione a UF</Text>
+            <Text style={styles.modalTitle}>{tr("x.selecione_a_uf")}</Text>
 
             <FlatList
               data={UFS}
@@ -1148,6 +1150,7 @@ function EtapaCard({
   children: React.ReactNode;
 }) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   return (
@@ -1183,6 +1186,7 @@ function Campo({
   editable?: boolean;
 } & React.ComponentProps<typeof TextInput>) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   return (
@@ -1227,6 +1231,7 @@ function SecaoRevisao({
   children: React.ReactNode;
 }) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   return (
@@ -1239,6 +1244,7 @@ function SecaoRevisao({
 
 function LinhaInfo({ label, valor }: { label: string; valor?: string }) {
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   return (

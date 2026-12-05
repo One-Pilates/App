@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useTheme, ThemeColors } from "@/contexts/ThemeContext";
 
+import { tr, useIdioma } from "@/i18n";
 interface CardItem {
   key: string;
   icon: keyof typeof Feather.glyphMap;
@@ -20,21 +21,21 @@ interface CardItem {
   path: "/(secretary)/professor" | "/(secretary)/secretaria";
 }
 
-const cards: CardItem[] = [
+const cards = (): CardItem[] => [
   {
     key: "professores",
     icon: "activity",
-    title: "Professores & Instrutores",
-    description: "Controle as permissões, dados cadastrais e especialidades da equipe técnica.",
-    label: "Acessar Professores",
+    title: tr("x.professores_instrutores"),
+    description: tr("x.controle_as_permissoes_dados_cadastrais_e"),
+    label: tr("x.acessar_professores"),
     path: "/(secretary)/professor",
   },
   {
     key: "secretarios",
     icon: "user",
-    title: "Equipe de Recepção",
-    description: "Gerencie os dados das secretárias e dos administradores do estúdio.",
-    label: "Acessar Secretárias",
+    title: tr("x.equipe_de_recepcao"),
+    description: tr("x.gerencie_os_dados_das_secretarias_e"),
+    label: tr("x.acessar_secretarias"),
     path: "/(secretary)/secretaria",
   },
 ];
@@ -43,6 +44,7 @@ export default function Colaboradores() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors, isDark), [colors, isDark]);
 
   return (
@@ -60,15 +62,15 @@ export default function Colaboradores() {
             <Feather name="arrow-left" size={22} color={colors.text} />
           </TouchableOpacity>
           <View>
-            <Text style={styles.pageTitle}>Equipe do Studio</Text>
+            <Text style={styles.pageTitle}>{tr("x.equipe_do_studio")}</Text>
             <Text style={styles.pageSubtitle}>
-              Gestão de instrutores e equipe de atendimento
+              {tr("x.gestao_de_instrutores_e_equipe_de")}
             </Text>
           </View>
         </View>
       </View>
 
-      {cards.map((card) => (
+      {cards().map((card) => (
         <TouchableOpacity
           key={card.key}
           style={styles.card}

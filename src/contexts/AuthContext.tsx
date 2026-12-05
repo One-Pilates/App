@@ -8,6 +8,7 @@ import React, {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Alert } from "react-native";
 import api from "../services/api";
+import { tr } from "@/i18n";
 export interface Endereco {
   rua?: string;
   numero?: string;
@@ -115,7 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         return {
           success: false,
-          message: "Token não encontrado na resposta do login.",
+          message: tr("x.token_nao_encontrado_na_resposta_do"),
         };
       }
 
@@ -123,7 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!rawUser) {
         return {
           success: false,
-          message: "Dados do usuário não encontrados na resposta do login.",
+          message: tr("x.dados_do_usuario_nao_encontrados_na"),
         };
       }
 
@@ -155,19 +156,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         erro: backendMessage || error?.message,
       });
 
-      let userMessage = "E-mail ou senha incorretos. Verifique suas credenciais.";
+      let userMessage = tr("x.e_mail_ou_senha_incorretos_verifique");
 
       if (!error?.response) {
         userMessage =
-          "Não foi possível conectar ao servidor. Verifique sua conexão ou se o backend está ativo.";
+          tr("x.nao_foi_possivel_conectar_ao_servidor_2");
       } else if (codigoErro === "CREDENCIAIS_INVALIDAS") {
-        userMessage = "E-mail ou senha incorretos. Verifique suas credenciais.";
+        userMessage = tr("x.e_mail_ou_senha_incorretos_verifique");
       } else if (codigoErro === "ENTIDADE_NAO_ENCONTRADA") {
-        userMessage = "Usuário não encontrado. Verifique o e-mail informado.";
+        userMessage = tr("x.usuario_nao_encontrado_verifique_o_e");
       } else if (codigoErro === "PERFIL_INATIVO") {
         userMessage =
           backendMessage ||
-          "Perfil inativo. Contate o administrador do sistema para reativação.";
+          tr("x.perfil_inativo_contate_o_administrador_do");
       } else if (backendMessage) {
         userMessage = backendMessage;
       }
@@ -198,7 +199,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error("Erro no logout:", error);
 
-      Alert.alert("Erro", "Não foi possível fazer logout.");
+      Alert.alert(tr("x.erro"), tr("x.nao_foi_possivel_fazer_logout"));
     }
   }
 
@@ -222,7 +223,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error("useAuth deve ser usado dentro de um AuthProvider");
+    throw new Error(tr("x.useauth_deve_ser_usado_dentro_de"));
   }
   return context;
 }

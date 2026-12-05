@@ -11,6 +11,7 @@ import {
 } from "@/utils/utils";
 import { dataHoraCurta } from "@/services/conflitos";
 
+import { tr, useIdioma } from "@/i18n";
 export function AulaCard({
   agendamento,
   onPress,
@@ -19,6 +20,7 @@ export function AulaCard({
   onPress?: () => void;
 }) {
   const { colors } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors), [colors]);
 
   const { backgroundColor, textColor } = getColorForEspecialidade(
@@ -27,7 +29,7 @@ export function AulaCard({
 
   const inicio = horaDeDataHora(agendamento.dataHora);
   const professor =
-    agendamento.professorNome || agendamento.professor || "Professor";
+    agendamento.professorNome || agendamento.professor || tr("x.professor");
   const sala = agendamento.salaNome || agendamento.sala;
   const totalAlunos = agendamento.alunos?.length ?? 0;
   const alerta = agendamento.conflitoAusencia;
@@ -61,7 +63,7 @@ export function AulaCard({
           <View style={styles.alertaRow}>
             <Feather name="alert-triangle" size={11} color={colors.warning} />
             <Text style={styles.alertaText} numberOfLines={1}>
-              Sem professor · prazo {dataHoraCurta(alerta.prazo)}
+              {tr("x.sem_professor_prazo")} {dataHoraCurta(alerta.prazo)}
             </Text>
           </View>
         ) : null}
@@ -92,6 +94,7 @@ export function AusenciaCard({
   onPress?: () => void;
 }) {
   const { colors } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors), [colors]);
 
   const inicio = horaDeDataHora(ausencia.dataInicio);
@@ -116,11 +119,11 @@ export function AusenciaCard({
       <View style={styles.info}>
         <View style={styles.pillAusencia}>
           <Feather name="slash" size={11} color={colors.textSecondary} />
-          <Text style={styles.pillAusenciaText}>Ausência</Text>
+          <Text style={styles.pillAusenciaText}>{tr("x.ausencia")}</Text>
         </View>
 
         <Text style={styles.professor} numberOfLines={2}>
-          {ausencia.motivo || "Sem motivo informado"}
+          {ausencia.motivo || tr("x.sem_motivo_informado")}
         </Text>
 
         {!mesmoDia && (

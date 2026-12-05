@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useTheme, ThemeColors } from "@/contexts/ThemeContext";
 
+import { tr, useIdioma } from "@/i18n";
 interface Props {
   label: string;
   icone?: keyof typeof Feather.glyphMap;
@@ -20,7 +21,7 @@ export default function CampoSelecao({
   label,
   icone,
   valor,
-  placeholder = "Selecione",
+  placeholder = tr("x.selecione"),
   obrigatorio,
   desabilitado,
   erro,
@@ -28,6 +29,7 @@ export default function CampoSelecao({
   onPress,
 }: Props) {
   const { colors } = useTheme();
+  useIdioma();
   const styles = useMemo(() => getStyles(colors), [colors]);
 
   return (

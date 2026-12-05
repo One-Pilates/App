@@ -20,7 +20,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAuth, Especialidade } from "@/contexts/AuthContext";
 import { useTheme, ThemeColors } from "@/contexts/ThemeContext";
 
-import api from "@/services/api";
+import api, { urlApi } from "@/services/api";
 
 import {
   formatarTelefone,
@@ -35,7 +35,7 @@ import {
 import { notify } from "@/utils/notify";
 import { escolherImagem, perguntarFonteImagem } from "@/utils/imagens";
 import SeletorIdioma from "@/components/SeletorIdioma";
-import i18n from "@/i18n";
+import i18n, { tr, useIdioma } from "@/i18n";
 
 interface EnderecoForm {
   rua: string;
@@ -145,6 +145,7 @@ function formatarDataBr(iso?: string): string {
 export default function ProfileScreen() {
   const { user, updateUser, logout } = useAuth();
   const { isDark, toggleTheme, colors } = useTheme();
+  useIdioma();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => getStyles(colors), [colors]);
@@ -247,17 +248,17 @@ export default function ProfileScreen() {
   const fotoUri =
     pickedImage?.uri ||
     (user?.foto
-      ? `${api.defaults.baseURL}/api/imagens/funcionarios/${user.id}?t=${photoSavedAt || mountTs}`
+      ? urlApi(`api/imagens/funcionarios/${user.id}?t=${photoSavedAt || mountTs}`)
       : null);
 
   async function handlePickImage() {
     const fonte = await perguntarFonteImagem(i18n.t("foto.titulo"));
     if (!fonte) return;
-    const asset = await escolherImagem(fonte, { quadrada: true, motivo: "alterar a foto" });
+    const asset = await escolherImagem(fonte, { quadrada: true, motivo: tr("x.alterar_a_foto") });
     if (!asset) return;
 
     if (asset.fileSize && asset.fileSize > 10 * 1024 * 1024) {
-      notify.warning("A imagem deve ter no máximo 10MB. Selecione uma imagem menor.");
+      notify.warning(tr("x.a_imagem_deve_ter_no_maximo"));
       return;
     }
 
@@ -315,7 +316,7 @@ export default function ProfileScreen() {
       const data = await response.json();
 
       if (data.erro) {
-        notify.error("CEP não encontrado.");
+        notify.error(tr("x.cep_nao_encontrado"));
 
         return;
       }
@@ -338,11 +339,11 @@ export default function ProfileScreen() {
         },
       }));
 
-      notify.success("Endereço preenchido automaticamente!");
+      notify.success(tr("x.endereco_preenchido_automaticamente"));
     } catch (error) {
       console.warn("Aviso ao buscar CEP:", error);
 
-      notify.error("Erro ao buscar informações do CEP.");
+      notify.error(tr("x.erro_ao_buscar_informacoes_do_cep"));
     }
   }
 
@@ -389,7 +390,7 @@ export default function ProfileScreen() {
           break;
 
         default:
-          notify.error("Função não reconhecida.");
+          notify.error(tr("x.funcao_nao_reconhecida"));
 
           setSaving(false);
 
@@ -513,7 +514,7 @@ export default function ProfileScreen() {
 
       if (emailChanged) {
         notify.info(
-          "Seu email foi alterado. Por segurança, faça login novamente.",
+          tr("x.seu_email_foi_alterado_por_seguranca"),
 
           "Perfil atualizado",
         );
@@ -525,19 +526,19 @@ export default function ProfileScreen() {
 
       if (fotoFalhou) {
         notify.warning(
-          "Seus dados foram salvos, mas não foi possível enviar a foto. Tente novamente.",
+          tr("x.seus_dados_foram_salvos_mas_nao"),
           "Perfil atualizado parcialmente",
         );
       } else {
         notify.success(
-          "Seus dados foram salvos com sucesso!",
+          tr("x.seus_dados_foram_salvos_com_sucesso"),
           "Perfil atualizado",
         );
       }
     } catch (error) {
       console.warn("Aviso ao atualizar dados:", error);
 
-      notify.error("Erro ao atualizar perfil. Por favor, tente novamente.");
+      notify.error(tr("x.erro_ao_atualizar_perfil_por_favor"));
     } finally {
       setSaving(false);
     }
@@ -553,10 +554,10 @@ export default function ProfileScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.header}>
-        <Text style={styles.pageTitle}>Editar Perfil</Text>
+        <Text style={styles.pageTitle}>{tr("x.editar_perfil")}</Text>
 
         <Text style={styles.pageSubtitle}>
-          Gerencie suas informações pessoais e preferências
+          {tr("x.gerencie_suas_informacoes_pessoais_e_prefe")}
         </Text>
       </View>
 
@@ -587,7 +588,7 @@ export default function ProfileScreen() {
             <TouchableOpacity
               style={styles.cameraButton}
               onPress={handlePickImage}
-              accessibilityLabel="Trocar foto de perfil"
+              accessibilityLabel={tr("x.trocar_foto_de_perfil")}
             >
               <Feather name="camera" size={14} color="#fff" />
             </TouchableOpacity>
@@ -595,18 +596,18 @@ export default function ProfileScreen() {
 
           <View style={styles.profileInfo}>
             <Text style={styles.profileName}>
-              {userData.nome || "Nome do Usuário"}
+              {userData.nome || tr("x.nome_do_usuario")}
             </Text>
 
             <Text style={styles.profileRole}>
-              {userData.cargo || userData.role || "Usuário"}
+              {userData.cargo || userData.role || tr("x.usuario")}
             </Text>
 
             {hasChanged && (
               <View style={styles.badge}>
                 <Feather name="edit-3" size={12} color="#f77433" />
 
-                <Text style={styles.badgeText}>Alterações não salvas</Text>
+                <Text style={styles.badgeText}>{tr("x.alteracoes_nao_salvas")}</Text>
               </View>
             )}
           </View>
@@ -619,11 +620,11 @@ export default function ProfileScreen() {
         <View style={styles.cardHeader}>
           <Feather name="user" size={20} color="#f77433" />
 
-          <Text style={styles.cardTitle}>Informações Pessoais</Text>
+          <Text style={styles.cardTitle}>{tr("x.informacoes_pessoais")}</Text>
         </View>
 
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Nome Completo</Text>
+          <Text style={styles.label}>{tr("x.nome_completo_2")}</Text>
 
           <View style={styles.inputContainer}>
             <Feather
@@ -637,14 +638,14 @@ export default function ProfileScreen() {
               style={styles.input}
               value={userData.nome}
               onChangeText={(v) => setUserData((p) => ({ ...p, nome: v }))}
-              placeholder="Digite seu nome completo"
+              placeholder={tr("x.digite_seu_nome_completo")}
               placeholderTextColor="#94a3b8"
             />
           </View>
         </View>
 
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Email</Text>
+          <Text style={styles.label}>{tr("x.email")}</Text>
 
           <View style={styles.inputContainer}>
             <Feather
@@ -667,7 +668,7 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Data de Nascimento</Text>
+          <Text style={styles.label}>{tr("x.data_de_nascimento")}</Text>
 
           <TouchableOpacity
             style={styles.inputContainer}
@@ -687,7 +688,7 @@ export default function ProfileScreen() {
                 !userData.dataNascimento && styles.placeholderText,
               ]}
             >
-              {formatarDataBr(userData.dataNascimento) || "Selecione a data"}
+              {formatarDataBr(userData.dataNascimento) || tr("x.selecione_a_data")}
             </Text>
           </TouchableOpacity>
 
@@ -704,7 +705,7 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Telefone</Text>
+          <Text style={styles.label}>{tr("x.telefone")}</Text>
 
           <View style={styles.inputContainer}>
             <Feather
@@ -733,7 +734,7 @@ export default function ProfileScreen() {
         <View style={styles.cardHeader}>
           <Feather name="home" size={20} color="#f77433" />
 
-          <Text style={styles.cardTitle}>Endereço</Text>
+          <Text style={styles.cardTitle}>{tr("x.endereco")}</Text>
         </View>
 
         <View style={styles.inputGroup}>
@@ -761,7 +762,7 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Rua</Text>
+          <Text style={styles.label}>{tr("x.rua")}</Text>
 
           <View style={styles.inputContainer}>
             <TextInput
@@ -773,7 +774,7 @@ export default function ProfileScreen() {
                   endereco: { ...p.endereco, rua: v },
                 }))
               }
-              placeholder="Digite o nome da rua"
+              placeholder={tr("x.digite_o_nome_da_rua")}
               placeholderTextColor={colors.inputPlaceholder}
             />
           </View>
@@ -781,7 +782,7 @@ export default function ProfileScreen() {
 
         <View style={styles.rowGroup}>
           <View style={[styles.inputGroup, styles.flex1]}>
-            <Text style={styles.label}>Número</Text>
+            <Text style={styles.label}>{tr("x.numero")}</Text>
 
             <View style={styles.inputContainer}>
               <TextInput
@@ -804,7 +805,7 @@ export default function ProfileScreen() {
           </View>
 
           <View style={[styles.inputGroup, styles.flex2]}>
-            <Text style={styles.label}>Bairro</Text>
+            <Text style={styles.label}>{tr("x.bairro")}</Text>
 
             <View style={styles.inputContainer}>
               <TextInput
@@ -816,7 +817,7 @@ export default function ProfileScreen() {
                     endereco: { ...p.endereco, bairro: v },
                   }))
                 }
-                placeholder="Nome do bairro"
+                placeholder={tr("x.nome_do_bairro")}
                 placeholderTextColor={colors.inputPlaceholder}
               />
             </View>
@@ -824,7 +825,7 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Cidade</Text>
+          <Text style={styles.label}>{tr("x.cidade")}</Text>
 
           <View style={styles.inputContainer}>
             <TextInput
@@ -836,7 +837,7 @@ export default function ProfileScreen() {
                   endereco: { ...p.endereco, cidade: v },
                 }))
               }
-              placeholder="Digite o nome da cidade"
+              placeholder={tr("x.digite_o_nome_da_cidade")}
               placeholderTextColor={colors.inputPlaceholder}
             />
           </View>
@@ -844,7 +845,7 @@ export default function ProfileScreen() {
 
         <View style={styles.rowGroup}>
           <View style={[styles.inputGroup, styles.flex2]}>
-            <Text style={styles.label}>Estado</Text>
+            <Text style={styles.label}>{tr("x.estado")}</Text>
 
             <View style={styles.inputContainer}>
               <TextInput
@@ -856,7 +857,7 @@ export default function ProfileScreen() {
                     endereco: { ...p.endereco, estado: v },
                   }))
                 }
-                placeholder="Estado"
+                placeholder={tr("x.estado")}
                 placeholderTextColor={colors.inputPlaceholder}
               />
             </View>
@@ -891,7 +892,7 @@ export default function ProfileScreen() {
         <View style={styles.cardHeader}>
           <Feather name="settings" size={20} color={colors.primary} />
 
-          <Text style={styles.cardTitle}>Preferências</Text>
+          <Text style={styles.cardTitle}>{tr("x.preferencias")}</Text>
         </View>
 
         {/* Modo Escuro */}
@@ -899,11 +900,11 @@ export default function ProfileScreen() {
           <View style={styles.switchTextWrap}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 2 }}>
               <Feather name={isDark ? "moon" : "sun"} size={16} color={colors.primary} />
-              <Text style={styles.switchTitle}>Modo Escuro</Text>
+              <Text style={styles.switchTitle}>{tr("x.modo_escuro")}</Text>
             </View>
 
             <Text style={styles.switchSubtitle}>
-              {isDark ? "Tema escuro ativo em todo o aplicativo" : "Ative o tema escuro em todo o aplicativo"}
+              {isDark ? tr("x.tema_escuro_ativo_em_todo_o") : tr("x.ative_o_tema_escuro_em_todo")}
             </Text>
           </View>
 
@@ -920,11 +921,11 @@ export default function ProfileScreen() {
           <View style={styles.switchTextWrap}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 2 }}>
               <Feather name="bell" size={16} color={colors.primary} />
-              <Text style={styles.switchTitle}>Receber Notificações</Text>
+              <Text style={styles.switchTitle}>{tr("x.receber_notificacoes")}</Text>
             </View>
 
             <Text style={styles.switchSubtitle}>
-              Receba atualizações sobre suas aulas e lembretes
+              {tr("x.receba_atualizacoes_sobre_suas_aulas_e")}
             </Text>
           </View>
 
@@ -946,7 +947,7 @@ export default function ProfileScreen() {
           <View style={styles.cardHeader}>
             <Feather name="award" size={20} color="#f77433" />
 
-            <Text style={styles.cardTitle}>Especialidades</Text>
+            <Text style={styles.cardTitle}>{tr("x.especialidades_2")}</Text>
           </View>
 
           <View style={styles.chipsWrap}>
@@ -993,7 +994,7 @@ export default function ProfileScreen() {
           <>
             <Feather name="save" size={20} color="#fff" />
 
-            <Text style={styles.saveButtonText}>Salvar Alterações</Text>
+            <Text style={styles.saveButtonText}>{tr("x.salvar_alteracoes_2")}</Text>
           </>
         )}
       </TouchableOpacity>
@@ -1006,7 +1007,7 @@ export default function ProfileScreen() {
         >
           <Feather name="x" size={20} color="#475569" />
 
-          <Text style={styles.cancelButtonText}>Cancelar</Text>
+          <Text style={styles.cancelButtonText}>{tr("x.cancelar")}</Text>
         </TouchableOpacity>
       )}
 
