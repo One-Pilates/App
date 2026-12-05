@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -22,7 +22,25 @@ import {
   dashboardErrorMessage,
   getSecretaryDashboard,
   mapSecretaryDashboard,
+  getAlunoDashboard,
 } from '@/services/dashboard';
+import TeacherDashboardContent from '@/components/dashboard/TeacherDashboardContent';
+import AlunoDashboardContent from '@/components/dashboard/AlunoDashboardContent';
+import PainelEvidencias from '@/components/dashboard/PainelEvidencias';
+import UsuarioPickerSheet, { UsuarioResumo } from '@/components/dashboard/UsuarioPickerSheet';
+import { Carregando, Erro } from '@/components/aluno/ui';
+import { useCarregar } from '@/hooks/useCarregar';
+import { paraISODate, somarDias } from '@/utils/studentUtils';
+
+/** Visões do dashboard da gestão (NF-03): ninguém edita layout, só troca a visão e o usuário. */
+type Visao = 'geral' | 'professor' | 'aluno' | 'evidencias';
+
+const VISOES: { valor: Visao; rotulo: string }[] = [
+  { valor: 'geral', rotulo: 'Geral' },
+  { valor: 'professor', rotulo: 'Professor' },
+  { valor: 'aluno', rotulo: 'Aluno' },
+  { valor: 'evidencias', rotulo: 'Evidências' },
+];
 
 type Kpis = {
   sessoes: string;
@@ -67,6 +85,34 @@ export default function DashboardScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [visao, setVisao] = useState<Visao>('geral');
+  const [alvos, setAlvos] = useState<{ professor: UsuarioResumo | null; aluno: UsuarioResumo | null }>({
+    professor: null,
+    aluno: null,
+  });
+  const [pickerAberto, setPickerAberto] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [loadingProfessor, setLoadingProfessor] = useState(false);
+
+  const alvo = visao === 'professor' ? alvos.professor : visao === 'aluno' ? alvos.aluno : null;
+  const alunoAlvoId = alvos.aluno?.id ?? null;
+
+  // Dashboard de um aluno, somente leitura (GET /api/dashboard/aluno/{id})
+  const alunoDash = useCarregar(async () => {
+    if (visao !== 'aluno' || !alunoAlvoId) return null;
+    const hoje = new Date();
+    return getAlunoDashboard(
+      alunoAlvoId,
+      paraISODate(somarDias(hoje, -((period || 30) - 1))),
+      paraISODate(hoje),
+    );
+  }, [visao, alunoAlvoId, period]);
+
+  function escolherVisao(nova: Visao) {
+    setVisao(nova);
+    if ((nova === 'professor' || nova === 'aluno') && !alvos[nova]) setPickerAberto(true);
+  }
+
   const fetchDashboardData = useCallback(async () => {
     if (!user?.id) {
       setLoading(false);
@@ -105,6 +151,23 @@ export default function DashboardScreen() {
       fetchDashboardData();
     }, [fetchDashboardData]),
   );
+
+  const primeiroFoco = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (primeiroFoco.current) {
+        primeiroFoco.current = false;
+        return;
+      }
+      setRefreshKey((k) => k + 1);
+    }, []),
+  );
+
+  function atualizar() {
+    if (visao === 'geral') fetchDashboardData();
+    else if (visao === 'professor') setRefreshKey((k) => k + 1);
+    else if (visao === 'aluno') alunoDash.recarregar();
+  }
 
   const chartData = {
     labels: [...WEEKDAY_SHORT_LABELS],
@@ -151,7 +214,12 @@ export default function DashboardScreen() {
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={fetchDashboardData} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={visao === 'geral' ? loading : visao === 'professor' ? loadingProfessor : false}
+            onRefresh={atualizar}
+          />
+        }
       >
         {/* Saudação e Data */}
         <View style={styles.greetingHeader}>
@@ -159,27 +227,111 @@ export default function DashboardScreen() {
           <Text style={styles.greetingTitle}>Olá, {primeiroNome}</Text>
         </View>
 
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Métricas do Período</Text>
-        </View>
-
-        {/* Filtro de período */}
-        <View style={styles.filterRow}>
-          {DASHBOARD_PERIODS.map((p) => {
-            const active = p.value === period;
+        {/* Seletor de visão (NF-03) */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.visaoRow}
+        >
+          {VISOES.map((v) => {
+            const ativa = v.valor === visao;
             return (
               <TouchableOpacity
-                key={p.value}
-                style={[styles.chip, active && styles.chipActive]}
-                onPress={() => setPeriod(p.value)}
+                key={v.valor}
+                style={[styles.visaoChip, ativa && styles.chipActive]}
+                onPress={() => escolherVisao(v.valor)}
                 activeOpacity={0.8}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: ativa }}
               >
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>{p.label}</Text>
+                <Text style={[styles.chipText, ativa && styles.chipTextActive]}>{v.rotulo}</Text>
               </TouchableOpacity>
             );
           })}
-        </View>
+        </ScrollView>
 
+        {(visao === 'professor' || visao === 'aluno') && (
+          <TouchableOpacity
+            style={styles.usuarioCampo}
+            onPress={() => setPickerAberto(true)}
+            activeOpacity={0.8}
+          >
+            <Feather name={visao === 'professor' ? 'user' : 'users'} size={16} color={colors.primary} />
+            <Text style={[styles.usuarioCampoTexto, !alvo && styles.usuarioCampoPlaceholder]} numberOfLines={1}>
+              {alvo?.nome || (visao === 'professor' ? 'Escolher professor' : 'Escolher aluno')}
+            </Text>
+            <Feather name="chevron-down" size={18} color={colors.textMuted} />
+          </TouchableOpacity>
+        )}
+
+        {alvo && (visao === 'professor' || visao === 'aluno') && (
+          <View style={styles.faixa}>
+            <Feather name="eye" size={16} color={colors.primary} />
+            <Text style={styles.faixaTexto}>
+              Você está vendo o dashboard de <Text style={styles.faixaNome}>{alvo.nome}</Text> (
+              {visao === 'professor' ? 'professor' : 'aluno'}). Somente leitura.
+            </Text>
+            <TouchableOpacity onPress={() => setVisao('geral')} hitSlop={8}>
+              <Text style={styles.faixaVoltar}>Voltar à visão geral</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {(visao === 'geral' || (visao === 'professor' && alvo)) && (
+          <>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Métricas do Período</Text>
+            </View>
+
+            {/* Filtro de período */}
+            <View style={styles.filterRow}>
+              {DASHBOARD_PERIODS.map((p) => {
+                const active = p.value === period;
+                return (
+                  <TouchableOpacity
+                    key={p.value}
+                    style={[styles.chip, active && styles.chipActive]}
+                    onPress={() => setPeriod(p.value)}
+                    activeOpacity={0.8}
+                  >
+                    <Text style={[styles.chipText, active && styles.chipTextActive]}>{p.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </>
+        )}
+
+        {visao === 'evidencias' && <PainelEvidencias />}
+
+        {visao === 'professor' && alvos.professor && (
+          <TeacherDashboardContent
+            key={alvos.professor.id}
+            professorId={alvos.professor.id}
+            period={period}
+            refreshKey={refreshKey}
+            semDadosTexto={`${alvos.professor.nome} não possui aulas registradas nos ${periodText}.`}
+            onLoadingChange={setLoadingProfessor}
+          />
+        )}
+
+        {visao === 'aluno' && alvos.aluno && (
+          alunoDash.carregando && !alunoDash.dados ? (
+            <Carregando />
+          ) : alunoDash.erro && !alunoDash.dados ? (
+            <Erro mensagem={alunoDash.erro} onTentar={alunoDash.recarregar} />
+          ) : alunoDash.dados ? (
+            <AlunoDashboardContent
+              dados={alunoDash.dados}
+              dias={period}
+              onChangeDias={setPeriod}
+              pessoa="aluno"
+            />
+          ) : null
+        )}
+
+        {visao === 'geral' && (
+          <>
         {error && !loading && (
           <View style={styles.errorBox}>
             <Feather name="alert-triangle" size={20} color={colors.danger} />
@@ -272,7 +424,19 @@ export default function DashboardScreen() {
             ))
           )}
         </View>
+          </>
+        )}
       </ScrollView>
+
+      <UsuarioPickerSheet
+        visible={pickerAberto && (visao === 'professor' || visao === 'aluno')}
+        perfil={visao === 'aluno' ? 'aluno' : 'professor'}
+        selecionadoId={alvo?.id ?? null}
+        onSelecionar={(u) =>
+          setAlvos((atual) => ({ ...atual, [visao === 'aluno' ? 'aluno' : 'professor']: u }))
+        }
+        onFechar={() => setPickerAberto(false)}
+      />
     </View>
   );
 }
@@ -329,6 +493,44 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
       color: colors.textSecondary,
       marginTop: 2,
     },
+
+    // Seletor de visão e filtro de usuário (NF-03)
+    visaoRow: { gap: 8, paddingBottom: 12 },
+    visaoChip: {
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+      borderRadius: 20,
+      backgroundColor: colors.surfaceCard,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    usuarioCampo: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      backgroundColor: colors.surfaceCard,
+      borderWidth: 1.5,
+      borderColor: colors.inputBorder,
+      borderRadius: 12,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      marginBottom: 12,
+    },
+    usuarioCampoTexto: { flex: 1, fontSize: 14.5, fontWeight: '600', color: colors.text },
+    usuarioCampoPlaceholder: { color: colors.inputPlaceholder, fontWeight: '500' },
+    faixa: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: 8,
+      padding: 12,
+      borderRadius: 12,
+      backgroundColor: colors.primaryLight,
+      marginBottom: 16,
+    },
+    faixaTexto: { flex: 1, minWidth: '70%', fontSize: 12.5, color: colors.text, lineHeight: 18 },
+    faixaNome: { fontWeight: '800' },
+    faixaVoltar: { fontSize: 12.5, fontWeight: '800', color: colors.primary },
 
     // Filtro
     filterRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
