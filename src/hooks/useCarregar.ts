@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { mensagemDeErro } from "@/services/aluno";
 
@@ -22,7 +23,7 @@ export function useCarregar<T>(buscar: () => Promise<T>, deps: unknown[] = []) {
       if (minha === versao.current) setDados(resultado);
     } catch (e) {
       if (minha === versao.current) {
-        setErro(mensagemDeErro(e, "Não foi possível carregar. Verifique sua conexão."));
+        setErro(mensagemDeErro(e, tr("x.erro_carregar_conexao")));
       }
     } finally {
       if (minha === versao.current) setCarregando(false);

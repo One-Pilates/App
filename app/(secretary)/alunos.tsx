@@ -115,7 +115,7 @@ export default function AlunosScreen() {
       } catch (error) {
         console.warn("Aviso ao buscar alunos:", error);
 
-        Alert.alert(tr("x.erro"), "Não foi possível carregar os alunos.");
+        Alert.alert(tr("x.erro"), tr("x.erro_carregar_alunos"));
       } finally {
         setLoading(false);
 
@@ -191,7 +191,7 @@ export default function AlunosScreen() {
             } catch (error) {
               console.warn("Aviso ao deletar aluno:", error);
 
-              Alert.alert(tr("x.erro"), "Não foi possível excluir o aluno.");
+              Alert.alert(tr("x.erro"), tr("x.erro_excluir_aluno"));
             }
           },
         },

@@ -61,7 +61,7 @@ export default function NovaSenha() {
 
   const handleSubmit = async () => {
     if (!allRulesOk) {
-      Alert.alert(tr("x.atencao"), "A senha não atende aos requisitos mínimos de segurança.");
+      Alert.alert(tr("x.atencao"), tr("x.senha_requisitos_minimos"));
       return;
     }
 

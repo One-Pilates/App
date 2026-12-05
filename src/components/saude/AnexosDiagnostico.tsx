@@ -44,7 +44,7 @@ export default function AnexosDiagnostico({ alunoId, diagnosticoId }: { alunoId:
       setAnexos(await saudeApi.anexos(alunoId, diagnosticoId));
     } catch (e) {
       setAnexos([]);
-      notify.error(mensagemDeErro(e, "Não foi possível carregar os anexos."));
+      notify.error(mensagemDeErro(e, tr("x.erro_carregar_anexos")));
     }
   }, [alunoId, diagnosticoId]);
 
@@ -65,7 +65,7 @@ export default function AnexosDiagnostico({ alunoId, diagnosticoId }: { alunoId:
       notify.success(tr("x.anexo_adicionado"));
       carregar();
     } catch (e) {
-      notify.error(mensagemDeErro(e, "Não foi possível anexar o arquivo."));
+      notify.error(mensagemDeErro(e, tr("x.erro_anexar_arquivo")));
     } finally {
       setEnviando(false);
     }
@@ -123,7 +123,7 @@ export default function AnexosDiagnostico({ alunoId, diagnosticoId }: { alunoId:
         }
       }
     } catch (e) {
-      notify.error(mensagemDeErro(e, "Não foi possível abrir o anexo."));
+      notify.error(mensagemDeErro(e, tr("x.erro_abrir_anexo")));
     } finally {
       setAbrindo(null);
     }
@@ -141,7 +141,7 @@ export default function AnexosDiagnostico({ alunoId, diagnosticoId }: { alunoId:
             notify.success(tr("x.anexo_removido"));
             carregar();
           } catch (e) {
-            notify.error(mensagemDeErro(e, "Não foi possível remover o anexo."));
+            notify.error(mensagemDeErro(e, tr("x.erro_remover_anexo")));
           }
         },
       },
@@ -151,7 +151,7 @@ export default function AnexosDiagnostico({ alunoId, diagnosticoId }: { alunoId:
   return (
     <View>
       <Text style={styles.titulo}>{tr("x.exames_e_laudos")}</Text>
-      <Text style={styles.ajuda}>{tr("x.foto_ou_pdf_ate")} {LIMITE_MB} MB. Só a equipe que atende o aluno vê.</Text>
+      <Text style={styles.ajuda}>{tr("x.foto_ou_pdf_ate")} {LIMITE_MB} MB. {tr("x.so_equipe_ve_anexo")}</Text>
 
       <View style={styles.acoes}>
         <BotaoAcao icone="camera" texto={tr("x.camera")} onPress={() => porImagem("camera")} styles={styles} cor={colors.primary} desativado={enviando} />

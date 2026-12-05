@@ -30,7 +30,7 @@ export default function CreditosAlunoSecao({ alunoId }: { alunoId: number }) {
     try {
       setLista(await creditosApi.doAluno(alunoId));
     } catch (e) {
-      setErro(mensagemDeErro(e, "Não foi possível carregar os créditos."));
+      setErro(mensagemDeErro(e, tr("x.erro_carregar_creditos")));
     } finally {
       setCarregando(false);
     }
@@ -71,7 +71,7 @@ export default function CreditosAlunoSecao({ alunoId }: { alunoId: number }) {
       });
       notify.success(`${c.especialidade}: ${aulas} ${aulas === 1 ? tr("x.credito") : tr("x.creditos")}.`);
     } catch (e) {
-      notify.error(mensagemDeErro(e, "Não foi possível salvar os créditos."));
+      notify.error(mensagemDeErro(e, tr("x.erro_salvar_creditos")));
     } finally {
       setSalvando(null);
     }

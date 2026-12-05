@@ -177,7 +177,7 @@ export default function SolicitacoesSheet({
                     </View>
                   ) : (
                     <View style={{ marginTop: 10 }}>
-                      <Text style={styles.rotulo}>Motivo (o aluno verá)</Text>
+                      <Text style={styles.rotulo}>{tr("x.motivo_aluno_vera")}</Text>
                       <TextInput
                         style={styles.input}
                         value={motivo}

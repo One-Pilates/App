@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import api from "./api";
 
 /** Créditos de aula numa modalidade. O crédito só vale para a própria modalidade. */
@@ -27,5 +28,5 @@ export const creditosApi = {
 
 export function textoCreditos(n: number) {
   const abs = Math.abs(n);
-  return `${abs} ${abs === 1 ? "crédito" : "créditos"}`;
+  return `${abs} ${abs === 1 ? tr("x.credito_um") : tr("x.creditos_varios")}`;
 }

@@ -48,7 +48,7 @@ export default function CodigoVerificacao() {
   const confirmarCodigo = async () => {
     const codigoFinal = codigo.join("");
     if (codigoFinal.length < 5) {
-      Alert.alert(tr("x.atencao"), "Por favor, insira o código de 5 dígitos completo.");
+      Alert.alert(tr("x.atencao"), tr("x.codigo_incompleto"));
       return;
     }
     setConfirming(true);
@@ -67,7 +67,7 @@ export default function CodigoVerificacao() {
 
   const reenviarCodigo = async () => {
     if (!email) {
-      Alert.alert(tr("x.erro"), "E-mail não encontrado. Por favor, reinicie o processo.");
+      Alert.alert(tr("x.erro"), tr("x.email_nao_encontrado_reinicie"));
       return;
     }
     setResending(true);
@@ -75,7 +75,7 @@ export default function CodigoVerificacao() {
       await api.post("auth/criarCodigoVerificacao", { email });
       setCodigo(["", "", "", "", ""]);
       inputs.current[0]?.focus();
-      Alert.alert(tr("x.sucesso"), "Código reenviado! Verifique sua caixa de entrada.");
+      Alert.alert(tr("x.sucesso"), tr("x.codigo_reenviado"));
     } catch (error: any) {
       const backendMsg =
         error?.response?.data?.erro || error?.response?.data?.message;

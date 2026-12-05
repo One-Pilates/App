@@ -240,7 +240,7 @@ export default function AulaForm({
   function cancelar() {
     Alert.alert(
       tr("x.cancelar_cadastro"),
-      "Tem certeza? Todos os dados serão perdidos.",
+      tr("x.certeza_dados_perdidos"),
       [
         { text: tr("x.nao_continuar"), style: "cancel" },
         {

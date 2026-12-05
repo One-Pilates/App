@@ -64,7 +64,7 @@ export default function TeacherDashboardContent({
       setTop(view.top);
       setHasData(view.hasData);
     } catch (err) {
-      const message = dashboardErrorMessage(err, 'Não foi possível carregar o dashboard do professor.');
+      const message = dashboardErrorMessage(err, tr("x.erro_dashboard_professor"));
       setError(message);
       setKpis(ERROR_KPIS);
       setWeekly(WEEKDAY_SHORT_LABELS.map(() => 0));

@@ -138,7 +138,7 @@ export default function DashboardScreen() {
       console.warn('Aviso ao buscar dados da secretaria:', err);
       const message = dashboardErrorMessage(
         err,
-        'Não foi possível carregar o dashboard da secretaria.',
+        tr("x.erro_dashboard_secretaria"),
       );
       setError(message);
       setKpis(ERROR_KPIS);

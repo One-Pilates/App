@@ -93,8 +93,8 @@ export default function DashboardScreen() {
         <View style={styles.tabs}>
           {(
             [
-              ['meu', 'Meu dashboard'],
-              ['evidencias', 'Base de evidências'],
+              ['meu', tr("x.meu_dashboard")],
+              ['evidencias', tr("x.base_de_evidencias")],
             ] as [Aba, string][]
           ).map(([valor, rotulo]) => {
             const ativa = aba === valor;
