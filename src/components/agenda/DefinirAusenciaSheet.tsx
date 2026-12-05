@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import DateTimePicker from "@react-native-community/datetimepicker";
+import InputDataWeb from "@/components/agenda/InputDataWeb";
 import api from "@/services/api";
 import { notify } from "@/utils/notify";
 import { Ausencia, ProfessorResumo } from "@/types/agenda";
@@ -77,7 +78,10 @@ export default function DefinirAusenciaSheet({
     if (Platform.OS !== "ios") setDataAberta(null);
     if (!selecionada || !alvo) return;
 
-    const iso = dataParaIso(selecionada);
+    escolherData(alvo, dataParaIso(selecionada));
+  }
+
+  function escolherData(alvo: "inicio" | "fim", iso: string) {
     if (alvo === "inicio") {
       setDataInicio(iso);
       if (!dataFim || dataFim < iso) setDataFim(iso);
@@ -269,6 +273,17 @@ export default function DefinirAusenciaSheet({
                   Data de início<Text style={styles.obrigatorio}> *</Text>
                 </Text>
 
+                {Platform.OS === "web" ? (
+                  <View style={styles.campoBotao}>
+                    <Feather name="calendar" size={16} color={colors.textSecondary} />
+                    <InputDataWeb
+                      valor={dataInicio}
+                      onMudar={(iso) => escolherData("inicio", iso)}
+                      cor={colors.inputText}
+                      rotulo="Data de início"
+                    />
+                  </View>
+                ) : (
                 <TouchableOpacity
                   style={styles.campoBotao}
                   onPress={() => setDataAberta("inicio")}
@@ -284,6 +299,7 @@ export default function DefinirAusenciaSheet({
                     {formatarDataBr(dataInicio) || "dd/mm/aaaa"}
                   </Text>
                 </TouchableOpacity>
+                )}
               </View>
 
               <View style={styles.horaBox}>
@@ -311,6 +327,18 @@ export default function DefinirAusenciaSheet({
                   Data de fim<Text style={styles.obrigatorio}> *</Text>
                 </Text>
 
+                {Platform.OS === "web" ? (
+                  <View style={styles.campoBotao}>
+                    <Feather name="calendar" size={16} color={colors.textSecondary} />
+                    <InputDataWeb
+                      valor={dataFim}
+                      minimo={dataInicio}
+                      onMudar={(iso) => escolherData("fim", iso)}
+                      cor={colors.inputText}
+                      rotulo="Data de fim"
+                    />
+                  </View>
+                ) : (
                 <TouchableOpacity
                   style={styles.campoBotao}
                   onPress={() => setDataAberta("fim")}
@@ -323,6 +351,7 @@ export default function DefinirAusenciaSheet({
                     {formatarDataBr(dataFim) || "dd/mm/aaaa"}
                   </Text>
                 </TouchableOpacity>
+                )}
               </View>
 
               <View style={styles.horaBox}>
@@ -379,7 +408,7 @@ export default function DefinirAusenciaSheet({
         </View>
       </View>
 
-      {dataAberta && (
+      {dataAberta && Platform.OS !== "web" && (
         <DateTimePicker
           value={
             dataAberta === "inicio"
