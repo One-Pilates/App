@@ -52,7 +52,6 @@ import { formatarDataExtensa, diaDeDataHora } from "@/utils/utils";
 
 import { tr, useIdioma } from "@/i18n";
 
-import AcoesTopo from "@/components/AcoesTopo";
 export default function AgendaSecretariaScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -316,7 +315,6 @@ export default function AgendaSecretariaScreen() {
                 color={colors.primary}
               />
             </TouchableOpacity>
-            <AcoesTopo cor={colors.primary} fundoClaro />
           </View>
         </View>
 

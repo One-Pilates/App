@@ -21,7 +21,6 @@ import api from "@/services/api";
 import { useTheme, ThemeColors } from "@/contexts/ThemeContext";
 
 import { tr, useIdioma } from "@/i18n";
-import AcoesTopo from "@/components/AcoesTopo";
 interface Aluno {
   id: number;
 
@@ -319,7 +318,6 @@ export default function AlunosScreen() {
               <Feather name="user-plus" size={15} color="#fff" />
               <Text style={styles.addButtonText}>{tr("x.novo_aluno")}</Text>
             </TouchableOpacity>
-            <AcoesTopo cor={colors.primary} fundoClaro />
           </View>
         </View>
 
