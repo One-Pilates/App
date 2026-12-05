@@ -16,7 +16,13 @@ const ICONES: Record<TipoNotificacaoApi, keyof typeof Feather.glyphMap> = {
   PRESENCA_CONFIRMADA: "check-circle",
   PRESENCA_CANCELADA: "user-x",
   AUSENCIA_PROFESSOR: "user-minus",
+  SUBSTITUTO_NECESSARIO: "alert-triangle",
+  LEMBRETE_SUBSTITUTO: "clock",
+  PROFESSOR_SUBSTITUIDO: "repeat",
 };
+
+/** Avisos que a gestão resolve dentro da aula (designar substituto). */
+const TIPOS_DA_AGENDA = new Set<TipoNotificacaoApi>(["SUBSTITUTO_NECESSARIO", "LEMBRETE_SUBSTITUTO"]);
 
 function quando(iso: string) {
   const d = new Date(iso);
@@ -32,6 +38,7 @@ export default function NotificacoesTela() {
   const styles = useMemo(() => getStyles(colors), [colors]);
   const { itens, naoLidas, carregando, recarregar, marcarComoLida, marcarTodasComoLidas } = useNotificacoesApp();
   const aluno = (user?.role || "").toUpperCase() === "ALUNO";
+  const gestao = ["SECRETARIA", "ADMINISTRADOR"].includes((user?.role || "").toUpperCase());
 
   useFocusEffect(
     useCallback(() => {
@@ -75,6 +82,12 @@ export default function NotificacoesTela() {
                   router.push({
                     pathname: "/(aluno)/agenda/detalhes/[id]" as RelativePathString,
                     params: { id: String(n.agendamentoId) },
+                  });
+                } else if (gestao && n.agendamentoId && TIPOS_DA_AGENDA.has(n.tipo)) {
+                  // aula sem professor: abre a aula na agenda, com os substitutos
+                  router.push({
+                    pathname: "/(secretary)/agenda" as RelativePathString,
+                    params: { abrirAula: String(n.agendamentoId) },
                   });
                 }
               }}

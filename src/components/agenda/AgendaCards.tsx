@@ -9,6 +9,7 @@ import {
   somarHoras,
   formatarDataBr,
 } from "@/utils/utils";
+import { dataHoraCurta } from "@/services/conflitos";
 
 export function AulaCard({
   agendamento,
@@ -29,10 +30,11 @@ export function AulaCard({
     agendamento.professorNome || agendamento.professor || "Professor";
   const sala = agendamento.salaNome || agendamento.sala;
   const totalAlunos = agendamento.alunos?.length ?? 0;
+  const alerta = agendamento.conflitoAusencia;
 
   return (
     <TouchableOpacity
-      style={styles.card}
+      style={[styles.card, alerta ? styles.cardAlerta : null]}
       activeOpacity={0.8}
       onPress={onPress}
       disabled={!onPress}
@@ -54,6 +56,15 @@ export function AulaCard({
         <Text style={styles.professor} numberOfLines={1}>
           {professor}
         </Text>
+
+        {alerta ? (
+          <View style={styles.alertaRow}>
+            <Feather name="alert-triangle" size={11} color={colors.warning} />
+            <Text style={styles.alertaText} numberOfLines={1}>
+              Sem professor · prazo {dataHoraCurta(alerta.prazo)}
+            </Text>
+          </View>
+        ) : null}
 
         {sala ? (
           <View style={styles.salaRow}>
@@ -125,6 +136,22 @@ export function AusenciaCard({
 
 const getStyles = (colors: ThemeColors) =>
   StyleSheet.create({
+    cardAlerta: {
+      borderColor: colors.warningBorder,
+      backgroundColor: colors.warningBg,
+    },
+    alertaRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+      marginTop: 3,
+    },
+    alertaText: {
+      fontSize: 11,
+      fontWeight: "600",
+      color: colors.warning,
+      flexShrink: 1,
+    },
     card: {
       backgroundColor: colors.surfaceCard,
       borderRadius: 16,

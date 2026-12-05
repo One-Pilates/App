@@ -6,7 +6,10 @@ export type TipoNotificacaoApi =
   | "CONFIRMAR_PRESENCA"
   | "PRESENCA_CONFIRMADA"
   | "PRESENCA_CANCELADA"
-  | "AUSENCIA_PROFESSOR";
+  | "AUSENCIA_PROFESSOR"
+  | "SUBSTITUTO_NECESSARIO"
+  | "LEMBRETE_SUBSTITUTO"
+  | "PROFESSOR_SUBSTITUIDO";
 
 export interface NotificacaoApi {
   id: number;

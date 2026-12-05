@@ -36,6 +36,46 @@ export interface Agendamento {
   salaId?: number;
 
   alunos?: AlunoAgendamento[];
+
+  /** Professor ausente nesse horário: a aula espera um substituto até o prazo. */
+  conflitoAusencia?: ConflitoAusencia | null;
+}
+
+export type StatusConflitoAusencia = "PENDENTE" | "SUBSTITUIDO" | "CANCELADA" | "RESOLVIDO";
+
+export interface ConflitoAusencia {
+  id: number;
+
+  agendamentoId: number;
+
+  professorAusenteId: number;
+
+  professorAusente: string;
+
+  dataHoraAula: string;
+
+  descricaoAula: string;
+
+  /** Até quando dá para designar outro professor; depois disso a aula é cancelada. */
+  prazo: string;
+
+  status: StatusConflitoAusencia;
+
+  resolvidoPor?: string | null;
+
+  desfecho?: string | null;
+}
+
+export interface HistoricoAula {
+  id: number;
+
+  acao: "CONFLITO_AUSENCIA" | "PROFESSOR_TROCADO" | "CANCELADA" | "CONFLITO_RESOLVIDO";
+
+  autor: string;
+
+  detalhe: string;
+
+  registradoEm: string;
 }
 
 export interface Ausencia {

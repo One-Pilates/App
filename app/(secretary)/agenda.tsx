@@ -40,9 +40,12 @@ import AssistenteIASheet from "@/components/agenda/AssistenteIASheet";
 
 import UsuarioPickerSheet from "@/components/dashboard/UsuarioPickerSheet";
 
-import { Agendamento, Ausencia } from "@/types/agenda";
+import { Agendamento, Ausencia, ConflitoAusencia } from "@/types/agenda";
+import api from "@/services/api";
+import { conflitosApi, dataHoraCurta } from "@/services/conflitos";
+import { notify } from "@/utils/notify";
 
-import { formatarDataExtensa } from "@/utils/utils";
+import { formatarDataExtensa, diaDeDataHora } from "@/utils/utils";
 
 LocaleConfig.locales["pt-br"] = {
   monthNames: [
@@ -103,6 +106,8 @@ export default function AgendaSecretariaScreen() {
     idSala?: string;
     idAluno?: string;
     nomeAluno?: string;
+    /** Abre direto esta aula (vindo de uma notificação). */
+    abrirAula?: string;
   }>();
 
   const {
@@ -155,6 +160,9 @@ export default function AgendaSecretariaScreen() {
 
   // Filtro por aluno: feito no app sobre as aulas carregadas (cada aula traz a lista de alunos).
   const [alunoFiltro, setAlunoFiltro] = useState<{ id: number; nome: string } | null>(null);
+  // aulas sem professor por ausência, aguardando substituto
+  const [pendencias, setPendencias] = useState<ConflitoAusencia[]>([]);
+  const [pendenciasAbertas, setPendenciasAbertas] = useState(false);
 
   const agendamentosFiltrados = useMemo(
     () =>
@@ -229,6 +237,33 @@ export default function AgendaSecretariaScreen() {
 
     totalAulas,
   } = useAgendaDias(agendamentosFiltrados, alunoFiltro ? [] : ausencias);
+
+  // A lista de pendências acompanha cada recarga da agenda (troca, cancelamento, nova ausência)
+  useEffect(() => {
+    conflitosApi
+      .pendentes()
+      .then(setPendencias)
+      .catch(() => setPendencias([]));
+  }, [agendamentos]);
+
+  const abrirAulaPorId = useCallback(
+    async (id: number) => {
+      try {
+        const { data } = await api.get<Agendamento>(`api/agendamentos/${id}`);
+        selecionarDia(diaDeDataHora(data.dataHora));
+        setAulaSelecionada(data);
+      } catch {
+        notify.error("Essa aula não existe mais ou foi cancelada.");
+      }
+    },
+    [selecionarDia],
+  );
+
+  useEffect(() => {
+    const id = Number(params.abrirAula);
+    if (params.abrirAula && Number.isFinite(id)) abrirAulaPorId(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.abrirAula]);
 
   // Recarrega ao voltar para a tela (ex.: após criar uma aula).
 
@@ -391,6 +426,23 @@ export default function AgendaSecretariaScreen() {
             )}
           </TouchableOpacity>
         </View>
+
+        {pendencias.length > 0 ? (
+          <TouchableOpacity
+            style={styles.pendencias}
+            activeOpacity={0.85}
+            onPress={() => setPendenciasAbertas(true)}
+            accessibilityLabel="Ver aulas sem professor"
+          >
+            <Feather name="alert-triangle" size={15} color={colors.warning} />
+            <Text style={styles.pendenciasTexto} numberOfLines={1}>
+              {pendencias.length === 1
+                ? "1 aula aguardando substituto"
+                : `${pendencias.length} aulas aguardando substituto`}
+            </Text>
+            <Feather name="chevron-right" size={16} color={colors.warning} />
+          </TouchableOpacity>
+        ) : null}
 
         {mesAberto ? (
           <Calendar
@@ -557,6 +609,18 @@ export default function AgendaSecretariaScreen() {
         opcaoTodos={{ rotulo: "Todos os alunos", onEscolher: () => setAlunoFiltro(null) }}
       />
 
+      <SelectSheet
+        visible={pendenciasAbertas}
+        titulo="Aulas sem professor"
+        opcoes={pendencias.map((p) => ({
+          label: `${dataHoraCurta(p.dataHoraAula)} · ${p.descricaoAula} · ${p.professorAusente} ausente · prazo ${dataHoraCurta(p.prazo)}`,
+          value: String(p.agendamentoId),
+        }))}
+        valor=""
+        onSelecionar={(valor) => abrirAulaPorId(Number(valor))}
+        onFechar={() => setPendenciasAbertas(false)}
+      />
+
       <AulaSheet
         visible={!!aulaSelecionada && !editandoAula}
         agendamento={aulaSelecionada}
@@ -662,6 +726,21 @@ const getStyles = (colors: ThemeColors) =>
     filtros: { flexDirection: "row", gap: 10, marginBottom: 10 },
 
     filtroAlunoLinha: { flexDirection: "row", marginBottom: 14 },
+
+    pendencias: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      backgroundColor: colors.warningBg,
+      borderColor: colors.warningBorder,
+      borderWidth: 1,
+      borderRadius: 12,
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+      marginBottom: 14,
+    },
+
+    pendenciasTexto: { flex: 1, fontSize: 13, fontWeight: "600", color: colors.warning },
 
     chip: {
       flex: 1,

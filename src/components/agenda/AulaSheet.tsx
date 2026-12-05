@@ -18,6 +18,8 @@ import { Agendamento, AlunoAgendamento } from "@/types/agenda";
 import { useTheme, ThemeColors } from "@/contexts/ThemeContext";
 import { useAuth } from "@/contexts/AuthContext";
 import EvidenciasSheet from "@/components/evidencias/EvidenciasSheet";
+import AlertaAusencia from "@/components/agenda/AlertaAusencia";
+import HistoricoAulaLista from "@/components/agenda/HistoricoAulaLista";
 import {
   getColorForEspecialidade,
   horaDeDataHora,
@@ -79,6 +81,7 @@ export default function AulaSheet({
   const { user } = useAuth();
   const perfil = (user?.role || "").toUpperCase();
   const podePesquisar = perfil === "PROFESSOR" || perfil === "ADMINISTRADOR";
+  const ehGestao = perfil === "SECRETARIA" || perfil === "ADMINISTRADOR";
 
   useEffect(() => {
     if (!agendamento?.alunos) return;
@@ -270,6 +273,17 @@ export default function AulaSheet({
           <ScrollView style={styles.body} keyboardShouldPersistTaps="handled">
             {aba === "informacoes" ? (
               <>
+                {agendamento.conflitoAusencia ? (
+                  <AlertaAusencia
+                    conflito={agendamento.conflitoAusencia}
+                    podeGerenciar={podeEditar && ehGestao}
+                    onResolvido={() => {
+                      onFechar();
+                      onAlterado();
+                    }}
+                  />
+                ) : null}
+
                 <Linha
                   styles={styles}
                   colors={colors}
@@ -317,6 +331,8 @@ export default function AulaSheet({
                     <Text style={styles.btnEditarTexto}>Editar aula</Text>
                   </TouchableOpacity>
                 )}
+
+                <HistoricoAulaLista agendamentoId={agendamento.id} versao={agendamento} />
               </>
             ) : alunos.length === 0 ? (
               <View style={styles.vazio}>

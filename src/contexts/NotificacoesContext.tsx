@@ -199,11 +199,22 @@ export function NotificacoesProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (Platform.OS === "web" || !signed) return;
     const sub = Notifications.addNotificationResponseReceivedListener((resp) => {
-      const dados = (resp.notification.request.content.data || {}) as { agendamentoId?: number | null };
+      const dados = (resp.notification.request.content.data || {}) as {
+        agendamentoId?: number | null;
+        tipo?: string;
+      };
+      const gestao = role === "SECRETARIA" || role === "ADMINISTRADOR";
       if (role === "ALUNO" && dados.agendamentoId) {
         router.push({
           pathname: "/(aluno)/agenda/detalhes/[id]" as RelativePathString,
           params: { id: String(dados.agendamentoId) },
+        });
+      } else if (gestao && dados.agendamentoId
+        && (dados.tipo === "SUBSTITUTO_NECESSARIO" || dados.tipo === "LEMBRETE_SUBSTITUTO")) {
+        // aula sem professor: abre a aula na agenda, com os substitutos
+        router.push({
+          pathname: "/(secretary)/agenda" as RelativePathString,
+          params: { abrirAula: String(dados.agendamentoId) },
         });
       } else {
         router.push(rotaNotificacoes(role));
