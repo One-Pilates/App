@@ -1,3 +1,4 @@
+import { Diagnostico, nomeRegiao, saudeApi } from "@/services/saude";
 import { useEffect, useState, useMemo } from "react";
 import {
   Modal,
@@ -71,6 +72,8 @@ export default function AulaSheet({
   const [editandoObs, setEditandoObs] = useState<Record<number, string>>({});
   const [salvandoObs, setSalvandoObs] = useState<number | null>(null);
   const [pesquisa, setPesquisa] = useState<AlunoAgendamento | null>(null);
+  // diagnósticos (dado de saúde): carregados só ao abrir o aluno; o backend confere quem pode ver
+  const [diagnosticos, setDiagnosticos] = useState<Record<number, Diagnostico[] | "carregando" | "erro" | "sem-acesso">>({});
 
   // A pesquisa de evidências usa dados de saúde: o backend só libera para professor e admin
   const { user } = useAuth();
@@ -86,7 +89,20 @@ export default function AulaSheet({
     setObservacoes(mapa);
     setExpandido({});
     setEditandoObs({});
+    setDiagnosticos({});
   }, [agendamento]);
+
+  async function carregarDiagnosticos(alunoId: number) {
+    if (diagnosticos[alunoId] && diagnosticos[alunoId] !== "erro") return;
+    setDiagnosticos((prev) => ({ ...prev, [alunoId]: "carregando" }));
+    try {
+      const lista = await saudeApi.diagnosticos(alunoId);
+      setDiagnosticos((prev) => ({ ...prev, [alunoId]: lista.filter((d) => d.ativo !== false) }));
+    } catch (e: any) {
+      const status = e?.response?.status;
+      setDiagnosticos((prev) => ({ ...prev, [alunoId]: status === 403 ? "sem-acesso" : "erro" }));
+    }
+  }
 
   useEffect(() => {
     if (visible) setAba("informacoes");
@@ -346,12 +362,14 @@ export default function AulaSheet({
 
                       <TouchableOpacity
                         style={styles.iconBtn}
-                        onPress={() =>
+                        onPress={() => {
+                          if (!aberto) carregarDiagnosticos(aluno.id);
                           setExpandido((prev) => ({
                             ...prev,
                             [aluno.id]: !aberto,
-                          }))
-                        }
+                          }));
+                        }}
+                        accessibilityLabel={aberto ? `Ocultar informações de ${aluno.nome}` : `Ver informações de ${aluno.nome}`}
                       >
                         <Feather
                           name={aberto ? "eye-off" : "eye"}
@@ -363,6 +381,12 @@ export default function AulaSheet({
 
                     {aberto && (
                       <View style={styles.obsBox}>
+                        <DiagnosticosAluno
+                          estado={diagnosticos[aluno.id]}
+                          onTentar={() => carregarDiagnosticos(aluno.id)}
+                          styles={styles}
+                          cor={backgroundColor}
+                        />
                         {editando ? (
                           <>
                             <TextInput
@@ -495,6 +519,43 @@ function Linha({
       <Text style={styles.linhaValor} numberOfLines={2}>
         {valor}
       </Text>
+    </View>
+  );
+}
+
+/** Bloco "Diagnósticos" dentro do card do aluno (aberto pelo ícone de olho). */
+function DiagnosticosAluno({
+  estado,
+  onTentar,
+  styles,
+  cor,
+}: {
+  estado: Diagnostico[] | "carregando" | "erro" | "sem-acesso" | undefined;
+  onTentar: () => void;
+  styles: ReturnType<typeof getStyles>;
+  cor: string;
+}) {
+  if (estado === undefined || estado === "sem-acesso") return null;
+  return (
+    <View style={styles.diagBox}>
+      <Text style={styles.diagRotulo}>Diagnósticos</Text>
+      {estado === "carregando" ? (
+        <ActivityIndicator size="small" color={cor} style={{ alignSelf: "flex-start" }} />
+      ) : estado === "erro" ? (
+        <TouchableOpacity onPress={onTentar}>
+          <Text style={styles.diagTexto}>Não foi possível carregar. Toque para tentar de novo.</Text>
+        </TouchableOpacity>
+      ) : estado.length === 0 ? (
+        <Text style={styles.diagTexto}>Nenhum diagnóstico registrado.</Text>
+      ) : (
+        estado.map((d) => (
+          <Text key={d.id} style={styles.diagTexto}>
+            • {d.condicao}
+            {d.regiaoCorporal ? ` (${nomeRegiao(d.regiaoCorporal)})` : ""}
+            {d.descricao ? ` — ${d.descricao}` : ""}
+          </Text>
+        ))
+      )}
     </View>
   );
 }
@@ -673,6 +734,18 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
     obsLeitura: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
 
     obsTexto: { flex: 1, fontSize: 13.5, color: colors.textSecondary, lineHeight: 19 },
+
+    diagBox: {
+      marginBottom: 10,
+      paddingBottom: 10,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+      gap: 3,
+    },
+
+    diagRotulo: { fontSize: 12, fontWeight: "700", color: colors.textMuted, marginBottom: 2 },
+
+    diagTexto: { fontSize: 13.5, color: colors.text, lineHeight: 19 },
 
     obsInput: {
       borderWidth: 1.5,
