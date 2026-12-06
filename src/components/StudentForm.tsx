@@ -434,7 +434,7 @@ export default function StudentForm({ alunoId }: { alunoId?: string }) {
 
     atualizarEndereco({ cep: formatado });
 
-    if (somenteDigitos(formatado).length === 8) buscarCep(formatado);
+    if (somenteDigitos(formatado).length === 8) void buscarCep(formatado);
   }
 
   function onChangeDate(_event: any, selected?: Date) {

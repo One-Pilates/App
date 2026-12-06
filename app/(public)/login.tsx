@@ -111,7 +111,7 @@ export default function LoginScreen() {
         console.warn("Erro ao carregar dados salvos:", err);
       }
     }
-    loadSavedCredentials();
+    void loadSavedCredentials();
   }, [logoEntryOpacity, logoEntryScale, logoEntryTranslateY]);
 
   // Transição para a tela de Login

@@ -103,7 +103,7 @@ export default function PerfilView() {
   const mountTs = useRef(Date.now()).current;
 
   useEffect(() => {
-    AsyncStorage.getItem('token').then((t) => setToken(t ? t.replace(/^"|"$/g, '') : null));
+    void AsyncStorage.getItem('token').then((t) => setToken(t ? t.replace(/^"|"$/g, '') : null));
   }, []);
 
   useEffect(() => {
@@ -126,7 +126,7 @@ export default function PerfilView() {
         setLoading(false);
       }
     }
-    fetchUser();
+    void fetchUser();
   }, [id, tipo]);
 
   const titulo =

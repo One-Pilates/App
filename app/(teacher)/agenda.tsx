@@ -141,7 +141,7 @@ export default function AgendaProfessorScreen() {
         return;
       }
 
-      recarregar();
+      void recarregar();
     }, [recarregar]),
   );
 

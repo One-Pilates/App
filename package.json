@@ -6,7 +6,9 @@
     "start": "expo start --port 8082",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "test": "jest",
+    "test:cov": "jest --coverage"
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.15",
@@ -49,9 +51,33 @@
   },
   "devDependencies": {
     "@babel/core": "^7.24.0",
+    "@react-native/jest-preset": "^0.88.1",
+    "@testing-library/react-native": "^14.1.1",
+    "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
     "babel-preset-expo": "~58.0.0",
+    "jest": "^30.5.2",
+    "jest-expo": "^58.0.16",
     "typescript": "~6.0.3"
   },
-  "private": true
+  "private": true,
+  "jest": {
+    "preset": "jest-expo",
+    "setupFiles": [
+      "<rootDir>/jest.setup.js"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/"
+    ],
+    "collectCoverageFrom": [
+      "src/**/*.{ts,tsx}",
+      "app/**/*.{ts,tsx}",
+      "!src/i18n/locales/**",
+      "!**/*.d.ts"
+    ],
+    "coverageReporters": [
+      "lcov",
+      "text-summary"
+    ]
+  }
 }

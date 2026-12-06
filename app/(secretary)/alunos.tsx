@@ -143,7 +143,7 @@ export default function AlunosScreen() {
   }, [nameFilter, statusFilter]);
 
   useEffect(() => {
-    fetchAlunos(page, nameFilter, statusFilter);
+    void fetchAlunos(page, nameFilter, statusFilter);
   }, [page, nameFilter, statusFilter, fetchAlunos]);
 
   // Recarrega ao voltar para a tela (ex.: após cadastrar/editar aluno).
@@ -158,14 +158,14 @@ export default function AlunosScreen() {
         return;
       }
 
-      fetchAlunos(page, nameFilter, statusFilter);
+      void fetchAlunos(page, nameFilter, statusFilter);
     }, [page, nameFilter, statusFilter, fetchAlunos]),
   );
 
   const onRefresh = () => {
     setRefreshing(true);
 
-    fetchAlunos(page, nameFilter, statusFilter);
+    void fetchAlunos(page, nameFilter, statusFilter);
   };
 
   const excluirAluno = (aluno: Aluno) => {

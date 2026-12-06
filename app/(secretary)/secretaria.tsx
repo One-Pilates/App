@@ -59,7 +59,7 @@ export default function GerenciamentoSecretaria() {
   const mountTs = useRef(Date.now()).current;
 
   useEffect(() => {
-    AsyncStorage.getItem("token").then((t) =>
+    void AsyncStorage.getItem("token").then((t) =>
       setToken(t ? t.replace(/^"|"$/g, "") : null),
     );
   }, []);
@@ -87,7 +87,7 @@ export default function GerenciamentoSecretaria() {
   }, []);
 
   useEffect(() => {
-    fetchSecretarias();
+    void fetchSecretarias();
   }, [fetchSecretarias]);
 
   // Recarrega ao voltar para a tela (ex.: após cadastrar secretária).
@@ -102,7 +102,7 @@ export default function GerenciamentoSecretaria() {
         return;
       }
 
-      fetchSecretarias();
+      void fetchSecretarias();
     }, [fetchSecretarias]),
   );
 

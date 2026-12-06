@@ -729,7 +729,7 @@ export default function AulaForm({
         onCancelar={() => setConflitos(null)}
         onConfirmar={() => {
           setConflitos(null);
-          criarAula(true);
+          void criarAula(true);
         }}
       />
     </KeyboardAvoidingView>

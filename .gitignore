@@ -10,3 +10,6 @@ CLAUDE.md
 
 expo-env.d.ts
 # @end expo-cli
+# testes e análise local
+coverage/
+.scannerwork/

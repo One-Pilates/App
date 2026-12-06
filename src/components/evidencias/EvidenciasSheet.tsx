@@ -94,7 +94,7 @@ export default function EvidenciasSheet({
     setRefinamentos(0);
     setSalvos({});
     setDiagnosticos([]);
-    pesquisar(null);
+    void pesquisar(null);
     if (alunoId) {
       saudeApi
         .diagnosticos(alunoId)
@@ -107,7 +107,7 @@ export default function EvidenciasSheet({
     const texto = complemento.trim();
     if (!texto || refinamentos >= MAX_REFINAMENTOS || carregando) return;
     setRefinamentos((n) => n + 1);
-    pesquisar(texto);
+    void pesquisar(texto);
   }
 
   async function salvar(estudo: EstudoEvidencia) {

@@ -58,8 +58,8 @@ export default function StudentAgendaScreen() {
         primeiraVez.current = false;
         return;
       }
-      recarregar();
-      pedidos.recarregar();
+      void recarregar();
+      void pedidos.recarregar();
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []),
   );
@@ -69,7 +69,7 @@ export default function StudentAgendaScreen() {
     setErroPedido("");
     try {
       await solicitacoesApi.cancelarMinha(id);
-      pedidos.recarregar();
+      void pedidos.recarregar();
     } catch (e) {
       setErroPedido(mensagemDeErro(e));
     } finally {
@@ -87,8 +87,8 @@ export default function StudentAgendaScreen() {
           <RefreshControl
             refreshing={carregando && !!dados}
             onRefresh={() => {
-              recarregar();
-              pedidos.recarregar();
+              void recarregar();
+              void pedidos.recarregar();
             }}
             tintColor={colors.primary}
           />

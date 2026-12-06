@@ -81,7 +81,7 @@ export default function PerfilScreen() {
               remover={alunoApi.removerFoto}
               onAlterada={(f) => {
                 setFoto(f);
-                if (user) updateUser({ ...user, foto: f });
+                if (user) void updateUser({ ...user, foto: f });
               }}
             />
             <Text style={styles.ajuda}>{t("foto.dica")}</Text>

@@ -142,7 +142,7 @@ export function useAgenda({
   }, [idSala, idProfessor, travado, professorFixo]);
 
   useEffect(() => {
-    carregarFiltros();
+    void carregarFiltros();
   }, [carregarFiltros]);
 
   // Debounce para não disparar a cada toque nos filtros.

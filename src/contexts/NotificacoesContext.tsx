@@ -143,7 +143,7 @@ export function NotificacoesProvider({ children }: { children: ReactNode }) {
     } catch {
       // ignora: tenta de novo no próximo ciclo
     }
-    agendarLembretesAluno();
+    void agendarLembretesAluno();
   }, [signed, user, recarregar, agendarLembretesAluno]);
 
   // login / troca de usuário
@@ -156,7 +156,7 @@ export function NotificacoesProvider({ children }: { children: ReactNode }) {
     if (!signed || !user) return;
 
     let cancelado = false;
-    (async () => {
+    void (async () => {
       configurarNotificacoes();
       const permitido = await pedirPermissao();
       if (permitido) {
@@ -187,7 +187,7 @@ export function NotificacoesProvider({ children }: { children: ReactNode }) {
     if (!signed || !user) return;
     const t = setInterval(verificar, INTERVALO_MS);
     const sub = AppState.addEventListener("change", (estado) => {
-      if (estado === "active") verificar();
+      if (estado === "active") void verificar();
     });
     return () => {
       clearInterval(t);
@@ -226,7 +226,7 @@ export function NotificacoesProvider({ children }: { children: ReactNode }) {
       } else {
         router.push(rotaNotificacoes(role));
       }
-      verificar();
+      void verificar();
     });
     return () => sub.remove();
   }, [signed, role, verificar]);

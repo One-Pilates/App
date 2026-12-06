@@ -29,7 +29,7 @@ function idiomaDoAparelho(): Idioma {
   return "pt";
 }
 
-i18n.use(initReactI18next).init({
+void i18n.use(initReactI18next).init({
   resources: { pt: { translation: pt }, en: { translation: en }, es: { translation: es } },
   lng: "pt",
   fallbackLng: "pt",

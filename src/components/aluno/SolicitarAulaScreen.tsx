@@ -224,8 +224,8 @@ export default function SolicitarAulaScreen() {
             router.back();
           }}
           onFalha={() => {
-            horarios.recarregar();
-            especialidades.recarregar();
+            void horarios.recarregar();
+            void especialidades.recarregar();
           }}
         />
       ) : null}

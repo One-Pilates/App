@@ -70,7 +70,7 @@ export default function GerenciamentoProfessor() {
   const mountTs = useRef(Date.now()).current;
 
   useEffect(() => {
-    AsyncStorage.getItem("token").then((t) =>
+    void AsyncStorage.getItem("token").then((t) =>
       setToken(t ? t.replace(/^"|"$/g, "") : null),
     );
   }, []);
@@ -126,7 +126,7 @@ export default function GerenciamentoProfessor() {
   useEffect(() => {
     setHasMore(true);
 
-    fetchProfessores(1, false, nameFilter);
+    void fetchProfessores(1, false, nameFilter);
   }, [nameFilter, fetchProfessores]);
 
   // Recarrega ao voltar para a tela (ex.: após cadastrar professor).
@@ -143,14 +143,14 @@ export default function GerenciamentoProfessor() {
 
       setHasMore(true);
 
-      fetchProfessores(1, false, nameFilter);
+      void fetchProfessores(1, false, nameFilter);
     }, [nameFilter, fetchProfessores]),
   );
 
   function loadMore() {
     if (loadingMore || loading || !hasMore) return;
 
-    fetchProfessores(page + 1, true, nameFilter);
+    void fetchProfessores(page + 1, true, nameFilter);
   }
 
   function deletarProfessor(prof: Professor) {

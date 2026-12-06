@@ -37,7 +37,7 @@ export default function CreditosAlunoSecao({ alunoId }: { alunoId: number }) {
   }, [alunoId]);
 
   useEffect(() => {
-    carregar();
+    void carregar();
   }, [carregar]);
 
   const comMovimento = lista.filter((c) => c.restantes !== 0 || c.utilizados > 0 || c.agendados > 0);
@@ -50,7 +50,7 @@ export default function CreditosAlunoSecao({ alunoId }: { alunoId: number }) {
   }
 
   function mudar(c: CreditoModalidade, delta: number) {
-    const atual = parseInt(valorEditado(c), 10) || 0;
+    const atual = Number.parseInt(valorEditado(c), 10) || 0;
     setRascunho((s) => ({ ...s, [c.especialidadeId]: String(Math.max(0, atual + delta)) }));
   }
 

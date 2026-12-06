@@ -281,7 +281,7 @@ export function mapSecretaryDashboard(data: SecretaryDashboardResponse): Secreta
     dias.length > 0
       ? dias.reduce((a, b) =>
           toNumber(a.totalAgendamentos) > toNumber(b.totalAgendamentos) ? a : b,
-        ).diaSemana
+        dias[0]).diaSemana
       : '';
 
   const professorMaior = pie[0]?.name && pie[0].name !== '-' ? pie[0].name : '';

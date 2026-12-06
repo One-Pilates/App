@@ -386,7 +386,7 @@ export default function AulaSheet({
                       <TouchableOpacity
                         style={styles.iconBtn}
                         onPress={() => {
-                          if (!aberto) carregarDiagnosticos(aluno.id);
+                          if (!aberto) void carregarDiagnosticos(aluno.id);
                           setExpandido((prev) => ({
                             ...prev,
                             [aluno.id]: !aberto,
@@ -524,7 +524,7 @@ export default function AulaSheet({
         onSalvo={() => {
           const id = novoDiagnostico?.id;
           setNovoDiagnostico(null);
-          if (id) carregarDiagnosticos(id, true);
+          if (id) void carregarDiagnosticos(id, true);
         }}
       />
     </Modal>

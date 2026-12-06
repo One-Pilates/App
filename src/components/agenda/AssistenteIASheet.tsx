@@ -1,3 +1,12 @@
+import {
+  aparaEspacosDasLinhas,
+  converterTitulos,
+  ehSeparadorTabela,
+  itemDeLista,
+  linhaDeRotulo,
+  removerTags,
+  temTagHtml,
+} from "@/utils/textoIA";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Modal,
@@ -124,19 +133,13 @@ function decodificarEntidades(texto: string): string {
 /** Remove tags HTML preservando os espaços internos (ex.: "<strong>Sala:</strong> 3" -> "Sala: 3"). */
 function limparTagsInline(html: string): string {
   return decodificarEntidades(
-    html
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<[^>]+>/g, "")
-      .replace(/\*{2,3}/g, "")
+    removerTags(html.replace(/<br\s*\/?>/gi, "\n")).replace(/\*{2,3}/g, "")
   );
 }
 
 /** Texto sem tags, com espaços colapsados e sem sobras nas pontas. */
 function textoPlano(html: string): string {
-  return limparTagsInline(html)
-    .replace(/[ \t]+/g, " ")
-    .replace(/ *\n */g, "\n")
-    .trim();
+  return aparaEspacosDasLinhas(limparTagsInline(html).replace(/[ \t]+/g, " ")).trim();
 }
 
 /** Evita quebra de linha no meio de datas ISO (ex.: 2026-11-10) e normaliza nomes em CAIXA ALTA excessiva. */
@@ -210,8 +213,7 @@ function converterTabelasMarkdown(texto: string): string {
   const linhas = texto.split("\n");
   const saida: string[] = [];
   const ehLinhaTabela = (l: string) => /^\s*\|.*\|\s*$/.test(l);
-  const ehSeparador = (l: string) =>
-    /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l);
+  const ehSeparador = ehSeparadorTabela;
   const celulas = (l: string) =>
     l
       .trim()
@@ -257,10 +259,8 @@ function normalizarMarkdownParaHtml(textoBruto: string): string {
   let texto = converterTabelasMarkdown(textoBruto.replace(/\r\n/g, "\n"));
 
   // Converte títulos Markdown (ex: ### Resumo do estúdio) em <h3>
-  texto = texto.replace(/^\s*#{1,6}\s+(.+)$/gm, "<h3>$1</h3>");
-
-  // Converte linhas inteiras que são apenas ***Título*** em <h3>Título</h3>
-  texto = texto.replace(/^\s*\*\*\*([^*\n]+)\*\*\*\s*$/gm, "<h3>$1</h3>");
+  // e linhas inteiras que são apenas ***Título*** em <h3>Título</h3>
+  texto = converterTitulos(texto);
 
   // Converte ***texto*** (negrito + itálico) -> <strong><em>texto</em></strong>
   texto = texto.replace(/\*\*\*([\s\S]+?)\*\*\*/g, "<strong><em>$1</em></strong>");
@@ -290,8 +290,9 @@ function normalizarMarkdownParaHtml(textoBruto: string): string {
     };
 
     for (const linha of linhas) {
-      const matchUl = linha.match(/^\s*[-*•]\s+(.+)$/);
-      const matchOl = linha.match(/^\s*\d+[.)]\s+(.+)$/);
+      const item = itemDeLista(linha);
+      const matchUl = item?.tipo === "ul" ? [linha, item.texto] : null;
+      const matchOl = item?.tipo === "ol" ? [linha, item.texto] : null;
 
       if (matchUl) {
         if (listaAtual && listaAtual.tipo !== "ul") fecharLista();
@@ -328,12 +329,11 @@ function TextoFormatadoInline({
   italicStyle?: any;
 }) {
   const normalizado = suavizarCaixaAlta(
-    decodificarEntidades(
-      normalizarMarkdownParaHtml(html).replace(/<br\s*\/?>/gi, "\n")
-    )
-      .replace(/[ \t]+/g, " ")
-      .replace(/ *\n */g, "\n")
-      .trim()
+    aparaEspacosDasLinhas(
+      decodificarEntidades(
+        normalizarMarkdownParaHtml(html).replace(/<br\s*\/?>/gi, "\n")
+      ).replace(/[ \t]+/g, " ")
+    ).trim()
   );
 
   const partes = normalizado.split(
@@ -379,8 +379,6 @@ function TextoFormatadoInline({
 
 type ParRotulo = { rotulo: string; valor: string };
 
-const REGEX_LINHA_ROTULO =
-  /^<(strong|b)>\s*([^<]{1,42}?)\s*(:?)\s*<\/\1>\s*(:?)\s*([\s\S]+)$/i;
 
 /**
  * Detecta parágrafos no formato "<strong>Rótulo:</strong> valor" (uma ou mais linhas).
@@ -397,12 +395,9 @@ function extrairParesRotulo(html: string): ParRotulo[] | null {
 
   const pares: ParRotulo[] = [];
   for (const linha of linhas) {
-    const m = linha.match(REGEX_LINHA_ROTULO);
-    if (!m || (!m[3] && !m[4]) || !textoPlano(m[5])) return null;
-    pares.push({
-      rotulo: textoPlano(m[2]).replace(/:$/, "").trim(),
-      valor: m[5].trim(),
-    });
+    const par = linhaDeRotulo(linha);
+    if (!par || !textoPlano(par.valor)) return null;
+    pares.push({ rotulo: textoPlano(par.rotulo), valor: par.valor });
   }
   return pares;
 }
@@ -612,7 +607,7 @@ function ConteudoMensagemIA({
   }
 
   const textoNormalizado = normalizarMarkdownParaHtml(texto);
-  const temHtml = /<\/?[a-z][a-z0-9]*[^>]*>/i.test(textoNormalizado);
+  const temHtml = temTagHtml(textoNormalizado);
 
   if (!temHtml) {
     return (
@@ -968,7 +963,7 @@ export default function AssistenteIASheet({
 
   useEffect(() => {
     if (visible) {
-      carregarHistoricoConversas();
+      void carregarHistoricoConversas();
     }
   }, [visible, carregarHistoricoConversas]);
 
@@ -1037,7 +1032,7 @@ export default function AssistenteIASheet({
           atualizada = [novaSessao, ...prev];
         }
 
-        persistirConversasLocal(atualizada);
+        void persistirConversasLocal(atualizada);
         return atualizada;
       });
 
@@ -1131,7 +1126,7 @@ export default function AssistenteIASheet({
 
     setConversas((prev) => {
       const filtradas = prev.filter((c) => c.id !== sessao.id);
-      persistirConversasLocal(filtradas);
+      void persistirConversasLocal(filtradas);
       return filtradas;
     });
 

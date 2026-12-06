@@ -1,3 +1,4 @@
+import { semBarrasFinais } from '@/utils/textoIA';
 import axios, { InternalAxiosRequestConfig, AxiosResponse, AxiosError } from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -15,7 +16,7 @@ export const api = axios.create({
  * Junta sem barra dupla: o backend recusa "//api/..." com 403.
  */
 export function urlApi(caminho: string): string {
-  const base = (api.defaults.baseURL || '').replace(/\/+$/, '');
+  const base = semBarrasFinais(api.defaults.baseURL || '');
   return `${base}/${caminho.replace(/^\/+/, '')}`;
 }
 

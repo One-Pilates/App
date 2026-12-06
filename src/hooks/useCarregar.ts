@@ -31,7 +31,7 @@ export function useCarregar<T>(buscar: () => Promise<T>, deps: unknown[] = []) {
   }, []);
 
   useEffect(() => {
-    recarregar();
+    void recarregar();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 

@@ -71,7 +71,7 @@ export default function AvatarFoto({ nome, foto, tamanho = 84, enviar, remover, 
   function abrirMenu() {
     const web = Platform.OS === "web";
     if (web && !(foto && remover)) {
-      usar("galeria");
+      void usar("galeria");
       return;
     }
     const opcoes: { text: string; style?: "cancel" | "destructive"; onPress?: () => void }[] = web

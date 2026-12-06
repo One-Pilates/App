@@ -49,7 +49,7 @@ export default function AnexosDiagnostico({ alunoId, diagnosticoId }: { alunoId:
   }, [alunoId, diagnosticoId]);
 
   useEffect(() => {
-    carregar();
+    void carregar();
   }, [carregar]);
 
   async function enviar(arquivo: { uri: string; name: string; type: string; size?: number | null }) {
@@ -63,7 +63,7 @@ export default function AnexosDiagnostico({ alunoId, diagnosticoId }: { alunoId:
       await anexarArquivo(fd, "arquivo", arquivo);
       await saudeApi.enviarAnexo(alunoId, diagnosticoId, fd);
       notify.success(tr("x.anexo_adicionado"));
-      carregar();
+      void carregar();
     } catch (e) {
       notify.error(mensagemDeErro(e, tr("x.erro_anexar_arquivo")));
     } finally {
@@ -139,7 +139,7 @@ export default function AnexosDiagnostico({ alunoId, diagnosticoId }: { alunoId:
           try {
             await saudeApi.excluirAnexo(alunoId, diagnosticoId, a.id);
             notify.success(tr("x.anexo_removido"));
-            carregar();
+            void carregar();
           } catch (e) {
             notify.error(mensagemDeErro(e, tr("x.erro_remover_anexo")));
           }

@@ -38,7 +38,7 @@ function ThemedRootApp() {
 export default function RootLayout() {
   useEffect(() => {
     setupGlobalAlertInterceptor();
-    carregarIdioma();
+    void carregarIdioma();
   }, []);
 
   return (

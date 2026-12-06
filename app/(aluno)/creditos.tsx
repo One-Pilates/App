@@ -24,7 +24,7 @@ export default function StudentCreditsScreen() {
         primeiro.current = false;
         return;
       }
-      recarregar();
+      void recarregar();
     }, [recarregar]),
   );
 
@@ -131,7 +131,7 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
       borderRadius: 16,
       borderWidth: 1,
       borderColor: colors.border,
-      backgroundColor: isDark ? colors.surfaceCard : colors.surfaceCard,
+      backgroundColor: colors.surfaceCard,
     },
     vazioTexto: { fontSize: 13.5, color: colors.textSecondary, textAlign: "center", lineHeight: 19 },
   });

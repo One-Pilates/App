@@ -185,7 +185,7 @@ export default function ProfileScreen() {
   // Carrega token para autenticar o carregamento da imagem.
 
   useEffect(() => {
-    AsyncStorage.getItem("token").then((t) => {
+    void AsyncStorage.getItem("token").then((t) => {
       setToken(t ? t.replace(/^"|"$/g, "") : null);
     });
   }, []);
@@ -223,7 +223,7 @@ export default function ProfileScreen() {
       }
     }
 
-    fetchEspecialidades();
+    void fetchEspecialidades();
   }, [user]);
 
   // Detecta alterações não salvas.
@@ -299,11 +299,11 @@ export default function ProfileScreen() {
 
     const digitos = somenteDigitos(formatado);
 
-    if (digitos.length === 8) buscarCep(digitos);
+    if (digitos.length === 8) void buscarCep(digitos);
   }
 
   function handleCepBlur() {
-    buscarCep(somenteDigitos(userData.endereco.cep));
+    void buscarCep(somenteDigitos(userData.endereco.cep));
   }
 
   async function buscarCep(cep: string) {

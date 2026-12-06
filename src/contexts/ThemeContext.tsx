@@ -123,7 +123,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         console.warn('Erro ao carregar tema:', err);
       }
     }
-    loadSavedTheme();
+    void loadSavedTheme();
   }, []);
 
   const setTheme = (mode: 'light' | 'dark') => {

@@ -238,7 +238,7 @@ export default function AgendaSecretariaScreen() {
 
   useEffect(() => {
     const id = Number(params.abrirAula);
-    if (params.abrirAula && Number.isFinite(id)) abrirAulaPorId(id);
+    if (params.abrirAula && Number.isFinite(id)) void abrirAulaPorId(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.abrirAula]);
 
@@ -254,7 +254,7 @@ export default function AgendaSecretariaScreen() {
         return;
       }
 
-      recarregar();
+      void recarregar();
     }, [recarregar]),
   );
 
@@ -622,7 +622,7 @@ export default function AgendaSecretariaScreen() {
         onFechar={() => setPedidosAbertos(false)}
         onAlterado={() => {
           carregarPedidos();
-          recarregar();
+          void recarregar();
         }}
       />
 
@@ -644,7 +644,7 @@ export default function AgendaSecretariaScreen() {
 
           setAulaSelecionada(null);
 
-          recarregar();
+          void recarregar();
         }}
       />
 
@@ -664,7 +664,7 @@ export default function AgendaSecretariaScreen() {
           // Ausências só aparecem com um professor específico filtrado.
 
           if (prof !== idProfessor) setIdProfessor(prof);
-          else recarregar();
+          else void recarregar();
         }}
       />
 

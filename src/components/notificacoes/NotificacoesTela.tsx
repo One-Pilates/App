@@ -48,7 +48,7 @@ export default function NotificacoesTela() {
 
   useFocusEffect(
     useCallback(() => {
-      recarregar();
+      void recarregar();
     }, [recarregar]),
   );
 
@@ -82,7 +82,7 @@ export default function NotificacoesTela() {
               style={styles.cartao}
               activeOpacity={0.8}
               onPress={() => {
-                if (!n.lida) marcarComoLida(n.id);
+                if (!n.lida) void marcarComoLida(n.id);
                 if (aluno && n.agendamentoId && n.tipo !== "AULA_CANCELADA") {
                   router.push({
                     pathname: "/(aluno)/agenda/detalhes/[id]" as RelativePathString,

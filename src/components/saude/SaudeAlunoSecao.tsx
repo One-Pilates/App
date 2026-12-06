@@ -65,7 +65,7 @@ export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
   }, [alunoId, podeVerEvidencias]);
 
   useEffect(() => {
-    carregar();
+    void carregar();
   }, [carregar]);
 
   const ativos = diagnosticos.filter((d) => d.ativo !== false);
@@ -84,7 +84,7 @@ export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
   async function alternarAtivo(d: Diagnostico) {
     try {
       await saudeApi.atualizarDiagnostico(alunoId, d.id, { ativo: d.ativo === false });
-      carregar();
+      void carregar();
     } catch {
       notify.error(tr("x.nao_foi_possivel_alterar_o_diagnostico"));
     }
@@ -100,7 +100,7 @@ export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
           try {
             await saudeApi.excluirDiagnostico(alunoId, d.id);
             notify.success(tr("x.diagnostico_excluido"));
-            carregar();
+            void carregar();
           } catch {
             notify.error(tr("x.nao_foi_possivel_excluir_o_diagnostico"));
           }
@@ -118,7 +118,7 @@ export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
         onPress: async () => {
           try {
             await saudeApi.removerEvidencia(alunoId, e.id);
-            carregar();
+            void carregar();
           } catch {
             notify.error(tr("x.nao_foi_possivel_remover_o_estudo"));
           }
@@ -158,7 +158,7 @@ export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
             <Feather name={inativo ? "rotate-ccw" : "check-circle"} size={13} color={colors.primary} />
             <Text style={styles.acaoTexto}>{inativo ? tr("x.reativar") : tr("x.marcar_resolvido")}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.acaoPerigo} onPress={() => excluir(d)}>
+          <TouchableOpacity style={styles.acaoPerigo} onPress={() => excluir(d)} accessibilityLabel={tr("x.excluir")}>
             <Feather name="trash-2" size={13} color={colors.danger} />
           </TouchableOpacity>
         </View>
@@ -228,7 +228,7 @@ export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
                     <Feather name="external-link" size={13} color={colors.primary} />
                     <Text style={styles.acaoTexto}>{tr("x.abrir_estudo")}</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity style={styles.acaoPerigo} onPress={() => removerEvidencia(e)}>
+                  <TouchableOpacity style={styles.acaoPerigo} onPress={() => removerEvidencia(e)} accessibilityLabel={tr("x.remover")}>
                     <Feather name="trash-2" size={13} color={colors.danger} />
                   </TouchableOpacity>
                 </View>
@@ -245,7 +245,7 @@ export default function SaudeAlunoSecao({ alunoId, podeVerEvidencias }: Props) {
         onFechar={() => setFormAberto(false)}
         onSalvo={() => {
           setFormAberto(false);
-          carregar();
+          void carregar();
         }}
       />
     </>

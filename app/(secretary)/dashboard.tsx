@@ -153,7 +153,7 @@ export default function DashboardScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      fetchDashboardData();
+      void fetchDashboardData();
     }, [fetchDashboardData]),
   );
 
@@ -170,11 +170,11 @@ export default function DashboardScreen() {
 
   function atualizar() {
     if (visao === 'geral') {
-      fetchDashboardData();
+      void fetchDashboardData();
       setRefreshKey((k) => k + 1);
     }
     else if (visao === 'professor') setRefreshKey((k) => k + 1);
-    else if (visao === 'aluno') alunoDash.recarregar();
+    else if (visao === 'aluno') void alunoDash.recarregar();
   }
 
   const chartData = {

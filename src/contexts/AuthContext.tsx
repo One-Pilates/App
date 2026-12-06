@@ -88,7 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    loadStorageData();
+    void loadStorageData();
   }, []);
 
   async function login(email: string, senha: string, remember: boolean = false): Promise<LoginResult> {

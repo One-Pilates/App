@@ -196,7 +196,12 @@ export function horariosDisponiveis(): string[] {
 export function validarEmail(email?: string | null): boolean {
   if (!email) return false;
 
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const partes = (email || "").split("@");
+  if (partes.length !== 2) return false;
+  const [usuario, dominio] = partes;
+  const ponto = dominio.lastIndexOf(".");
+  const semEspaco = (t: string) => t.length > 0 && !/\s/.test(t);
+  return semEspaco(usuario) && semEspaco(dominio) && ponto > 0 && ponto < dominio.length - 1;
 }
 
 export function formatarCpf(cpf?: string | null): string {
@@ -221,26 +226,26 @@ export function validarCpf(cpf?: string | null): boolean {
   let soma = 0;
 
   for (let i = 1; i <= 9; i++) {
-    soma += parseInt(digits.substring(i - 1, i), 10) * (11 - i);
+    soma += Number.parseInt(digits.substring(i - 1, i), 10) * (11 - i);
   }
 
   let resto = (soma * 10) % 11;
 
   if (resto === 10 || resto === 11) resto = 0;
 
-  if (resto !== parseInt(digits.substring(9, 10), 10)) return false;
+  if (resto !== Number.parseInt(digits.substring(9, 10), 10)) return false;
 
   soma = 0;
 
   for (let i = 1; i <= 10; i++) {
-    soma += parseInt(digits.substring(i - 1, i), 10) * (12 - i);
+    soma += Number.parseInt(digits.substring(i - 1, i), 10) * (12 - i);
   }
 
   resto = (soma * 10) % 11;
 
   if (resto === 10 || resto === 11) resto = 0;
 
-  return resto === parseInt(digits.substring(10, 11), 10);
+  return resto === Number.parseInt(digits.substring(10, 11), 10);
 }
 
 const ESTADOS: Record<string, string> = {

@@ -78,7 +78,7 @@ export default function TeacherDashboardContent({
   }, [professorId, period, onLoadingChange]);
 
   useEffect(() => {
-    carregar();
+    void carregar();
   }, [carregar, refreshKey]);
 
   const periodText = tr("x.ultimos_dias", { v0: period });
