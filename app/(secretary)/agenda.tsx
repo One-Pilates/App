@@ -156,8 +156,9 @@ export default function AgendaSecretariaScreen() {
         backgroundColor: colors.tabBg,
         borderTopWidth: 1,
         borderTopColor: colors.tabBorder,
-        height: 60,
-        paddingBottom: 8,
+        // Mesma altura do _layout: soma a barra de navegação do Android, senão as abas ficam por baixo dela.
+        height: 60 + insets.bottom,
+        paddingBottom: 8 + insets.bottom,
         paddingTop: 8,
       };
       parent?.setOptions({ tabBarStyle: defaultStyle });
@@ -169,14 +170,15 @@ export default function AgendaSecretariaScreen() {
         backgroundColor: colors.tabBg,
         borderTopWidth: 1,
         borderTopColor: colors.tabBorder,
-        height: 60,
-        paddingBottom: 8,
+        // Mesma altura do _layout: soma a barra de navegação do Android, senão as abas ficam por baixo dela.
+        height: 60 + insets.bottom,
+        paddingBottom: 8 + insets.bottom,
         paddingTop: 8,
       };
       parent?.setOptions({ tabBarStyle: defaultStyle });
       navigation.setOptions({ tabBarStyle: defaultStyle });
     };
-  }, [sheetAberto, navigation, colors.tabBg, colors.tabBorder]);
+  }, [sheetAberto, navigation, colors.tabBg, colors.tabBorder, insets.bottom]);
 
   const {
     diaSelecionado,
