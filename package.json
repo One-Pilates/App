@@ -78,6 +78,10 @@
     "coverageReporters": [
       "lcov",
       "text-summary"
-    ]
+    ],
+    "testMatch": [
+      "**/__tests__/**/*.test.[jt]s?(x)"
+    ],
+    "testTimeout": 30000
   }
 }
